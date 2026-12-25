@@ -9,5 +9,6 @@
  */
 
 window.PHANAT_CONFIG = {
-  GAS_API_URL: ""
+  GAS_API_URL: "",
+  SECURITY_ALERT_EMAIL: "Sirirajyana@gmail.com"
 };

@@ -23,7 +23,7 @@
   let refreshMapBoardLocalization = null;
   let refreshNewsletterLocalization = null;
 
-  const ADMIN_PASSCODE = "3018";
+  const SEC = window.PHANAT_SECURITY;
   const GAS_API_URL = String(window.PHANAT_CONFIG?.GAS_API_URL || "").trim();
   const HAS_API = Boolean(GAS_API_URL);
   let ACTIVE_ADMIN_PASSCODE = sessionStorage.getItem("phanat_admin_pass_v1") || "";
@@ -2000,14 +2000,100 @@
   function updateAdminChrome() {
     const triggerBtn = document.getElementById("open-admin-btn");
     const floatingBar = document.getElementById("admin-floating-bar");
+    const isLocked = Boolean(SEC && SEC.isLocked());
     if (triggerBtn) {
       triggerBtn.classList.toggle("is-unlocked", state.isAdmin);
+      triggerBtn.classList.toggle("is-locked", !state.isAdmin && isLocked);
       const lbl = triggerBtn.querySelector(".admin-btn-label");
-      if (lbl) lbl.textContent = state.isAdmin ? `${t("navAdmin")} ✓` : t("navAdmin");
+      if (lbl) {
+        lbl.textContent = state.isAdmin
+          ? `${t("navAdmin")} ✓`
+          : isLocked
+          ? pickLang(`${t("navAdmin")} (ล็อก)`, `${t("navAdmin")} (Locked)`, `${t("navAdmin")}(已锁定)`)
+          : t("navAdmin");
+      }
     }
     if (floatingBar) {
       floatingBar.hidden = !state.isAdmin;
     }
+  }
+
+  function renderAdminLoginView() {
+    const pinPanel = document.getElementById("admin-pin-panel");
+    const lockedPanel = document.getElementById("admin-locked-panel");
+    const statusBox = document.getElementById("admin-security-status");
+    const pwdInput = document.getElementById("admin-password-input");
+    const recInput = document.getElementById("admin-recovery-input");
+    const errEl = document.getElementById("admin-login-error");
+    const recErrEl = document.getElementById("admin-recovery-error");
+    const titleEl = document.getElementById("admin-login-title");
+
+    const secState = SEC ? SEC.getState() : { failedAttempts: 0, locked: false };
+    const isLocked = Boolean(secState.locked);
+
+    if (errEl) errEl.textContent = "";
+    if (recErrEl) recErrEl.textContent = "";
+
+    if (isLocked) {
+      if (titleEl) {
+        titleEl.textContent = pickLang(
+          "🚨 ระบบแอดมินถูกปิดล็อกชั่วคราว",
+          "🚨 Admin System Temporarily Disabled",
+          "🚨 管理员系统已临时锁定"
+        );
+      }
+      if (pinPanel) pinPanel.hidden = true;
+      if (lockedPanel) lockedPanel.hidden = false;
+      if (pwdInput) {
+        pwdInput.value = "";
+        pwdInput.disabled = true;
+      }
+      if (recInput) {
+        recInput.disabled = false;
+        recInput.value = "";
+        recInput.removeAttribute("aria-invalid");
+      }
+      const lockedTimeEl = document.getElementById("admin-locked-meta");
+      if (lockedTimeEl) {
+        const alertEmail = SEC?.ALERT_EMAIL || "Sirirajyana@gmail.com";
+        lockedTimeEl.textContent = pickLang(
+          `ตรวจพบการกรอกรหัสผ่านผิดพลาด ${secState.failedAttempts} ครั้ง (เกิน 2 ครั้ง) ระบบได้ส่งแจ้งเตือนไปยัง ${alertEmail} และปิดการใช้งานแอดมินชั่วคราวจนกว่าจะยืนยันด้วยรหัสสำรอง`,
+          `${secState.failedAttempts} failed attempts detected (exceeded limit of 2). An automated security alert was dispatched to ${alertEmail}. Enter the backup recovery key below to restore admin access.`,
+          `检测到连续 ${secState.failedAttempts} 次密码错误（超过 2 次限制），系统已自动发送安全告警邮件至 ${alertEmail} 并暂时停用管理员入口，请输入备用恢复密钥解锁。`
+        );
+      }
+    } else {
+      if (titleEl) {
+        titleEl.textContent = pickLang(
+          "🔒 เข้าสู่ระบบผู้ดูแล (Admin)",
+          "🔒 Administrator Sign In",
+          "🔒 管理员安全登录"
+        );
+      }
+      if (pinPanel) pinPanel.hidden = false;
+      if (lockedPanel) lockedPanel.hidden = true;
+      if (pwdInput) {
+        pwdInput.disabled = false;
+        pwdInput.value = "";
+        pwdInput.removeAttribute("aria-invalid");
+      }
+      if (statusBox) {
+        if (secState.failedAttempts > 0) {
+          const alertEmail = SEC?.ALERT_EMAIL || "Sirirajyana@gmail.com";
+          const remainingBeforeLock = Math.max(0, 3 - secState.failedAttempts);
+          statusBox.hidden = false;
+          statusBox.innerHTML = pickLang(
+            `⚠️ <strong>แจ้งเตือนความปลอดภัย:</strong> มีการกรอกรหัสผิดแล้ว <strong>${secState.failedAttempts} ครั้ง</strong> — ระบบได้ส่งอีเมลแจ้งเตือนการละเมิดการเข้าถึงไปยัง <strong>${escapeHtml(alertEmail)}</strong> แล้ว (ผิดได้อีก ${remainingBeforeLock === 1 ? "0 ครั้ง — ครั้งถัดไปจะล็อกทันที!" : `${remainingBeforeLock - 1} ครั้งก่อนปิดล็อก`})`,
+            `⚠️ <strong>Security Alert:</strong> <strong>${secState.failedAttempts} failed attempt(s)</strong> recorded. An unauthorized-access alert has been sent to <strong>${escapeHtml(alertEmail)}</strong>.`,
+            `⚠️ <strong>安全警告：</strong>已记录 <strong>${secState.failedAttempts} 次</strong>密码错误，系统已向 <strong>${escapeHtml(alertEmail)}</strong> 发送告警通知。`
+          );
+        } else {
+          statusBox.hidden = true;
+          statusBox.innerHTML = "";
+        }
+      }
+    }
+    updateAdminChrome();
   }
 
   function openAdminEntry() {
@@ -2017,15 +2103,15 @@
       return;
     }
     const loginDialog = document.getElementById("admin-login-dialog");
-    const pwdInput = document.getElementById("admin-password-input");
-    const errEl = document.getElementById("admin-login-error");
-    if (pwdInput) {
-      pwdInput.value = "";
-      pwdInput.removeAttribute("aria-invalid");
-    }
-    if (errEl) errEl.textContent = "";
+    renderAdminLoginView();
     loginDialog?.showModal();
-    setTimeout(() => pwdInput?.focus(), 60);
+    setTimeout(() => {
+      if (SEC && SEC.isLocked()) {
+        document.getElementById("admin-recovery-input")?.focus();
+      } else {
+        document.getElementById("admin-password-input")?.focus();
+      }
+    }, 60);
   }
 
   function logoutAdmin() {
@@ -2141,6 +2227,7 @@
   }
 
   function getAdminTabsConfig() {
+    const secCount = SEC ? SEC.getState().alertLogs.length : 0;
     return [
       { id: "districts", label: "4 ย่านวัฒนธรรม", count: DATA.districts.length },
       { id: "spots", label: "หมุดแผนที่", count: DATA.spots.length },
@@ -2149,7 +2236,8 @@
       { id: "quizQuestions", label: "คำถามทายคำ", count: DATA.quizQuestions.length },
       { id: "gallery", label: "คลังภาพ", count: DATA.gallery.length },
       { id: "socialHighlights", label: "ผลงานโซเชียล", count: DATA.socialHighlights.length },
-      { id: "subscribers", label: "อีเมลรับข่าวสาร", count: SUBSCRIBERS.length }
+      { id: "subscribers", label: "อีเมลรับข่าวสาร", count: SUBSCRIBERS.length },
+      { id: "securityLogs", label: "🛡️ ความปลอดภัย & สถิติ", count: secCount }
     ];
   }
 
@@ -2209,7 +2297,79 @@
       case "subscribers":
         renderAdminSubscribers(bodyEl);
         break;
+      case "securityLogs":
+        renderAdminSecurityLogs(bodyEl);
+        break;
     }
+  }
+
+  function renderAdminSecurityLogs(host) {
+    const secState = SEC ? SEC.getState() : { failedAttempts: 0, locked: false, alertLogs: [] };
+    const analytics = window.PHANAT_ANALYTICS ? window.PHANAT_ANALYTICS.getData() : { totalViews: 0, uniqueSessions: 0, logs: [] };
+    const alertEmail = SEC?.ALERT_EMAIL || "Sirirajyana@gmail.com";
+
+    host.innerHTML = `
+      <div class="admin-grid-layout">
+        <div class="admin-card">
+          <h4>🛡️ นโยบายความปลอดภัยระบบแอดมิน</h4>
+          <div style="display:grid;gap:0.65rem;font-size:0.88rem;color:var(--ink-body);">
+            <div style="padding:0.75rem 0.9rem;border-radius:12px;background:var(--bg-cream);border:1px solid var(--border-subtle);">
+              <strong>อีเมลแจ้งเตือนอัตโนมัติ:</strong> ${escapeHtml(alertEmail)}<br />
+              <span style="color:var(--ink-muted);font-size:0.82rem;">ส่งอีเมลแจ้งเตือนการละเมิดการเข้าถึงทันทีตั้งแต่การกรอกรหัสผิดครั้งที่ 1</span>
+            </div>
+            <div style="padding:0.75rem 0.9rem;border-radius:12px;background:var(--bg-cream);border:1px solid var(--border-subtle);">
+              <strong>เงื่อนไขปิดระบบอัตโนมัติ:</strong> ผิดเกิน 2 ครั้ง (ครั้งที่ 3 ล็อกทันที)<br />
+              <span style="color:var(--ink-muted);font-size:0.82rem;">ต้องใช้รหัสสำรองในการกู้คืนระบบเท่านั้น • สถานะปัจจุบัน: <strong>${secState.locked ? "🔒 ถูกล็อก" : "✅ ปกติ"}</strong></span>
+            </div>
+            <div style="padding:0.75rem 0.9rem;border-radius:12px;background:var(--bg-cream);border:1px solid var(--border-subtle);">
+              <strong>สถิติการเข้าชมเว็บไซต์สะสม:</strong> ${analytics.totalViews.toLocaleString()} ครั้ง (${analytics.uniqueSessions.toLocaleString()} เซสชัน)
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.65rem;">
+                <button type="button" class="btn btn-navy btn-sm" id="admin-analytics-daily-csv">⬇ Export สถิติรายวัน (CSV)</button>
+                <button type="button" class="btn btn-outline btn-sm" id="admin-analytics-raw-csv">📄 Export ประวัติรายครั้ง (CSV)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h4>
+            <span>📋 บันทึกการแจ้งเตือนความปลอดภัย (${secState.alertLogs.length})</span>
+            ${
+              secState.alertLogs.length > 0
+                ? `<button type="button" class="btn btn-outline btn-sm" id="admin-clear-seclogs-btn">ล้างประวัติ</button>`
+                : ""
+            }
+          </h4>
+          <div class="admin-item-list">
+            ${
+              secState.alertLogs.length === 0
+                ? `<p style="color:var(--ink-muted);font-size:0.88rem;margin:0;">ยังไม่มีประวัติการพยายามเข้าถึงผิดพลาด</p>`
+                : secState.alertLogs
+                    .map(
+                      (ev) => `
+                      <div class="admin-item-row" style="align-items:flex-start;">
+                        <div class="admin-item-meta">
+                          <strong>${escapeHtml(ev.eventType)} • ครั้งที่ ${escapeHtml(ev.attemptNumber)}</strong>
+                          <span>เวลา: ${escapeHtml(new Date(ev.timestamp).toLocaleString("th-TH"))} • อุปกรณ์: ${escapeHtml(ev.device || "-")}</span>
+                          <span>สถานะแจ้งเตือน (${escapeHtml(ev.alertEmail || alertEmail)}): ${escapeHtml(ev.emailStatus || "-")}</span>
+                        </div>
+                      </div>
+                    `
+                    )
+                    .join("")
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("admin-analytics-daily-csv")?.addEventListener("click", () => window.PHANAT_ANALYTICS?.exportDailyCsv());
+    document.getElementById("admin-analytics-raw-csv")?.addEventListener("click", () => window.PHANAT_ANALYTICS?.exportRawLogCsv());
+    document.getElementById("admin-clear-seclogs-btn")?.addEventListener("click", () => {
+      SEC?.clearLogs();
+      renderAdminConsole();
+      showToast("ล้างบันทึกการแจ้งเตือนความปลอดภัยแล้ว");
+    });
   }
 
   /* --- Tab 1: Districts (Add / Edit / Delete) --- */
@@ -3399,17 +3559,26 @@
       });
     }
 
-    // Admin Login Form (Passcode: 3018)
+    // Admin Login Form (Protected by SHA-256 + Automated Alert on 1st Fail + Lockout after >2 Fails)
     const loginForm = document.getElementById("admin-login-form");
     const pwdInput = document.getElementById("admin-password-input");
     const errEl = document.getElementById("admin-login-error");
+    const recoveryForm = document.getElementById("admin-recovery-form");
+    const recoveryInput = document.getElementById("admin-recovery-input");
+    const recoveryErrEl = document.getElementById("admin-recovery-error");
 
     pwdInput?.addEventListener("input", () => {
       pwdInput.removeAttribute("aria-invalid");
       if (errEl) errEl.textContent = "";
     });
 
-    async function finishAdminUnlock(passcode, sheetUrl) {
+    recoveryInput?.addEventListener("input", () => {
+      recoveryInput.removeAttribute("aria-invalid");
+      if (recoveryErrEl) recoveryErrEl.textContent = "";
+    });
+
+    async function finishAdminUnlock(passcode, sheetUrl, customToast) {
+      SEC?.recordSuccessfulLogin();
       state.isAdmin = true;
       ACTIVE_ADMIN_PASSCODE = passcode;
       if (sheetUrl) DB_SHEET_URL = sheetUrl;
@@ -3421,7 +3590,7 @@
       setSyncStatus(HAS_API ? "☁️ เชื่อมต่อ Google Sheets แล้ว" : "💾 โหมดเบราว์เซอร์ (Local)", "ok");
       renderAdminConsole();
       document.getElementById("admin-console-dialog")?.showModal();
-      showToast("ปลดล็อกระบบแอดมินเรียบร้อยแล้ว");
+      showToast(customToast || "ปลดล็อกระบบแอดมินเรียบร้อยแล้ว");
 
       if (HAS_API) {
         try {
@@ -3437,8 +3606,57 @@
       }
     }
 
+    function handleFailedPinAttempt() {
+      const alertEmail = SEC?.ALERT_EMAIL || "Sirirajyana@gmail.com";
+      const result = SEC ? SEC.recordFailedPin() : { state: { failedAttempts: 1, locked: false }, justLocked: false };
+      const attempts = result.state.failedAttempts;
+
+      if (result.state.locked) {
+        renderAdminLoginView();
+        showToast(
+          pickLang(
+            `🚨 ปิดระบบแอดมินชั่วคราว! กรอกรหัสผิดเกิน 2 ครั้ง และส่งแจ้งเตือนไปที่ ${alertEmail} แล้ว`,
+            `🚨 Admin locked after >2 failed attempts! Alert dispatched to ${alertEmail}`,
+            `🚨 密码错误超过 2 次，管理员已锁定并发送告警至 ${alertEmail}`
+          )
+        );
+        setTimeout(() => recoveryInput?.focus(), 60);
+        return;
+      }
+
+      renderAdminLoginView();
+      pwdInput?.setAttribute("aria-invalid", "true");
+      if (errEl) {
+        errEl.textContent =
+          attempts === 1
+            ? pickLang(
+                `⚠️ รหัสผ่านไม่ถูกต้อง (ผิดครั้งที่ 1) — ระบบได้ส่งอีเมลแจ้งเตือนการละเมิดการเข้าถึงไปยัง ${alertEmail} โดยอัตโนมัติแล้ว (หากผิดเกิน 2 ครั้ง ระบบจะถูกปิดล็อกทันที)`,
+                `⚠️ Incorrect passcode (Attempt 1) — Automated unauthorized-access alert dispatched to ${alertEmail}. Exceeding 2 failures will disable Admin.`,
+                `⚠️ 密码错误（第 1 次）— 系统已自动向 ${alertEmail} 发送违规访问告警邮件（超过 2 次将自动锁定管理员系统）。`
+              )
+            : pickLang(
+                `⚠️ รหัสผ่านไม่ถูกต้อง (ผิดครั้งที่ ${attempts}) — เหลือโอกาสสุดท้ายอีก 1 ครั้ง หากผิดอีกครั้งระบบแอดมินจะถูกปิดล็อกทันที (ส่งแจ้งเตือนเข้า ${alertEmail} แล้ว)`,
+                `⚠️ Incorrect passcode (Attempt ${attempts}) — Final warning before Admin is disabled! Alert sent to ${alertEmail}.`,
+                `⚠️ 密码错误（第 ${attempts} 次）— 最后一次机会，再次错误将立即停用管理员系统（已通知 ${alertEmail}）。`
+              );
+      }
+      showToast(
+        pickLang(
+          `⚠️ แจ้งเตือนการเข้าถึงผิดพลาดถูกส่งไปที่ ${alertEmail} แล้ว`,
+          `⚠️ Unauthorized access alert sent to ${alertEmail}`,
+          `⚠️ 违规访问告警已发送至 ${alertEmail}`
+        )
+      );
+      pwdInput?.focus();
+    }
+
     loginForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (SEC && SEC.isLocked()) {
+        renderAdminLoginView();
+        return;
+      }
+
       const val = (pwdInput?.value || "").trim();
       const submitBtn = loginForm.querySelector("button[type=submit]");
 
@@ -3454,9 +3672,7 @@
             submitBtn.textContent = "ปลดล็อกระบบแอดมิน";
           }
           if (!res || !res.ok) {
-            pwdInput?.setAttribute("aria-invalid", "true");
-            if (errEl) errEl.textContent = "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
-            pwdInput?.select();
+            handleFailedPinAttempt();
             return;
           }
           finishAdminUnlock(val, res.spreadsheetUrl || "");
@@ -3470,13 +3686,58 @@
         return;
       }
 
-      if (val !== ADMIN_PASSCODE) {
-        pwdInput?.setAttribute("aria-invalid", "true");
-        if (errEl) errEl.textContent = "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
-        pwdInput?.select();
+      const isValid = SEC ? SEC.verifyAdminPin(val) : false;
+      if (!isValid) {
+        handleFailedPinAttempt();
         return;
       }
       finishAdminUnlock(val, "");
+    });
+
+    // Recovery Unlock Form (Required when Admin is Locked after >2 Failed PIN Attempts)
+    recoveryForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const recVal = (recoveryInput?.value || "").trim();
+      const alertEmail = SEC?.ALERT_EMAIL || "Sirirajyana@gmail.com";
+      const validRecovery = SEC ? SEC.verifyRecoveryKey(recVal) : false;
+
+      if (HAS_API) {
+        try {
+          const res = await apiPost({ action: "recoverAdmin", recoveryCode: recVal });
+          if (res && res.ok) {
+            SEC?.recordRecoveryAttempt(true);
+            finishAdminUnlock(recVal, res.spreadsheetUrl || "", "✅ กู้คืนและปลดล็อกระบบแอดมินด้วยรหัสสำรองเรียบร้อยแล้ว");
+            return;
+          }
+        } catch {
+          /* fall through to local hash verification */
+        }
+      }
+
+      if (!validRecovery) {
+        SEC?.recordRecoveryAttempt(false);
+        recoveryInput?.setAttribute("aria-invalid", "true");
+        if (recoveryErrEl) {
+          recoveryErrEl.textContent = pickLang(
+            `⛔ รหัสสำรองไม่ถูกต้อง! ระบบแอดมินยังคงถูกปิดล็อก และได้ส่งแจ้งเตือนซ้ำไปยัง ${alertEmail} แล้ว`,
+            `⛔ Invalid recovery key! Admin remains disabled and an alert has been dispatched to ${alertEmail}.`,
+            `⛔ 备用恢复密钥错误！管理员系统保持锁定状态，并已再次发送告警至 ${alertEmail}。`
+          );
+        }
+        recoveryInput?.select();
+        return;
+      }
+
+      SEC?.recordRecoveryAttempt(true);
+      finishAdminUnlock(
+        recVal,
+        "",
+        pickLang(
+          "✅ กู้คืนและปลดล็อกระบบแอดมินด้วยรหัสสำรองเรียบร้อยแล้ว",
+          "✅ Admin system restored and unlocked via backup recovery key",
+          "✅ 已使用备用恢复密钥成功恢复并解锁管理员系统"
+        )
+      );
     });
 
     updateAdminChrome();

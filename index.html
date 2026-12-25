@@ -637,6 +637,25 @@
         </div>
       </div>
     </section>
+
+    <div class="bamboo-divider" aria-hidden="true"></div>
+
+    <!-- ==================================================================
+         Section 7 (Final): Live Website Visit Analytics, Chart & CSV Export
+         ================================================================== -->
+    <section class="section analytics-section" id="visitor-analytics">
+      <div class="container">
+        <div class="section-header centered reveal">
+          <div class="eyebrow" data-i18n="analyticsEyebrow">📊 LIVE TRAFFIC ANALYTICS • สถิติการเข้าชมเว็บไซต์</div>
+          <h2 class="section-title" data-i18n="analyticsTitle">สถิติยอดการเข้าชมเว็บไซต์พนัสนิคม</h2>
+          <p class="section-desc" data-i18n="analyticsDesc">
+            บันทึกยอดการเข้าชมอัตโนมัติทุกครั้งที่มีผู้กดเข้ามารับชมเว็บไซต์ แสดงผลเป็นกราฟสถิติรายวันและสัดส่วนภาษาแบบเรียลไทม์ พร้อมปุ่มส่งออกข้อมูลเป็นไฟล์ CSV
+          </p>
+        </div>
+
+        <div class="analytics-dashboard reveal" id="visitor-analytics-dashboard"></div>
+      </div>
+    </section>
   </main>
 
   <!-- ====================================================================
@@ -680,6 +699,7 @@
             <li><a href="media.html" target="_blank" rel="noopener noreferrer" data-i18n="footerMediaLink">คลังภาพ/วิดีโอพนัสนิคม (115+ ภาพ &amp; วิดีโอทั้งหมด ↗)</a></li>
             <li><a href="#field-reports" data-i18n="footerReportsLink">รายงานการลงพื้นที่ภาคสนาม (ฉบับสาธารณะ)</a></li>
             <li><a href="#newsletter-connect" data-i18n="footerNewsLink">ลงทะเบียนรับข่าวสารทาง Email</a></li>
+            <li><a href="#visitor-analytics" data-i18n="footerAnalyticsLink">📊 สถิติการเข้าชมเว็บไซต์ &amp; Export CSV</a></li>
             <li><button type="button" class="footer-admin-link" id="footer-admin-btn" data-i18n="footerAdminBtn">🔒 ระบบจัดการข้อมูล (แอดมิน)</button></li>
           </ul>
         </div>
@@ -748,37 +768,74 @@
     </div>
   </dialog>
 
-  <!-- 5. Admin Password Login Modal -->
+  <!-- 5. Admin Password Login & Security Lockout / Recovery Modal -->
   <dialog class="app-dialog admin-login-dialog" id="admin-login-dialog" aria-labelledby="admin-login-title">
     <div class="dialog-head">
       <h3 id="admin-login-title">🔒 เข้าสู่ระบบผู้ดูแล (Admin)</h3>
       <button type="button" class="dialog-close" data-close-dialog aria-label="ปิดหน้าต่าง">&times;</button>
     </div>
     <div class="dialog-body">
-      <p style="margin:0 0 1rem;font-size:0.93rem;color:var(--ink-muted);">
-        กรุณากรอกรหัสผ่านผู้ดูแลระบบเพื่อเข้าจัดการเพิ่ม แก้ไข หรือลบชุดข้อมูลทุกหมวดหมู่ในเว็บไซต์พนัสนิคม
-      </p>
-      <form id="admin-login-form" class="admin-login-form" novalidate>
-        <div class="form-field">
-          <label for="admin-password-input">รหัสผ่านแอดมิน</label>
-          <input
-            class="form-input"
-            id="admin-password-input"
-            name="password"
-            type="password"
-            inputmode="numeric"
-            autocomplete="off"
-            placeholder="กรอกรหัสผ่าน 4 หลัก"
-            required
-            aria-describedby="admin-login-error"
-          />
-          <span class="field-error" id="admin-login-error" aria-live="polite"></span>
+      <!-- Normal PIN Entry Panel -->
+      <div id="admin-pin-panel">
+        <p style="margin:0 0 0.85rem;font-size:0.92rem;color:var(--ink-muted);" data-i18n="adminLoginDesc">
+          กรุณากรอกรหัสผ่านผู้ดูแลระบบเพื่อเข้าจัดการเพิ่ม แก้ไข หรือลบชุดข้อมูล — หากกรอกผิดระบบจะส่งแจ้งเตือนไปยังอีเมลผู้ดูแลโดยอัตโนมัติ และจะปิดล็อกเมื่อผิดเกิน 2 ครั้ง
+        </p>
+
+        <div class="admin-security-alert-box" id="admin-security-status" hidden aria-live="polite"></div>
+
+        <form id="admin-login-form" class="admin-login-form" novalidate>
+          <div class="form-field">
+            <label for="admin-password-input" data-i18n="adminPinLabel">รหัสผ่านแอดมิน</label>
+            <input
+              class="form-input"
+              id="admin-password-input"
+              name="password"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="กรอกรหัสผ่านตัวเลข"
+              data-i18n-placeholder="adminPinPlaceholder"
+              required
+              aria-describedby="admin-login-error"
+            />
+            <span class="field-error" id="admin-login-error" aria-live="polite"></span>
+          </div>
+          <div style="display:flex;gap:0.65rem;justify-content:flex-end;margin-top:0.35rem;">
+            <button type="button" class="btn btn-outline btn-sm" data-close-dialog data-i18n="adminCancelBtn">ยกเลิก</button>
+            <button type="submit" class="btn btn-navy btn-sm" data-i18n="adminUnlockBtn">ปลดล็อกระบบแอดมิน</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Security Lockdown & Backup Recovery Panel (Shown when failedAttempts > 2) -->
+      <div id="admin-locked-panel" class="admin-locked-panel" hidden>
+        <div class="admin-locked-banner">
+          <strong data-i18n="adminLockedTitle">⛔ ระบบแอดมินถูกปิดการใช้งานชั่วคราว</strong>
+          <p id="admin-locked-meta" style="margin:0.35rem 0 0;font-size:0.86rem;line-height:1.55;"></p>
         </div>
-        <div style="display:flex;gap:0.65rem;justify-content:flex-end;margin-top:0.35rem;">
-          <button type="button" class="btn btn-outline btn-sm" data-close-dialog>ยกเลิก</button>
-          <button type="submit" class="btn btn-navy btn-sm">ปลดล็อกระบบแอดมิน</button>
-        </div>
-      </form>
+
+        <form id="admin-recovery-form" class="admin-login-form" novalidate style="margin-top:1rem;">
+          <div class="form-field">
+            <label for="admin-recovery-input" data-i18n="adminRecoveryLabel">รหัสสำรองสำหรับกู้คืนระบบแอดมิน (Backup Recovery Key)</label>
+            <input
+              class="form-input"
+              id="admin-recovery-input"
+              name="recoveryKey"
+              type="password"
+              autocomplete="off"
+              placeholder="กรอกรหัสสำรองเพื่อกู้คืนระบบ"
+              data-i18n-placeholder="adminRecoveryPlaceholder"
+              required
+              aria-describedby="admin-recovery-error"
+            />
+            <span class="field-error" id="admin-recovery-error" aria-live="polite"></span>
+          </div>
+          <div style="display:flex;gap:0.65rem;justify-content:flex-end;margin-top:0.35rem;">
+            <button type="button" class="btn btn-outline btn-sm" data-close-dialog data-i18n="adminCancelBtn">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary btn-sm" data-i18n="adminRecoverBtn">🔑 กู้คืนและเปิดระบบแอดมิน</button>
+          </div>
+        </form>
+      </div>
     </div>
   </dialog>
 
@@ -819,6 +876,7 @@
   <script src="config.js"></script>
   <script src="data.js"></script>
   <script src="i18n.js"></script>
+  <script src="security-analytics.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
