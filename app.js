@@ -118,7 +118,7 @@
   }
 
   const STORAGE_KEYS = {
-    cmsData: "phanat_cms_data_v2",
+    cmsData: "phanat_cms_data_v3",
     trip: "phanat_my_trip_v1",
     newsletter: "phanat_newsletter_sub_v1",
     subscribers: "phanat_newsletter_subs_v1",
@@ -193,6 +193,11 @@
   rebuildLookups();
 
   const CURATED_IMAGES = [
+    { label: "จุดที่ 8: ตี๋สัมภาษณ์คุณคมกฤช ศูนย์ส่งเสริมฝีมือจักสานฯ", value: "assets/images/spot8-komkrit-interview.jpg" },
+    { label: "จุดที่ 8: คุณแม่ช่างฝีมือนั่งจักสานไม้ไผ่", value: "assets/images/spot8-mothers-weaving.jpg" },
+    { label: "จุดที่ 8: กลุ่มแม่ ๆ นั่งจักสานในศูนย์ฯ", value: "assets/images/spot8-mothers-group.jpg" },
+    { label: "จุดที่ 8: คุณคมกฤชอธิบายกระเป๋าจักสานพนัส", value: "assets/images/spot8-komkrit-bag.jpg" },
+    { label: "แผนที่บ้านสานใจ 4 ย่าน พนัสนิคม", value: "assets/images/map-baansanjai-4districts.jpg" },
     { label: "ภาพรวมเด็กและเยาวชนในห้องประชุม (Hero)", value: "assets/images/hero-youth-meeting.jpg" },
     { label: "ห้องประชุม 4 ทุนวัฒนธรรมเยาวชนพนัสนิคม", value: "assets/images/youth-meeting-workshop.jpg" },
     { label: "กระเป๋าจักสานพนัสนิคมลายพิกุล (งานฝีมือ)", value: "assets/images/phanat-bamboo-bag-closeup.jpg" },
@@ -788,7 +793,7 @@
       pulse.setAttribute("class", "map-pin-pulse");
       pulse.setAttribute("cx", spot.mapX);
       pulse.setAttribute("cy", spot.mapY);
-      pulse.setAttribute("r", "17");
+      pulse.setAttribute("r", "24");
       pulse.setAttribute("stroke", pinColor);
       g.appendChild(pulse);
 
@@ -799,18 +804,18 @@
       const outer = document.createElementNS(svgNS, "circle");
       outer.setAttribute("cx", spot.mapX);
       outer.setAttribute("cy", spot.mapY);
-      outer.setAttribute("r", isSelected ? "16" : "13.5");
+      outer.setAttribute("r", isSelected ? "21" : "17");
       outer.setAttribute("fill", pinColor);
       outer.setAttribute("stroke", "#ffffff");
-      outer.setAttribute("stroke-width", "3");
+      outer.setAttribute("stroke-width", "3.8");
       core.appendChild(outer);
 
       const num = document.createElementNS(svgNS, "text");
       num.setAttribute("x", spot.mapX);
-      num.setAttribute("y", spot.mapY + 4);
+      num.setAttribute("y", spot.mapY + 5);
       num.setAttribute("text-anchor", "middle");
       num.setAttribute("fill", "#ffffff");
-      num.setAttribute("font-size", "11");
+      num.setAttribute("font-size", isSelected ? "15" : "13.5");
       num.setAttribute("font-weight", "700");
       num.textContent = String(idx + 1);
       core.appendChild(num);
@@ -820,9 +825,9 @@
       const label = document.createElementNS(svgNS, "text");
       label.setAttribute("class", "map-pin-label");
       label.setAttribute("x", spot.mapX);
-      label.setAttribute("y", spot.mapY + 30);
+      label.setAttribute("y", spot.mapY + 38);
       label.setAttribute("text-anchor", "middle");
-      const shortTitle = spot.name.length > 22 ? `${spot.name.slice(0, 21)}…` : spot.name;
+      const shortTitle = spot.name.length > 20 ? `${spot.name.slice(0, 19)}…` : spot.name;
       label.textContent = shortTitle;
       g.appendChild(label);
 
@@ -1236,7 +1241,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
         <span class="meta-chip">📅 ${escapeHtml(rep.date)}</span>
         ${rep.timeRange ? `<span class="meta-chip">🕒 ${escapeHtml(rep.timeRange)}</span>` : ""}
-        <span class="meta-chip" style="background:var(--jade-soft);color:var(--jade);">✓ ฉบับเผยแพร่สาธารณะ (ไม่มีข้อมูลการเงิน)</span>
+        <span class="meta-chip" style="background:var(--jade-soft);color:var(--jade);">✓ ฉบับเผยแพร่สาธารณะ</span>
       </div>
 
       <h4 style="margin:0 0 0.45rem;font-family:var(--font-serif);font-size:1.35rem;color:var(--ink-navy);">
@@ -1329,11 +1334,30 @@
     const inTrip = state.tripSpotIds.includes(spot.id);
 
     title.textContent = spot.name;
+    const mediaHtml =
+      Array.isArray(spot.extraImages) && spot.extraImages.length >= 3
+        ? `
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem;margin-bottom:1.25rem;">
+            ${spot.extraImages
+              .map(
+                (item) => `
+                <figure style="margin:0;">
+                  <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.caption || spot.name)}" style="width:100%;height:205px;object-fit:cover;border-radius:14px;" />
+                  ${item.caption ? `<figcaption style="font-size:0.78rem;color:var(--ink-muted);margin-top:0.35rem;line-height:1.4;">${escapeHtml(item.caption)}</figcaption>` : ""}
+                </figure>
+              `
+              )
+              .join("")}
+          </div>
+        `
+        : `
+          <div class="modal-photo-pair">
+            <img src="${escapeHtml(spot.image)}" alt="${escapeHtml(spot.name)}" />
+            <img src="${escapeHtml(spot.secondaryImage || spot.image)}" alt="${escapeHtml(spot.subtitle || spot.name)}" />
+          </div>
+        `;
     body.innerHTML = `
-      <div class="modal-photo-pair">
-        <img src="${escapeHtml(spot.image)}" alt="${escapeHtml(spot.name)}" />
-        <img src="${escapeHtml(spot.secondaryImage || spot.image)}" alt="${escapeHtml(spot.subtitle || spot.name)}" />
-      </div>
+      ${mediaHtml}
 
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.9rem;">
         <span class="district-pill" style="background:${escapeHtml(district?.color || "#C68B3C")};margin:0;">${escapeHtml(district?.name || spot.districtName)}</span>
@@ -3428,10 +3452,115 @@
   }
 
   /* ------------------------------------------------------------------------
+     12B. Baan San Jai Official Map Board Switcher & Zoom
+     ------------------------------------------------------------------------ */
+  function initMapBoardSwitcher() {
+    const tabsHost = document.getElementById("map-board-tabs");
+    const interactiveStage = document.getElementById("map-interactive-stage");
+    const boardViewer = document.getElementById("map-board-viewer");
+    const boardImg = document.getElementById("map-board-img");
+    const boardCaption = document.getElementById("map-board-caption");
+    const zoomBtn = document.getElementById("map-board-zoom-btn");
+    const backBtn = document.getElementById("map-board-back-btn");
+    const overviewZoomBtn = document.getElementById("map-open-full-overview");
+    if (!tabsHost || !interactiveStage || !boardViewer) return;
+
+    const BOARDS = {
+      oldtown: {
+        src: "assets/images/map-baansanjai-oldtown.jpg",
+        label: "แผนที่บ้านสานใจ • ย่านเมืองเก่าสร้างสรรค์",
+        caption: "ผังเจาะลึกย่านเมืองเก่าสร้างสรรค์ (47 จุดสำคัญ) — เอกสารในพื้นที่ โครงการบ้าน • สาน • ใจ พนัสนิคม"
+      },
+      engkor: {
+        src: "assets/images/map-baansanjai-engkor.jpg",
+        label: "แผนที่บ้านสานใจ • ย่านวัฒนธรรมถนนเอ็งกอ",
+        caption: "ผังเจาะลึกย่านเอ็งกอ (11 จุดสำคัญ) — เอกสารในพื้นที่ โครงการบ้าน • สาน • ใจ พนัสนิคม"
+      },
+      basketry: {
+        src: "assets/images/map-baansanjai-basketry.jpg",
+        label: "แผนที่บ้านสานใจ • ย่านตลาดจักสาน",
+        caption: "ผังเจาะลึกย่านตลาดจักสาน (13 จุดสำคัญ) — เอกสารในพื้นที่ โครงการบ้าน • สาน • ใจ พนัสนิคม"
+      },
+      food: {
+        src: "assets/images/map-baansanjai-food.jpg",
+        label: "แผนที่บ้านสานใจ • ย่านพนัสชวนชิม",
+        caption: "ผังเจาะลึกย่านพนัสชวนชิม (104 ร้านอร่อย) — เอกสารในพื้นที่ โครงการบ้าน • สาน • ใจ พนัสนิคม"
+      }
+    };
+
+    let currentBoardKey = "interactive";
+
+    function openMapInLightbox(src, label, caption) {
+      const dialog = document.getElementById("lightbox-dialog");
+      if (!dialog) return;
+      document.getElementById("lightbox-title").textContent = label;
+      const img = document.getElementById("lightbox-img");
+      img.src = src;
+      img.alt = caption;
+      document.getElementById("lightbox-tag").textContent = "เอกสารในพื้นที่ บ้าน • สาน • ใจ";
+      document.getElementById("lightbox-caption").textContent = caption;
+      if (!dialog.open) dialog.showModal();
+    }
+
+    function setBoard(key) {
+      currentBoardKey = key;
+      tabsHost.querySelectorAll("[data-map-board]").forEach((btn) => {
+        const active = btn.getAttribute("data-map-board") === key;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+
+      if (key === "interactive" || !BOARDS[key]) {
+        interactiveStage.hidden = false;
+        boardViewer.hidden = true;
+      } else {
+        const b = BOARDS[key];
+        interactiveStage.hidden = true;
+        boardViewer.hidden = false;
+        if (boardImg) {
+          boardImg.src = b.src;
+          boardImg.alt = b.caption;
+        }
+        if (boardCaption) boardCaption.textContent = b.caption;
+      }
+    }
+
+    tabsHost.querySelectorAll("[data-map-board]").forEach((btn) => {
+      btn.addEventListener("click", () => setBoard(btn.getAttribute("data-map-board")));
+    });
+
+    backBtn?.addEventListener("click", () => setBoard("interactive"));
+
+    zoomBtn?.addEventListener("click", () => {
+      const b = BOARDS[currentBoardKey];
+      if (b) openMapInLightbox(b.src, b.label, b.caption);
+    });
+
+    boardImg?.addEventListener("click", () => {
+      const b = BOARDS[currentBoardKey];
+      if (b) openMapInLightbox(b.src, b.label, b.caption);
+    });
+
+    overviewZoomBtn?.addEventListener("click", () => {
+      if (currentBoardKey !== "interactive" && BOARDS[currentBoardKey]) {
+        const b = BOARDS[currentBoardKey];
+        openMapInLightbox(b.src, b.label, b.caption);
+      } else {
+        openMapInLightbox(
+          "assets/images/map-baansanjai-4districts.jpg",
+          "แผนที่ย่านวัฒนธรรม เทศบาลเมืองพนัสนิคม (4 ย่าน)",
+          "แผนที่เดินเมืองพนัสนิคม 4 ย่านวัฒนธรรม — อ้างอิงเอกสารในพื้นที่ โครงการบ้าน • สาน • ใจ พนัสนิคม (คุณเบียร์)"
+        );
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Boot
      ------------------------------------------------------------------------ */
   initNavigation();
   syncAllViews();
+  initMapBoardSwitcher();
   initLightboxControls();
   initNewsletterForm();
   initAdminSystem();

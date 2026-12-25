@@ -1,0 +1,298 @@
+/**
+ * คลังภาพ/วิดีโอ พนัสนิคม (media.html) — Interactive Media Archive Logic
+ */
+(function () {
+  "use strict";
+
+  const ARCHIVE = window.PHANAT_MEDIA_ARCHIVE;
+  if (!ARCHIVE) return;
+
+  const CREDIT_TEXT = ARCHIVE.creditText || "ภาพจากเครือข่ายเยาวชน SEED Thailand และเพจบ้านสานใจ";
+
+  const state = {
+    videoFilter: "all",
+    photoFilter: "all",
+    filteredPhotos: ARCHIVE.photos.slice(),
+    lightboxIndex: 0
+  };
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+  }
+
+  function copyCredit() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(CREDIT_TEXT)
+        .then(() => showToast(`คัดลอกเครดิตแล้ว: "${CREDIT_TEXT}"`))
+        .catch(() => fallbackCopy());
+    } else {
+      fallbackCopy();
+    }
+  }
+
+  function fallbackCopy() {
+    const ta = document.createElement("textarea");
+    ta.value = CREDIT_TEXT;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast(`คัดลอกเครดิตแล้ว: "${CREDIT_TEXT}"`);
+    } catch {
+      showToast(CREDIT_TEXT);
+    }
+    document.body.removeChild(ta);
+  }
+
+  /* Navigation & Sticky Header */
+  function initHeader() {
+    const header = document.getElementById("site-header");
+    const menuBtn = document.getElementById("menu-toggle");
+    const navList = document.getElementById("primary-nav");
+
+    const onScroll = () => header?.classList.toggle("scrolled", window.scrollY > 24);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    menuBtn?.addEventListener("click", () => {
+      const open = navList.classList.toggle("is-open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+
+    navList?.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => {
+        navList.classList.remove("is-open");
+        menuBtn?.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    document.getElementById("copy-credit-btn")?.addEventListener("click", copyCredit);
+    document.getElementById("media-lb-copy-credit")?.addEventListener("click", copyCredit);
+  }
+
+  /* Section 1: All Produced Videos (District Tag on Video Header) */
+  function renderVideoFilters() {
+    const host = document.getElementById("media-video-filters");
+    if (!host) return;
+
+    const counts = { all: ARCHIVE.videos.length, oldtown: 0, engkor: 0, basketry: 0, food: 0 };
+    ARCHIVE.videos.forEach((v) => {
+      if (counts[v.districtId] !== undefined) counts[v.districtId] += 1;
+    });
+
+    const tabs = [
+      { id: "all", label: `ทั้งหมด (${counts.all} คลิป)`, color: "" },
+      { id: "oldtown", label: `ย่านเมืองเก่าสร้างสรรค์ (${counts.oldtown})`, color: "#C68B3C" },
+      { id: "engkor", label: `ย่านวัฒนธรรมถนนเอ็งกอ (${counts.engkor})`, color: "#B9312A" },
+      { id: "basketry", label: `ย่านตลาดจักสาน (${counts.basketry})`, color: "#2E5E44" },
+      { id: "food", label: `ย่านพนัสชวนชิม (${counts.food})`, color: "#C45B26" }
+    ];
+
+    host.innerHTML = tabs
+      .map(
+        (t) => `
+        <button type="button" class="filter-chip ${state.videoFilter === t.id ? "active" : ""}" data-vid-filter="${t.id}">
+          ${t.color ? `<span class="chip-dot" style="background:${t.color}"></span>` : ""}
+          <span>${escapeHtml(t.label)}</span>
+        </button>
+      `
+      )
+      .join("");
+
+    host.querySelectorAll("[data-vid-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.videoFilter = btn.getAttribute("data-vid-filter");
+        renderVideoFilters();
+        renderVideos();
+      });
+    });
+  }
+
+  function renderVideos() {
+    const grid = document.getElementById("media-video-grid");
+    if (!grid) return;
+
+    const list =
+      state.videoFilter === "all"
+        ? ARCHIVE.videos
+        : ARCHIVE.videos.filter((v) => v.districtId === state.videoFilter);
+
+    grid.innerHTML = list
+      .map(
+        (v) => `
+        <article class="media-video-card">
+          <div class="media-video-head">
+            <span class="media-video-district-pill">
+              <span class="chip-dot" style="background:${escapeHtml(v.districtColor || "#C68B3C")}"></span>
+              <span>${escapeHtml(v.districtTag)}</span>
+            </span>
+            <span class="media-video-ep">${escapeHtml(v.ep)}</span>
+          </div>
+          <div class="media-video-stage">
+            <video
+              src="${escapeHtml(v.videoSrc)}"
+              poster="${escapeHtml(v.poster)}"
+              controls
+              playsinline
+              preload="metadata"
+            ></video>
+          </div>
+          <div class="media-video-body">
+            <h3>${escapeHtml(v.title)}</h3>
+            <p>${escapeHtml(v.desc)}</p>
+            <div style="margin-top:auto;padding-top:0.55rem;display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+              <span style="font-size:0.72rem;color:rgba(245,245,247,0.58);">SEED Thailand × PhanatVibes</span>
+              <a class="reel-ext-link" href="${escapeHtml(v.externalUrl || "https://www.instagram.com/seed_storiesth/")}" target="_blank" rel="noopener noreferrer">ชมต้นฉบับ ↗</a>
+            </div>
+          </div>
+        </article>
+      `
+      )
+      .join("");
+
+    // Pause other videos when one starts playing
+    const allVideos = Array.from(grid.querySelectorAll("video"));
+    allVideos.forEach((vid) => {
+      vid.addEventListener("play", () => {
+        allVideos.forEach((other) => {
+          if (other !== vid && !other.paused) other.pause();
+        });
+      });
+    });
+  }
+
+  /* Section 2: Complete Phanat Nikhom Photo Archive (115+ Photos) */
+  function renderPhotoFilters() {
+    const host = document.getElementById("media-photo-filters");
+    if (!host) return;
+
+    const counts = { all: ARCHIVE.photos.length, oldtown: 0, engkor: 0, basketry: 0, food: 0, field: 0 };
+    ARCHIVE.photos.forEach((p) => {
+      if (counts[p.category] !== undefined) counts[p.category] += 1;
+    });
+
+    const tabs = [
+      { id: "all", label: `ภาพรวมทั้งหมด (${counts.all} ภาพ)`, color: "" },
+      { id: "oldtown", label: `ย่านเมืองเก่าสร้างสรรค์ (${counts.oldtown})`, color: "#C68B3C" },
+      { id: "engkor", label: `ย่านวัฒนธรรมถนนเอ็งกอ (${counts.engkor})`, color: "#B9312A" },
+      { id: "basketry", label: `ย่านตลาดจักสาน (${counts.basketry})`, color: "#2E5E44" },
+      { id: "food", label: `ย่านพนัสชวนชิม (${counts.food})`, color: "#C45B26" },
+      { id: "field", label: `เยาวชน & ลงพื้นที่ (${counts.field})`, color: "#1D1D1F" }
+    ];
+
+    host.innerHTML = tabs
+      .map(
+        (t) => `
+        <button type="button" class="filter-chip ${state.photoFilter === t.id ? "active" : ""}" data-photo-filter="${t.id}">
+          ${t.color ? `<span class="chip-dot" style="background:${t.color}"></span>` : ""}
+          <span>${escapeHtml(t.label)}</span>
+        </button>
+      `
+      )
+      .join("");
+
+    host.querySelectorAll("[data-photo-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.photoFilter = btn.getAttribute("data-photo-filter");
+        renderPhotoFilters();
+        renderPhotos();
+      });
+    });
+  }
+
+  function renderPhotos() {
+    const grid = document.getElementById("media-photo-grid");
+    if (!grid) return;
+
+    state.filteredPhotos =
+      state.photoFilter === "all"
+        ? ARCHIVE.photos.slice()
+        : ARCHIVE.photos.filter((p) => p.category === state.photoFilter);
+
+    grid.innerHTML = state.filteredPhotos
+      .map(
+        (item, idx) => `
+        <button type="button" class="media-photo-card" data-photo-idx="${idx}" aria-label="ดูภาพใหญ่และดาวน์โหลด: ${escapeHtml(item.caption)}">
+          <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.caption)}" loading="lazy" decoding="async" />
+          <span class="gallery-overlay">
+            <span class="gallery-tag">${escapeHtml(item.label)}</span>
+            <span class="gallery-caption">${escapeHtml(item.caption)}</span>
+          </span>
+        </button>
+      `
+      )
+      .join("");
+
+    grid.querySelectorAll("[data-photo-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => openLightbox(Number(btn.getAttribute("data-photo-idx"))));
+    });
+  }
+
+  function openLightbox(index) {
+    const dialog = document.getElementById("media-lightbox-dialog");
+    if (!dialog || !state.filteredPhotos.length) return;
+
+    state.lightboxIndex = (index + state.filteredPhotos.length) % state.filteredPhotos.length;
+    const item = state.filteredPhotos[state.lightboxIndex];
+
+    document.getElementById("media-lb-title").textContent =
+      `คลังภาพพนัสนิคม (${state.lightboxIndex + 1} / ${state.filteredPhotos.length})`;
+    const img = document.getElementById("media-lb-img");
+    img.src = item.src;
+    img.alt = item.caption;
+    document.getElementById("media-lb-tag").textContent = item.label;
+    document.getElementById("media-lb-caption").textContent = item.caption;
+
+    const dl = document.getElementById("media-lb-download");
+    if (dl) {
+      dl.href = item.src;
+      const baseName = item.src.split("/").pop() || "phanat-nikhom.jpg";
+      dl.setAttribute("download", `PhanatVibes_${baseName}`);
+    }
+
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function initLightbox() {
+    const dialog = document.getElementById("media-lightbox-dialog");
+    if (!dialog) return;
+
+    dialog.querySelectorAll("[data-close-dialog]").forEach((btn) => {
+      btn.addEventListener("click", () => dialog.close());
+    });
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    document.getElementById("media-lb-prev")?.addEventListener("click", () => openLightbox(state.lightboxIndex - 1));
+    document.getElementById("media-lb-next")?.addEventListener("click", () => openLightbox(state.lightboxIndex + 1));
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") openLightbox(state.lightboxIndex - 1);
+      if (e.key === "ArrowRight") openLightbox(state.lightboxIndex + 1);
+    });
+  }
+
+  initHeader();
+  renderVideoFilters();
+  renderVideos();
+  renderPhotoFilters();
+  renderPhotos();
+  initLightbox();
+})();
