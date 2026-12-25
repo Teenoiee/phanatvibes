@@ -1,0 +1,3145 @@
+/**
+ * พนัสนิคม Interactive Portal — Application Logic & Full Admin CMS
+ * Vanilla ES2023+ | Native <dialog> | Admin Passcode (3018) | Add/Delete All Datasets
+ */
+(function () {
+  "use strict";
+
+  const BASE_DATA = window.PHANAT_DATA;
+  if (!BASE_DATA) return;
+
+  const ADMIN_PASSCODE = "3018";
+  const GAS_API_URL = String(window.PHANAT_CONFIG?.GAS_API_URL || "").trim();
+  const HAS_API = Boolean(GAS_API_URL);
+  let ACTIVE_ADMIN_PASSCODE = sessionStorage.getItem("phanat_admin_pass_v1") || "";
+  let DB_SHEET_URL = "";
+
+  function setSyncStatus(text, mode) {
+    const pill = document.getElementById("admin-sync-status");
+    if (!pill) return;
+    pill.textContent = text;
+    pill.classList.remove("is-saving", "is-error");
+    if (mode === "saving") pill.classList.add("is-saving");
+    if (mode === "error") pill.classList.add("is-error");
+  }
+
+  function updateSheetButton() {
+    const btn = document.getElementById("admin-open-sheet-btn");
+    if (!btn) return;
+    if (DB_SHEET_URL) {
+      btn.href = DB_SHEET_URL;
+      btn.hidden = false;
+    } else {
+      btn.hidden = true;
+    }
+  }
+
+  async function apiGet(action) {
+    const sep = GAS_API_URL.includes("?") ? "&" : "?";
+    const res = await fetch(`${GAS_API_URL}${sep}action=${encodeURIComponent(action)}`, {
+      method: "GET",
+      redirect: "follow"
+    });
+    return res.json();
+  }
+
+  async function apiPost(payload) {
+    const res = await fetch(GAS_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload),
+      redirect: "follow"
+    });
+    return res.json();
+  }
+
+  async function syncCmsToCloud() {
+    if (!HAS_API || !ACTIVE_ADMIN_PASSCODE) return;
+    setSyncStatus("⏳ กำลังบันทึกลง Google Sheets...", "saving");
+    try {
+      const res = await apiPost({ action: "saveSiteData", passcode: ACTIVE_ADMIN_PASSCODE, data: DATA });
+      if (res && res.ok) {
+        if (res.spreadsheetUrl) {
+          DB_SHEET_URL = res.spreadsheetUrl;
+          updateSheetButton();
+        }
+        setSyncStatus("☁️ บันทึกลง Google Sheets แล้ว", "ok");
+      } else {
+        setSyncStatus("⚠️ บันทึกไม่สำเร็จ", "error");
+        showToast("บันทึกลง Google Sheets ไม่สำเร็จ: " + (res?.error || ""));
+      }
+    } catch {
+      setSyncStatus("⚠️ เชื่อมต่อ API ขัดข้อง", "error");
+      showToast("บันทึกในเครื่องแล้ว แต่ไม่สามารถเชื่อมต่อ Google Apps Script ได้");
+    }
+  }
+
+  async function syncSubscribersToCloud() {
+    if (!HAS_API || !ACTIVE_ADMIN_PASSCODE) return;
+    setSyncStatus("⏳ กำลังซิงก์อีเมล...", "saving");
+    try {
+      const res = await apiPost({
+        action: "saveSubscribers",
+        passcode: ACTIVE_ADMIN_PASSCODE,
+        subscribers: SUBSCRIBERS
+      });
+      setSyncStatus(res && res.ok ? "☁️ บันทึกอีเมลลง Google Sheets แล้ว" : "⚠️ ซิงก์อีเมลไม่สำเร็จ", res && res.ok ? "ok" : "error");
+    } catch {
+      setSyncStatus("⚠️ เชื่อมต่อ API ขัดข้อง", "error");
+    }
+  }
+
+  async function loadInitialCloudData() {
+    if (!HAS_API) return;
+    try {
+      const res = await apiGet("getPublicData");
+      if (res && res.ok && res.hasSavedData && res.data) {
+        [
+          "districts",
+          "spots",
+          "culinaryDirectory",
+          "fieldReports",
+          "quizQuestions",
+          "gallery",
+          "socialHighlights"
+        ].forEach((k) => {
+          if (Array.isArray(res.data[k])) DATA[k] = res.data[k];
+        });
+        rebuildLookups();
+        if (!DISTRICT_MAP[state.activeDistrictId]) state.activeDistrictId = DATA.districts[0]?.id || "";
+        if (!SPOT_MAP[state.selectedSpotId]) state.selectedSpotId = DATA.spots[0]?.id || "";
+        saveStorage(STORAGE_KEYS.cmsData, DATA);
+        syncAllViews();
+      }
+    } catch {
+      /* fallback cleanly to built-in data.js */
+    }
+  }
+
+  const STORAGE_KEYS = {
+    cmsData: "phanat_cms_data_v1",
+    trip: "phanat_my_trip_v1",
+    newsletter: "phanat_newsletter_sub_v1",
+    subscribers: "phanat_newsletter_subs_v1",
+    adminAuth: "phanat_admin_auth_v1"
+  };
+
+  function deepClone(obj) {
+    return typeof structuredClone === "function"
+      ? structuredClone(obj)
+      : JSON.parse(JSON.stringify(obj));
+  }
+
+  function loadStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveStorage(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch {
+      showToast("พื้นที่จัดเก็บเบราว์เซอร์เต็ม กรุณาลดขนาดรูปหรือส่งออก data.js");
+      return false;
+    }
+  }
+
+  function loadCmsData() {
+    const saved = loadStorage(STORAGE_KEYS.cmsData, null);
+    if (!saved || typeof saved !== "object") return deepClone(BASE_DATA);
+    const merged = deepClone(BASE_DATA);
+    [
+      "districts",
+      "spots",
+      "culinaryDirectory",
+      "fieldReports",
+      "quizQuestions",
+      "gallery",
+      "socialHighlights"
+    ].forEach((key) => {
+      if (Array.isArray(saved[key])) merged[key] = saved[key];
+    });
+    return merged;
+  }
+
+  function loadSubscribers() {
+    const list = loadStorage(STORAGE_KEYS.subscribers, null);
+    if (Array.isArray(list)) return list;
+    const legacy = loadStorage(STORAGE_KEYS.newsletter, null);
+    if (legacy && legacy.email) {
+      saveStorage(STORAGE_KEYS.subscribers, [legacy]);
+      return [legacy];
+    }
+    return [];
+  }
+
+  // Mutable live datasets
+  let DATA = loadCmsData();
+  let SUBSCRIBERS = loadSubscribers();
+  let DISTRICT_MAP = {};
+  let SPOT_MAP = {};
+
+  function rebuildLookups() {
+    DISTRICT_MAP = Object.fromEntries(DATA.districts.map((d) => [d.id, d]));
+    SPOT_MAP = Object.fromEntries(DATA.spots.map((s) => [s.id, s]));
+  }
+  rebuildLookups();
+
+  const CURATED_IMAGES = [
+    { label: "หอพระพนัสบดี (เมืองเก่า)", value: "assets/images/oldtown-ho-phra-phanat.jpg" },
+    { label: "สตรีทอาร์ตคุณป้าประตูแดง (เมืองเก่า)", value: "assets/images/oldtown-mural-auntie.jpg" },
+    { label: "วิถีชีวิตเรือนแถวไม้ (เมืองเก่า)", value: "assets/images/oldtown-street-life.jpg" },
+    { label: "ป้ายร้านไม้โบราณ (เมืองเก่า)", value: "assets/images/oldtown-vintage-sign.jpg" },
+    { label: "สตรีทอาร์ตเอ็งกอ (ถนนเอ็งกอ)", value: "assets/images/engkor-street-art.jpg" },
+    { label: "หน้ากากผู้กล้าเอ็งกอ (ถนนเอ็งกอ)", value: "assets/images/engkor-mask-closeup.jpg" },
+    { label: "พิพิธภัณฑ์เอ็งกอ รร.บุญญวิทยาคาร", value: "assets/images/engkor-museum-mask.jpg" },
+    { label: "เบื้องหลังเพ้นท์หน้าเอ็งกอ", value: "assets/images/engkor-facepaint-1.jpg" },
+    { label: "ถนนโคมแดงเทศกาลไหว้พระจันทร์", value: "assets/images/engkor-lantern-street.jpg" },
+    { label: "ขบวนแห่สิงโต-มังกรทอง", value: "assets/images/engkor-lion-parade.jpg" },
+    { label: "ร้านวิไลภัณฑ์ ตลาดจักสาน", value: "assets/images/basketry-vilaiphan.jpg" },
+    { label: "คลังเครื่องจักสานไม้ไผ่", value: "assets/images/basketry-inside-shop.jpg" },
+    { label: "ลวดลายจักสานไม้ไผ่", value: "assets/images/bamboo-weave-bg.jpg" },
+    { label: "ข้าวมันไก่ข้างศาลเจ้า (พนัสชวนชิม)", value: "assets/images/food-khaomankai-sauce.jpg" },
+    { label: "ร้านนำไทย กาแฟโบราณ 80 ปี", value: "assets/images/food-namthai-80yr.jpg" },
+    { label: "ร้านโกหลิ่น กาแฟโบราณ & ไข่ลวก", value: "assets/images/food-kolin-coffee.jpg" },
+    { label: "ข้าวหมูแดง & ราดหน้ายกล้อ เจ๊กอ้วน", value: "assets/images/food-radna-mudaeng.jpg" },
+    { label: "หอยทอดเจ้เตียง พนัสนิคม", value: "assets/images/food-jetiang-wok.jpg" },
+    { label: "ทีมเยาวชนลงพื้นที่ครั้งที่ 1", value: "assets/images/field-r1-team.jpg" },
+    { label: "เยาวชนลงพื้นที่ครั้งที่ 2", value: "assets/images/field-r2-youth-review.jpg" },
+    { label: "เวที Workshop เยาวชน", value: "assets/images/field-r2-workshop.jpg" },
+    { label: "ฟิกเกอร์ 108 ผู้กล้าเอ็งกอ", value: "assets/images/engkor-figurines-youth.jpg" }
+  ];
+
+  const state = {
+    activeDistrictId: DATA.districts[0]?.id || "",
+    activeMapFilter: "all",
+    selectedSpotId: DATA.spots[0]?.id || "",
+    activeFoodFilter: "all",
+    activeGalleryFilter: "all",
+    lightboxIndex: 0,
+    filteredGallery: DATA.gallery.slice(),
+    tripSpotIds: loadStorage(STORAGE_KEYS.trip, []),
+    quiz: {
+      index: 0,
+      score: 0,
+      answered: false
+    },
+    adminTab: "districts",
+    adminEditIndex: null,
+    isAdmin: sessionStorage.getItem(STORAGE_KEYS.adminAuth) === "1"
+  };
+
+  /* ------------------------------------------------------------------------
+     Helpers
+     ------------------------------------------------------------------------ */
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function makeSlug(prefix) {
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  }
+
+  let toastTimer = null;
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+  }
+
+  function persistCmsAndSync(toastMsg) {
+    rebuildLookups();
+    // Clean orphaned trip IDs
+    state.tripSpotIds = state.tripSpotIds.filter((id) => Boolean(SPOT_MAP[id]));
+    saveStorage(STORAGE_KEYS.trip, state.tripSpotIds);
+
+    // Ensure valid active selections
+    if (!DISTRICT_MAP[state.activeDistrictId]) {
+      state.activeDistrictId = DATA.districts[0]?.id || "";
+    }
+    if (state.activeMapFilter !== "all" && !DISTRICT_MAP[state.activeMapFilter]) {
+      state.activeMapFilter = "all";
+    }
+    if (!SPOT_MAP[state.selectedSpotId]) {
+      state.selectedSpotId = DATA.spots[0]?.id || "";
+    }
+
+    saveStorage(STORAGE_KEYS.cmsData, DATA);
+    syncCmsToCloud();
+    syncAllViews();
+    if (document.getElementById("admin-console-dialog")?.open) {
+      renderAdminConsole();
+    }
+    if (toastMsg) showToast(toastMsg);
+  }
+
+  function syncAllViews() {
+    updateHeroStats();
+    renderHeroDistrictBar();
+    renderMapFilterBar();
+    renderMapPins();
+    renderMapInspector(SPOT_MAP[state.selectedSpotId] || null);
+    renderDistrictTabs();
+    renderActiveDistrictPanel();
+    renderFieldReports();
+    if (state.quiz.index > DATA.quizQuestions.length) {
+      state.quiz = { index: 0, score: 0, answered: false };
+    }
+    renderQuiz();
+    renderGalleryFilters();
+    renderGallery();
+    renderSocialHighlights();
+    renderFooterDistrictLinks();
+    updateTripCounter();
+  }
+
+  function updateHeroStats() {
+    const dStat = document.getElementById("hero-stat-districts");
+    const sStat = document.getElementById("hero-stat-spots");
+    if (dStat) dStat.textContent = `${DATA.districts.length} ย่าน`;
+    if (sStat) sStat.textContent = `${DATA.spots.length}+ หมุดหมาย`;
+  }
+
+  /* ------------------------------------------------------------------------
+     1. Navigation, Mobile Drawer, Scrollspy & Reveal Animations
+     ------------------------------------------------------------------------ */
+  function initNavigation() {
+    const header = document.getElementById("site-header");
+    const menuBtn = document.getElementById("menu-toggle");
+    const navList = document.getElementById("primary-nav");
+
+    const onScroll = () => {
+      header.classList.toggle("scrolled", window.scrollY > 36);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    menuBtn?.addEventListener("click", () => {
+      const open = navList.classList.toggle("is-open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+    });
+
+    navList?.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        navList.classList.remove("is-open");
+        menuBtn?.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    const sections = Array.from(document.querySelectorAll("main section[id]"));
+    const navLinks = Array.from(document.querySelectorAll(".nav-links a"));
+    if ("IntersectionObserver" in window) {
+      const spy = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.id;
+              navLinks.forEach((a) => {
+                a.classList.toggle("active", a.getAttribute("href") === `#${id}`);
+              });
+            }
+          });
+        },
+        { rootMargin: "-35% 0px -55% 0px" }
+      );
+      sections.forEach((sec) => spy.observe(sec));
+
+      const revealEls = document.querySelectorAll(".reveal");
+      const revealer = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08 }
+      );
+      revealEls.forEach((el) => revealer.observe(el));
+    } else {
+      document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
+    }
+  }
+
+  function renderFooterDistrictLinks() {
+    const host = document.getElementById("footer-district-links");
+    if (!host) return;
+    if (DATA.districts.length === 0) {
+      host.innerHTML = `<li style="font-size:0.86rem;opacity:0.65;">ยังไม่มีข้อมูลย่านวัฒนธรรม</li>`;
+      return;
+    }
+    host.innerHTML = DATA.districts
+      .map(
+        (d) =>
+          `<li><a href="#districts-explorer" data-jump-district="${escapeHtml(d.id)}">${escapeHtml(d.code)} ${escapeHtml(d.name)}</a></li>`
+      )
+      .join("");
+
+    host.querySelectorAll("[data-jump-district]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const dId = el.getAttribute("data-jump-district");
+        if (dId) selectDistrict(dId);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Hero Quick-Jump District Bar
+     ------------------------------------------------------------------------ */
+  function renderHeroDistrictBar() {
+    const host = document.getElementById("hero-districts-bar");
+    if (!host) return;
+    host.innerHTML = DATA.districts
+      .map(
+        (d) => `
+        <button type="button" class="hero-district-card" data-hero-district="${escapeHtml(d.id)}">
+          <img class="hero-district-thumb" src="${escapeHtml(d.heroImage)}" alt="${escapeHtml(d.name)}" width="54" height="54" />
+          <span class="hero-district-meta">
+            <span class="hero-district-num">ย่านที่ ${escapeHtml(d.code)}</span>
+            <span class="hero-district-name" style="display:block">${escapeHtml(d.name)}</span>
+            <span class="hero-district-sub" style="display:block">${escapeHtml(d.enName)}</span>
+          </span>
+        </button>
+      `
+      )
+      .join("");
+
+    host.querySelectorAll("[data-hero-district]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dId = btn.getAttribute("data-hero-district");
+        selectDistrict(dId);
+        document.getElementById("districts-explorer")?.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Interactive 4-District SVG Cultural Map
+     ------------------------------------------------------------------------ */
+  function renderMapFilterBar() {
+    const bar = document.getElementById("map-filter-bar");
+    if (!bar) return;
+
+    bar.innerHTML = `
+      <button type="button" class="filter-chip ${state.activeMapFilter === "all" ? "active" : ""}" data-map-filter="all">
+        <span>ทั้งหมด (${DATA.spots.length} หมุดหมาย)</span>
+      </button>
+      ${DATA.districts
+        .map(
+          (d) => `
+          <button type="button" class="filter-chip ${state.activeMapFilter === d.id ? "active" : ""}" data-map-filter="${escapeHtml(d.id)}">
+            <span class="chip-dot" style="background:${escapeHtml(d.color)}"></span>
+            <span>${escapeHtml(d.name)}</span>
+          </button>
+        `
+        )
+        .join("")}
+    `;
+
+    bar.querySelectorAll("[data-map-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const filter = btn.getAttribute("data-map-filter");
+        state.activeMapFilter = filter;
+        bar.querySelectorAll(".filter-chip").forEach((c) => c.classList.toggle("active", c === btn));
+
+        if (filter !== "all") {
+          const current = SPOT_MAP[state.selectedSpotId];
+          if (!current || current.districtId !== filter) {
+            const firstMatch = DATA.spots.find((s) => s.districtId === filter);
+            if (firstMatch) state.selectedSpotId = firstMatch.id;
+          }
+        }
+        renderMapPins();
+        renderMapInspector(SPOT_MAP[state.selectedSpotId] || null);
+      });
+    });
+  }
+
+  function renderMapPins() {
+    const layer = document.getElementById("map-pins-layer");
+    if (!layer) return;
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    layer.innerHTML = "";
+
+    DATA.spots.forEach((spot, idx) => {
+      const district = DISTRICT_MAP[spot.districtId];
+      const pinColor = district?.color || "#C68B3C";
+      const isSelected = spot.id === state.selectedSpotId;
+      const isDimmed = state.activeMapFilter !== "all" && spot.districtId !== state.activeMapFilter;
+
+      const g = document.createElementNS(svgNS, "g");
+      g.setAttribute("class", `map-pin${isSelected ? " is-selected" : ""}${isDimmed ? " is-dimmed" : ""}`);
+      g.setAttribute("data-spot-id", spot.id);
+      g.setAttribute("tabindex", isDimmed ? "-1" : "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", `${spot.name} — ${spot.districtName}`);
+
+      const pulse = document.createElementNS(svgNS, "circle");
+      pulse.setAttribute("class", "map-pin-pulse");
+      pulse.setAttribute("cx", spot.mapX);
+      pulse.setAttribute("cy", spot.mapY);
+      pulse.setAttribute("r", "17");
+      pulse.setAttribute("stroke", pinColor);
+      g.appendChild(pulse);
+
+      const core = document.createElementNS(svgNS, "g");
+      core.setAttribute("class", "map-pin-core");
+      core.setAttribute("filter", "url(#pinShadow)");
+
+      const outer = document.createElementNS(svgNS, "circle");
+      outer.setAttribute("cx", spot.mapX);
+      outer.setAttribute("cy", spot.mapY);
+      outer.setAttribute("r", isSelected ? "16" : "13.5");
+      outer.setAttribute("fill", pinColor);
+      outer.setAttribute("stroke", "#ffffff");
+      outer.setAttribute("stroke-width", "3");
+      core.appendChild(outer);
+
+      const num = document.createElementNS(svgNS, "text");
+      num.setAttribute("x", spot.mapX);
+      num.setAttribute("y", spot.mapY + 4);
+      num.setAttribute("text-anchor", "middle");
+      num.setAttribute("fill", "#ffffff");
+      num.setAttribute("font-size", "11");
+      num.setAttribute("font-weight", "700");
+      num.textContent = String(idx + 1);
+      core.appendChild(num);
+
+      g.appendChild(core);
+
+      const label = document.createElementNS(svgNS, "text");
+      label.setAttribute("class", "map-pin-label");
+      label.setAttribute("x", spot.mapX);
+      label.setAttribute("y", spot.mapY + 30);
+      label.setAttribute("text-anchor", "middle");
+      const shortTitle = spot.name.length > 22 ? `${spot.name.slice(0, 21)}…` : spot.name;
+      label.textContent = shortTitle;
+      g.appendChild(label);
+
+      const activate = () => {
+        state.selectedSpotId = spot.id;
+        renderMapPins();
+        renderMapInspector(spot);
+      };
+
+      g.addEventListener("click", activate);
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          activate();
+        }
+      });
+
+      layer.appendChild(g);
+    });
+  }
+
+  function renderMapInspector(spot) {
+    const img = document.getElementById("inspector-img");
+    const badge = document.getElementById("inspector-badge");
+    const cat = document.getElementById("inspector-cat");
+    const title = document.getElementById("inspector-title");
+    const desc = document.getElementById("inspector-desc");
+    const hl = document.getElementById("inspector-highlights");
+    const time = document.getElementById("inspector-time");
+    const detailBtn = document.getElementById("inspector-detail-btn");
+    const tripBtn = document.getElementById("inspector-trip-btn");
+    const mapsLink = document.getElementById("inspector-maps-link");
+
+    if (!img) return;
+
+    if (!spot) {
+      img.src = "assets/images/logo-phanatvibes.png";
+      img.alt = "พนัสนิคม";
+      badge.textContent = "ยังไม่มีหมุดหมาย";
+      badge.style.background = "#10263a";
+      cat.textContent = "แผนที่พนัสนิคม";
+      title.textContent = "ยังไม่มีหมุดหมายในแผนที่";
+      desc.textContent = "แอดมินสามารถเพิ่มหมุดสถานที่ใหม่ได้ในศูนย์จัดการข้อมูล";
+      hl.innerHTML = "";
+      time.textContent = "🕒 กรุณาเพิ่มข้อมูลสถานที่";
+      detailBtn.disabled = true;
+      tripBtn.disabled = true;
+      mapsLink.href = "#";
+      return;
+    }
+
+    detailBtn.disabled = false;
+    tripBtn.disabled = false;
+
+    const district = DISTRICT_MAP[spot.districtId];
+    const inTrip = state.tripSpotIds.includes(spot.id);
+
+    img.src = spot.image;
+    img.alt = spot.name;
+    badge.textContent = district?.name || spot.districtName;
+    badge.style.background = district?.color || "#C68B3C";
+    cat.textContent = spot.category;
+    title.textContent = spot.name;
+    desc.textContent = spot.shortDesc;
+    hl.innerHTML = (spot.highlights || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+    time.textContent = `🕒 ช่วงเวลาแนะนำ: ${spot.time}`;
+    mapsLink.href = spot.mapsUrl || "#";
+
+    tripBtn.textContent = inTrip ? "✓ อยู่ในทริปของฉันแล้ว" : "+ เพิ่มลงทริปของฉัน";
+    tripBtn.className = inTrip ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+
+    detailBtn.onclick = () => openSpotDialog(spot.id);
+    tripBtn.onclick = () => {
+      toggleTripSpot(spot.id);
+      renderMapInspector(spot);
+    };
+  }
+
+  /* ------------------------------------------------------------------------
+     4. 4-District Interactive Story Explorer
+     ------------------------------------------------------------------------ */
+  function renderDistrictTabs() {
+    const tabsHost = document.getElementById("district-tabs");
+    if (!tabsHost) return;
+
+    if (DATA.districts.length === 0) {
+      tabsHost.innerHTML = "";
+      return;
+    }
+
+    tabsHost.innerHTML = DATA.districts
+      .map((d) => {
+        const selected = d.id === state.activeDistrictId;
+        return `
+          <button
+            type="button"
+            class="district-tab"
+            role="tab"
+            id="tab-${escapeHtml(d.id)}"
+            aria-selected="${selected}"
+            aria-controls="panel-${escapeHtml(d.id)}"
+            tabindex="${selected ? "0" : "-1"}"
+            data-district-tab="${escapeHtml(d.id)}"
+          >
+            <span class="district-tab-code">
+              <span class="chip-dot" style="background:${escapeHtml(d.color)}"></span>
+              ย่านที่ ${escapeHtml(d.code)}
+            </span>
+            <span class="district-tab-title">${escapeHtml(d.name)}</span>
+            <span class="district-tab-en">${escapeHtml(d.enName)}</span>
+          </button>
+        `;
+      })
+      .join("");
+
+    const tabButtons = Array.from(tabsHost.querySelectorAll('[role="tab"]'));
+    tabButtons.forEach((btn, index) => {
+      btn.addEventListener("click", () => selectDistrict(btn.getAttribute("data-district-tab")));
+      btn.addEventListener("keydown", (e) => {
+        let nextIdx = null;
+        if (e.key === "ArrowRight") nextIdx = (index + 1) % tabButtons.length;
+        if (e.key === "ArrowLeft") nextIdx = (index - 1 + tabButtons.length) % tabButtons.length;
+        if (nextIdx !== null) {
+          e.preventDefault();
+          const target = tabButtons[nextIdx];
+          selectDistrict(target.getAttribute("data-district-tab"));
+          target.focus();
+        }
+      });
+    });
+  }
+
+  function selectDistrict(districtId) {
+    if (!DISTRICT_MAP[districtId]) return;
+    state.activeDistrictId = districtId;
+    renderDistrictTabs();
+    renderActiveDistrictPanel();
+  }
+
+  function renderActiveDistrictPanel() {
+    const host = document.getElementById("district-panel-host");
+    if (!host) return;
+    const d = DISTRICT_MAP[state.activeDistrictId];
+
+    if (!d) {
+      host.innerHTML = `
+        <div class="district-panel" style="padding:2.5rem;text-align:center;">
+          <h3 style="margin:0 0 0.5rem;font-family:var(--font-serif);color:var(--ink-navy);">ยังไม่มีข้อมูลย่านวัฒนธรรม</h3>
+          <p style="margin:0;color:var(--ink-muted);">เข้าสู่ระบบแอดมินเพื่อเพิ่มย่านวัฒนธรรมใหม่หรือคืนค่าข้อมูลเริ่มต้น</p>
+        </div>
+      `;
+      return;
+    }
+
+    const districtSpots = DATA.spots.filter((s) => s.districtId === d.id);
+
+    const culinarySection =
+      d.id === "food"
+        ? `
+        <div class="food-directory-box">
+          <div class="subgrid-header">
+            <h4>ลายแทงร้านตำนานและสำรับ 3 สายเลือดจากการลงพื้นที่ (${DATA.culinaryDirectory.length} รายการ)</h4>
+            <div class="food-filter-row" id="food-filter-row" role="group" aria-label="กรองประเภทร้านอาหาร">
+              <button type="button" class="filter-chip ${state.activeFoodFilter === "all" ? "active" : ""}" data-food-filter="all">ทั้งหมด</button>
+              <button type="button" class="filter-chip ${state.activeFoodFilter === "legend" ? "active" : ""}" data-food-filter="legend">ร้านตำนาน</button>
+              <button type="button" class="filter-chip ${state.activeFoodFilter === "coffee" ? "active" : ""}" data-food-filter="coffee">กาแฟโบราณ</button>
+              <button type="button" class="filter-chip ${state.activeFoodFilter === "heritage" ? "active" : ""}" data-food-filter="heritage">อาหาร 3 สายเลือด</button>
+            </div>
+          </div>
+          <div class="food-cards-grid" id="food-cards-grid">
+            ${renderFoodDirectoryCards(state.activeFoodFilter)}
+          </div>
+        </div>
+      `
+        : "";
+
+    host.setAttribute("aria-labelledby", `tab-${d.id}`);
+    host.innerHTML = `
+      <article class="district-panel" id="panel-${escapeHtml(d.id)}">
+        <div class="district-hero-band">
+          <div class="district-hero-photo">
+            <img src="${escapeHtml(d.heroImage)}" alt="${escapeHtml(d.name)}" />
+            <div class="district-hero-photo-caption">
+              <span>${escapeHtml(d.badge)}</span>
+              <span>รากเหง้า: ${escapeHtml(d.roots)}</span>
+            </div>
+          </div>
+
+          <div class="district-hero-copy">
+            <span class="district-pill" style="background:${escapeHtml(d.color)}">ย่านที่ ${escapeHtml(d.code)} • ${escapeHtml(d.enName)}</span>
+            <h3>${escapeHtml(d.name)}</h3>
+            <p class="district-tagline">${escapeHtml(d.tagline)}</p>
+            <div class="district-meta-chips">
+              <span class="meta-chip">🌿 ${escapeHtml(d.roots)}</span>
+              <span class="meta-chip">🕒 แนะนำ: ${escapeHtml(d.bestTime)}</span>
+            </div>
+            <p style="margin:0 0 1.2rem;font-size:0.95rem;color:var(--ink-muted);">${escapeHtml(d.summary)}</p>
+            <div>
+              <button type="button" class="btn btn-navy btn-sm" data-focus-map="${escapeHtml(d.id)}">
+                ดูพิกัดย่านนี้บนแผนที่
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="district-story-body">
+          <div class="story-paragraphs">
+            <h4 style="margin:0 0 0.85rem;font-family:var(--font-serif);font-size:1.22rem;color:var(--ink-navy);">
+              เรื่องเล่าและจิตวิญญาณของ${escapeHtml(d.name)}
+            </h4>
+            ${(d.storyParagraphs || []).map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+          </div>
+
+          <div class="highlights-stack">
+            ${(d.culturalHighlights || [])
+              .map(
+                (item) => `
+                <div class="highlight-item">
+                  <h4>${escapeHtml(item.title)}</h4>
+                  <p>${escapeHtml(item.desc)}</p>
+                </div>
+              `
+              )
+              .join("")}
+            ${
+              d.creativeProduct && d.creativeProduct.title
+                ? `
+                <div class="creative-product-box">
+                  <small>Creative Economy Concept • ${escapeHtml(d.creativeProduct.name || d.enName)}</small>
+                  <h4>${escapeHtml(d.creativeProduct.title)}</h4>
+                  <p>${escapeHtml(d.creativeProduct.desc)}</p>
+                </div>
+              `
+                : ""
+            }
+          </div>
+        </div>
+
+        <div class="district-subgrid-section">
+          <div class="subgrid-header">
+            <h4>จุดเช็กอินและแหล่งเรียนรู้สำคัญใน${escapeHtml(d.name)} (${districtSpots.length} จุด)</h4>
+            <span style="font-size:0.84rem;color:var(--ink-muted);">คลิกเพื่ออ่านเรื่องเต็มหรือเพิ่มลงทริป</span>
+          </div>
+
+          ${
+            districtSpots.length === 0
+              ? `<p style="color:var(--ink-muted);font-size:0.92rem;">ยังไม่มีหมุดเช็กอินในย่านนี้ — แอดมินสามารถเพิ่มหมุดใหม่ได้ที่ศูนย์จัดการข้อมูล</p>`
+              : `
+              <div class="spots-grid">
+                ${districtSpots
+                  .map((spot) => {
+                    const inTrip = state.tripSpotIds.includes(spot.id);
+                    return `
+                      <article class="spot-card">
+                        <div class="spot-card-img">
+                          <img src="${escapeHtml(spot.image)}" alt="${escapeHtml(spot.name)}" loading="lazy" />
+                          <span class="spot-card-tag">${escapeHtml(spot.category)}</span>
+                        </div>
+                        <div class="spot-card-body">
+                          <h5>${escapeHtml(spot.name)}</h5>
+                          <p>${escapeHtml(spot.shortDesc)}</p>
+                          <div class="spot-card-actions">
+                            <button type="button" class="btn btn-navy btn-sm" data-open-spot="${escapeHtml(spot.id)}">อ่านเรื่องเต็ม</button>
+                            <button type="button" class="btn ${inTrip ? "btn-primary" : "btn-outline"} btn-sm" data-toggle-trip="${escapeHtml(spot.id)}">
+                              ${inTrip ? "✓ ในทริปแล้ว" : "+ ลงทริป"}
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            `
+          }
+
+          ${culinarySection}
+        </div>
+      </article>
+    `;
+
+    host.querySelectorAll("[data-open-spot]").forEach((btn) => {
+      btn.addEventListener("click", () => openSpotDialog(btn.getAttribute("data-open-spot")));
+    });
+
+    host.querySelectorAll("[data-toggle-trip]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        toggleTripSpot(btn.getAttribute("data-toggle-trip"));
+        renderActiveDistrictPanel();
+      });
+    });
+
+    const focusMapBtn = host.querySelector("[data-focus-map]");
+    focusMapBtn?.addEventListener("click", () => {
+      const dId = focusMapBtn.getAttribute("data-focus-map");
+      const filterBtn = document.querySelector(`[data-map-filter="${dId}"]`);
+      filterBtn?.click();
+      document.getElementById("interactive-map")?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    host.querySelectorAll("[data-food-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeFoodFilter = btn.getAttribute("data-food-filter");
+        host.querySelectorAll("[data-food-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+        const grid = document.getElementById("food-cards-grid");
+        if (grid) {
+          grid.innerHTML = renderFoodDirectoryCards(state.activeFoodFilter);
+          bindFoodCardClicks(grid);
+        }
+      });
+    });
+
+    bindFoodCardClicks(host);
+  }
+
+  function renderFoodDirectoryCards(filter) {
+    const items =
+      filter === "all" ? DATA.culinaryDirectory : DATA.culinaryDirectory.filter((item) => item.filter === filter);
+
+    if (items.length === 0) {
+      return `<p style="color:var(--ink-muted);font-size:0.9rem;">ยังไม่มีรายการอาหารในหมวดหมู่นี้</p>`;
+    }
+
+    return items
+      .map(
+        (item) => `
+        <article class="food-card">
+          <div class="food-card-thumb">
+            <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" />
+            <span class="food-era-badge">${escapeHtml(item.era)}</span>
+          </div>
+          <div class="food-card-content">
+            <h5>${escapeHtml(item.name)}</h5>
+            <div class="food-signature">★ ${escapeHtml(item.signature)}</div>
+            <p class="food-note">${escapeHtml(item.note)}</p>
+            ${
+              item.spotId && SPOT_MAP[item.spotId]
+                ? `
+                <div style="margin-top:auto;padding-top:0.55rem;">
+                  <button type="button" class="btn btn-outline btn-sm" data-food-spot="${escapeHtml(item.spotId)}">ดูพิกัดและเรื่องเล่า</button>
+                </div>
+              `
+                : ""
+            }
+          </div>
+        </article>
+      `
+      )
+      .join("");
+  }
+
+  function bindFoodCardClicks(container) {
+    container.querySelectorAll("[data-food-spot]").forEach((btn) => {
+      btn.addEventListener("click", () => openSpotDialog(btn.getAttribute("data-food-spot")));
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Public Fieldwork Reports
+     ------------------------------------------------------------------------ */
+  function renderFieldReports() {
+    const grid = document.getElementById("reports-grid");
+    if (!grid) return;
+
+    if (DATA.fieldReports.length === 0) {
+      grid.innerHTML = `<p style="color:var(--ink-muted);">ยังไม่มีรายงานการลงพื้นที่ภาคสนาม</p>`;
+      return;
+    }
+
+    grid.innerHTML = DATA.fieldReports
+      .map(
+        (rep) => `
+        <article class="report-card">
+          <div class="report-card-media">
+            <img src="${escapeHtml(rep.coverImage)}" alt="${escapeHtml(rep.title)}" loading="lazy" />
+            <span class="report-badge">${escapeHtml(rep.badge)}</span>
+          </div>
+          <div class="report-card-body">
+            <div class="report-date">📅 ${escapeHtml(rep.date)}${rep.timeRange ? ` • ${escapeHtml(rep.timeRange)}` : ""}</div>
+            <h3>${escapeHtml(rep.title)}</h3>
+            <p>${escapeHtml(rep.subtitle)}</p>
+            <div class="report-meta-line">👥 ${escapeHtml(rep.participants)}</div>
+            <div>
+              <button type="button" class="btn btn-navy btn-sm" data-open-report="${escapeHtml(rep.id)}">
+                <span>อ่านรายงานฉบับสาธารณะ</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </article>
+      `
+      )
+      .join("");
+
+    grid.querySelectorAll("[data-open-report]").forEach((btn) => {
+      btn.addEventListener("click", () => openReportDialog(btn.getAttribute("data-open-report")));
+    });
+  }
+
+  function openReportDialog(reportId) {
+    const rep = DATA.fieldReports.find((r) => r.id === reportId);
+    const dialog = document.getElementById("report-dialog");
+    const title = document.getElementById("report-dialog-title");
+    const body = document.getElementById("report-dialog-body");
+    if (!rep || !dialog) return;
+
+    title.textContent = `${rep.badge} — รายงานฉบับสาธารณะ`;
+    body.innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+        <span class="meta-chip">📅 ${escapeHtml(rep.date)}</span>
+        ${rep.timeRange ? `<span class="meta-chip">🕒 ${escapeHtml(rep.timeRange)}</span>` : ""}
+        <span class="meta-chip" style="background:var(--jade-soft);color:var(--jade);">✓ ฉบับเผยแพร่สาธารณะ (ไม่มีข้อมูลการเงิน)</span>
+      </div>
+
+      <h4 style="margin:0 0 0.45rem;font-family:var(--font-serif);font-size:1.35rem;color:var(--ink-navy);">
+        ${escapeHtml(rep.title)}
+      </h4>
+      <p style="margin:0 0 1.2rem;color:var(--ink-muted);">${escapeHtml(rep.subtitle)}</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.7rem;margin-bottom:1.4rem;">
+        ${(rep.gallery && rep.gallery.length ? rep.gallery : [{ src: rep.coverImage, caption: rep.title }])
+          .map(
+            (g) => `
+            <figure style="margin:0;">
+              <img src="${escapeHtml(g.src)}" alt="${escapeHtml(g.caption)}" style="width:100%;height:175px;object-fit:cover;border-radius:12px;" />
+              <figcaption style="font-size:0.78rem;color:var(--ink-muted);margin-top:0.35rem;">${escapeHtml(g.caption)}</figcaption>
+            </figure>
+          `
+          )
+          .join("")}
+      </div>
+
+      <div class="report-section-block">
+        <h4>📍 พื้นที่ปฏิบัติงานและผู้มีส่วนร่วม</h4>
+        <p style="margin:0 0 0.6rem;font-size:0.9rem;"><strong>เครือข่ายผู้ร่วมลงพื้นที่:</strong> ${escapeHtml(rep.participants)}</p>
+        <ul style="margin:0;padding-left:1.2rem;font-size:0.9rem;display:grid;gap:0.3rem;">
+          ${(rep.locations || []).map((loc) => `<li>${escapeHtml(loc)}</li>`).join("")}
+        </ul>
+      </div>
+
+      ${
+        rep.objectives && rep.objectives.length
+          ? `
+          <div class="report-section-block">
+            <h4>🎯 วัตถุประสงค์ของการลงพื้นที่</h4>
+            <ul style="margin:0;padding-left:1.2rem;font-size:0.9rem;display:grid;gap:0.3rem;">
+              ${rep.objectives.map((obj) => `<li>${escapeHtml(obj)}</li>`).join("")}
+            </ul>
+          </div>
+        `
+          : ""
+      }
+
+      ${
+        rep.keyFindings && rep.keyFindings.length
+          ? `
+          <div class="report-section-block">
+            <h4>🔎 ข้อค้นพบทางวัฒนธรรมและบริบทชุมชน</h4>
+            ${rep.keyFindings
+              .map(
+                (f) => `
+                <div class="finding-card">
+                  <strong>${escapeHtml(f.area)}</strong>
+                  <p>${escapeHtml(f.finding)}</p>
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+        `
+          : ""
+      }
+
+      ${
+        rep.outcomes && rep.outcomes.length
+          ? `
+          <div class="report-section-block" style="margin-bottom:0;">
+            <h4>✨ ผลลัพธ์และแนวทางต่อยอด</h4>
+            <ul style="margin:0;padding-left:1.2rem;font-size:0.9rem;display:grid;gap:0.35rem;">
+              ${rep.outcomes.map((o) => `<li>${escapeHtml(o)}</li>`).join("")}
+            </ul>
+          </div>
+        `
+          : ""
+      }
+    `;
+
+    dialog.showModal();
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Spot Detail Dialog
+     ------------------------------------------------------------------------ */
+  function openSpotDialog(spotId) {
+    const spot = SPOT_MAP[spotId];
+    const dialog = document.getElementById("spot-dialog");
+    const title = document.getElementById("spot-dialog-title");
+    const body = document.getElementById("spot-dialog-body");
+    if (!spot || !dialog) return;
+
+    const district = DISTRICT_MAP[spot.districtId];
+    const inTrip = state.tripSpotIds.includes(spot.id);
+
+    title.textContent = spot.name;
+    body.innerHTML = `
+      <div class="modal-photo-pair">
+        <img src="${escapeHtml(spot.image)}" alt="${escapeHtml(spot.name)}" />
+        <img src="${escapeHtml(spot.secondaryImage || spot.image)}" alt="${escapeHtml(spot.subtitle || spot.name)}" />
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.9rem;">
+        <span class="district-pill" style="background:${escapeHtml(district?.color || "#C68B3C")};margin:0;">${escapeHtml(district?.name || spot.districtName)}</span>
+        <span class="meta-chip">${escapeHtml(spot.category)}</span>
+        <span class="meta-chip">🕒 ${escapeHtml(spot.time)}</span>
+      </div>
+
+      <h4 style="margin:0 0 0.4rem;font-family:var(--font-serif);font-size:1.3rem;color:var(--ink-navy);">
+        ${escapeHtml(spot.subtitle || spot.name)}
+      </h4>
+      <p style="margin:0 0 1.2rem;font-size:0.96rem;line-height:1.75;">${escapeHtml(spot.story)}</p>
+
+      ${
+        spot.highlights && spot.highlights.length
+          ? `
+          <div style="background:var(--bg-cream);padding:1rem 1.15rem;border-radius:14px;border:1px solid var(--border-subtle);margin-bottom:1.3rem;">
+            <strong style="display:block;color:var(--ink-navy);margin-bottom:0.45rem;">ไฮไลต์ที่ไม่ควรพลาด</strong>
+            <ul class="inspector-highlights" style="margin:0;">
+              ${spot.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+            </ul>
+          </div>
+        `
+          : ""
+      }
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+        <button type="button" class="btn ${inTrip ? "btn-primary" : "btn-navy"} btn-sm" id="modal-trip-toggle">
+          ${inTrip ? "✓ อยู่ในทริปพนัสนิคมของฉันแล้ว" : "+ เพิ่มลงทริปพนัสนิคมของฉัน"}
+        </button>
+        ${
+          spot.mapsUrl
+            ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(spot.mapsUrl)}" target="_blank" rel="noopener noreferrer">เปิดพิกัดบน Google Maps ↗</a>`
+            : ""
+        }
+      </div>
+    `;
+
+    const tripToggle = document.getElementById("modal-trip-toggle");
+    tripToggle?.addEventListener("click", () => {
+      toggleTripSpot(spot.id);
+      const nowIn = state.tripSpotIds.includes(spot.id);
+      tripToggle.textContent = nowIn ? "✓ อยู่ในทริปพนัสนิคมของฉันแล้ว" : "+ เพิ่มลงทริปพนัสนิคมของฉัน";
+      tripToggle.className = `btn ${nowIn ? "btn-primary" : "btn-navy"} btn-sm`;
+    });
+
+    dialog.showModal();
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Personal 1-Day Trip Planner ("ทริปพนัสนิคมของฉัน")
+     ------------------------------------------------------------------------ */
+  function updateTripCounter() {
+    const el = document.getElementById("trip-count");
+    if (el) el.textContent = String(state.tripSpotIds.length);
+  }
+
+  function toggleTripSpot(spotId) {
+    const spot = SPOT_MAP[spotId];
+    if (!spot) return;
+
+    const idx = state.tripSpotIds.indexOf(spotId);
+    if (idx === -1) {
+      state.tripSpotIds.push(spotId);
+      showToast(`เพิ่ม “${spot.name}” ลงในทริปของคุณแล้ว`);
+    } else {
+      state.tripSpotIds.splice(idx, 1);
+      showToast(`นำ “${spot.name}” ออกจากทริปแล้ว`);
+    }
+
+    saveStorage(STORAGE_KEYS.trip, state.tripSpotIds);
+    updateTripCounter();
+    if (state.selectedSpotId === spotId) {
+      renderMapInspector(spot);
+    }
+  }
+
+  function renderTripDialog() {
+    const body = document.getElementById("trip-dialog-body");
+    if (!body) return;
+
+    const spots = state.tripSpotIds.map((id) => SPOT_MAP[id]).filter(Boolean);
+    if (spots.length === 0) {
+      body.innerHTML = `
+        <div style="text-align:center;padding:1.8rem 1rem;">
+          <p style="font-size:2rem;margin:0 0 0.5rem;">🗺️</p>
+          <h4 style="margin:0 0 0.45rem;font-family:var(--font-serif);color:var(--ink-navy);">ยังไม่มีจุดเช็กอินในทริปของคุณ</h4>
+          <p style="margin:0 0 1.2rem;color:var(--ink-muted);font-size:0.93rem;">
+            ลองเลือกหมุดบนแผนที่ 4 ย่าน หรือกดปุ่ม <strong>“+ เพิ่มลงทริป”</strong> ในแต่ละย่าน เพื่อจัดเส้นทางเที่ยวพนัสนิคม 1 วันในแบบของคุณ
+          </p>
+          <button type="button" class="btn btn-primary btn-sm" id="add-recommended-trip">
+            ✨ โหลดทริปแนะนำครบ 4 ย่าน
+          </button>
+        </div>
+      `;
+      document.getElementById("add-recommended-trip")?.addEventListener("click", () => {
+        const rec = [];
+        DATA.districts.forEach((d) => {
+          const first = DATA.spots.find((s) => s.districtId === d.id);
+          if (first) rec.push(first.id);
+        });
+        state.tripSpotIds = rec;
+        saveStorage(STORAGE_KEYS.trip, state.tripSpotIds);
+        updateTripCounter();
+        renderTripDialog();
+        renderActiveDistrictPanel();
+        renderMapInspector(SPOT_MAP[state.selectedSpotId] || null);
+        showToast("เพิ่มเส้นทางแนะนำครบทุกย่านเรียบร้อยแล้ว!");
+      });
+      return;
+    }
+
+    body.innerHTML = `
+      <p style="margin:0 0 1rem;font-size:0.92rem;color:var(--ink-muted);">
+        คุณเลือกไว้ทั้งหมด <strong>${spots.length} จุดเช็กอิน</strong> สามารถกดเปิดแผนที่นำทางของแต่ละจุด หรือจัดปรับรายการได้ตามต้องการ
+      </p>
+      <div class="trip-list">
+        ${spots
+          .map(
+            (s, i) => `
+            <div class="trip-item">
+              <span style="font-weight:700;color:var(--gold);min-width:22px;">${i + 1}.</span>
+              <img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}" />
+              <div class="trip-item-info">
+                <strong>${escapeHtml(s.name)}</strong>
+                <span>${escapeHtml(DISTRICT_MAP[s.districtId]?.name || s.districtName)} • ${escapeHtml(s.time)}</span>
+              </div>
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                <a class="btn btn-outline btn-sm" href="${escapeHtml(s.mapsUrl || "#")}" target="_blank" rel="noopener noreferrer">แผนที่ ↗</a>
+                <button type="button" class="btn btn-outline btn-sm" data-remove-trip="${escapeHtml(s.id)}" aria-label="ลบ ${escapeHtml(s.name)}">ลบ</button>
+              </div>
+            </div>
+          `
+          )
+          .join("")}
+      </div>
+      <div style="margin-top:1.25rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.65rem;">
+        <button type="button" class="btn btn-outline btn-sm" id="clear-trip-btn">ล้างรายการทริปทั้งหมด</button>
+        <button type="button" class="btn btn-navy btn-sm" data-close-dialog>บันทึกและสำรวจต่อ</button>
+      </div>
+    `;
+
+    body.querySelectorAll("[data-remove-trip]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        toggleTripSpot(btn.getAttribute("data-remove-trip"));
+        renderTripDialog();
+        renderActiveDistrictPanel();
+      });
+    });
+
+    document.getElementById("clear-trip-btn")?.addEventListener("click", () => {
+      state.tripSpotIds = [];
+      saveStorage(STORAGE_KEYS.trip, []);
+      updateTripCounter();
+      renderTripDialog();
+      renderActiveDistrictPanel();
+      renderMapInspector(SPOT_MAP[state.selectedSpotId] || null);
+      showToast("ล้างรายการทริปทั้งหมดแล้ว");
+    });
+
+    body.querySelectorAll("[data-close-dialog]").forEach((b) => {
+      b.addEventListener("click", () => document.getElementById("trip-dialog")?.close());
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     8. Interactive Cultural Quiz ("คนพนัสตัวจริง!")
+     ------------------------------------------------------------------------ */
+  function renderQuiz() {
+    const host = document.getElementById("quiz-card");
+    if (!host) return;
+
+    const total = DATA.quizQuestions.length;
+    if (total === 0) {
+      host.innerHTML = `<p style="margin:0;color:rgba(255,255,255,0.8);">ยังไม่มีคำถามในเกมทายคำ — แอดมินสามารถเพิ่มคำถามใหม่ได้ในศูนย์จัดการข้อมูล</p>`;
+      return;
+    }
+
+    if (state.quiz.index >= total) {
+      const score = state.quiz.score;
+      const ratio = score / total;
+      let badgeTitle = "นักสำรวจพนัสนิคมมือใหม่";
+      let badgeMsg = "ลองเดินสำรวจทั้ง 4 ย่านด้านบนอีกนิด แล้วคุณจะหลงรักเมืองพนัสมากกว่าเดิม!";
+      if (ratio >= 0.8) {
+        badgeTitle = "คนพนัสตัวจริงระดับตำนาน!";
+        badgeMsg = "สุดยอด! คุณรู้จักทั้งเมืองเก่า เอ็งกอ จักสาน และของอร่อยพนัสนิคมอย่างลึกซึ้ง";
+      } else if (ratio >= 0.4) {
+        badgeTitle = "นักเดินทางสายวัฒนธรรมพนัส";
+        badgeMsg = "ยอดเยี่ยมมาก! คุณเข้าใจเสน่ห์ของพนัสนิคมดีทีเดียว เตรียมปักหมุดมาเดินเที่ยวของจริงได้เลย";
+      }
+
+      host.innerHTML = `
+        <div class="quiz-result-box">
+          <div class="quiz-score-circle">${score}/${total}</div>
+          <div style="color:var(--gold-light);font-size:0.82rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">
+            PHANAT EXPLORER BADGE
+          </div>
+          <h3 style="margin:0.3rem 0 0.55rem;font-family:var(--font-serif);font-size:1.5rem;color:#fff;">
+            ${badgeTitle}
+          </h3>
+          <p style="margin:0 auto 1.35rem;max-width:44ch;color:rgba(255,255,255,0.84);font-size:0.95rem;">
+            ${badgeMsg}
+          </p>
+          <div style="display:flex;gap:0.7rem;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="quiz-restart">เล่นใหม่อีกครั้ง</button>
+            <a class="btn btn-glass btn-sm" href="#newsletter-connect">ติดตามคลิปเกมเพิ่มเติมที่ SEED Stories</a>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("quiz-restart")?.addEventListener("click", () => {
+        state.quiz = { index: 0, score: 0, answered: false };
+        renderQuiz();
+      });
+      return;
+    }
+
+    const q = DATA.quizQuestions[state.quiz.index];
+    const progressPct = Math.round(((state.quiz.index + (state.quiz.answered ? 1 : 0)) / total) * 100);
+
+    host.innerHTML = `
+      <div class="quiz-progress-row">
+        <span>คำถามข้อที่ ${state.quiz.index + 1} / ${total} • ${escapeHtml(q.district)}</span>
+        <span id="quiz-score-val">คะแนนสะสม: ${state.quiz.score}</span>
+      </div>
+      <div class="quiz-bar-track" aria-hidden="true">
+        <div class="quiz-bar-fill" id="quiz-bar-fill" style="width:${progressPct}%"></div>
+      </div>
+      <h3 class="quiz-question">${escapeHtml(q.q)}</h3>
+      <div class="quiz-options">
+        ${q.options
+          .map(
+            (opt, idx) => `
+            <button type="button" class="quiz-option" data-quiz-opt="${idx}">
+              ${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}
+            </button>
+          `
+          )
+          .join("")}
+      </div>
+      <div class="quiz-feedback" id="quiz-feedback" hidden></div>
+    `;
+
+    host.querySelectorAll("[data-quiz-opt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.quiz.answered) return;
+        state.quiz.answered = true;
+        const chosen = Number(btn.getAttribute("data-quiz-opt"));
+        const isCorrect = chosen === q.answer;
+        if (isCorrect) state.quiz.score += 1;
+
+        const scoreEl = document.getElementById("quiz-score-val");
+        if (scoreEl) scoreEl.textContent = `คะแนนสะสม: ${state.quiz.score}`;
+        const fillEl = document.getElementById("quiz-bar-fill");
+        if (fillEl) fillEl.style.width = `${Math.round(((state.quiz.index + 1) / total) * 100)}%`;
+
+        host.querySelectorAll("[data-quiz-opt]").forEach((b) => {
+          const i = Number(b.getAttribute("data-quiz-opt"));
+          b.disabled = true;
+          if (i === q.answer) b.classList.add("is-correct");
+          else if (i === chosen && !isCorrect) b.classList.add("is-wrong");
+        });
+
+        const fb = document.getElementById("quiz-feedback");
+        fb.hidden = false;
+        fb.innerHTML = `
+          <strong style="display:block;color:${isCorrect ? "#7cf0b0" : "#ffaaa4"};margin-bottom:0.28rem;">
+            ${isCorrect ? "✓ ตอบถูก!" : "✕ ยังไม่ถูก แต่ได้เกร็ดความรู้ใหม่!"}
+          </strong>
+          <p style="margin:0 0 0.85rem;">${escapeHtml(q.explain)}</p>
+          <button type="button" class="btn btn-primary btn-sm" id="quiz-next-btn">
+            ${state.quiz.index + 1 < total ? "คำถามข้อถัดไป →" : "ดูผลคะแนนและเหรียญตรา →"}
+          </button>
+        `;
+
+        document.getElementById("quiz-next-btn")?.addEventListener("click", () => {
+          state.quiz.index += 1;
+          state.quiz.answered = false;
+          renderQuiz();
+        });
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     9. Filterable Photo Gallery & Accessible Lightbox
+     ------------------------------------------------------------------------ */
+  function renderGalleryFilters() {
+    const bar = document.getElementById("gallery-filters");
+    if (!bar) return;
+
+    const cats = [
+      { id: "all", label: `ทั้งหมด (${DATA.gallery.length})` },
+      ...DATA.districts.map((d) => ({ id: d.id, label: d.name })),
+      { id: "field", label: "เบื้องหลังการลงพื้นที่" }
+    ];
+
+    if (!cats.some((c) => c.id === state.activeGalleryFilter)) {
+      state.activeGalleryFilter = "all";
+    }
+
+    bar.innerHTML = cats
+      .map(
+        (c) =>
+          `<button type="button" class="filter-chip ${state.activeGalleryFilter === c.id ? "active" : ""}" data-gallery-filter="${escapeHtml(c.id)}">${escapeHtml(c.label)}</button>`
+      )
+      .join("");
+
+    bar.querySelectorAll("[data-gallery-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeGalleryFilter = btn.getAttribute("data-gallery-filter");
+        bar.querySelectorAll(".filter-chip").forEach((c) => c.classList.toggle("active", c === btn));
+        renderGallery();
+      });
+    });
+  }
+
+  function renderGallery() {
+    const grid = document.getElementById("gallery-grid");
+    if (!grid) return;
+
+    state.filteredGallery =
+      state.activeGalleryFilter === "all"
+        ? DATA.gallery.slice()
+        : DATA.gallery.filter((item) => item.category === state.activeGalleryFilter);
+
+    if (state.filteredGallery.length === 0) {
+      grid.innerHTML = `<p style="color:var(--ink-muted);">ยังไม่มีภาพถ่ายในหมวดหมู่นี้</p>`;
+      return;
+    }
+
+    grid.innerHTML = state.filteredGallery
+      .map(
+        (item, idx) => `
+        <button type="button" class="gallery-item" data-lightbox-idx="${idx}" aria-label="ขยายภาพ: ${escapeHtml(item.caption)}">
+          <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.caption)}" loading="lazy" />
+          <span class="gallery-overlay">
+            <span class="gallery-tag">${escapeHtml(item.label)}</span>
+            <span class="gallery-caption">${escapeHtml(item.caption)}</span>
+          </span>
+        </button>
+      `
+      )
+      .join("");
+
+    grid.querySelectorAll("[data-lightbox-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openLightbox(Number(btn.getAttribute("data-lightbox-idx")));
+      });
+    });
+  }
+
+  function openLightbox(index) {
+    const dialog = document.getElementById("lightbox-dialog");
+    if (!dialog || state.filteredGallery.length === 0) return;
+
+    state.lightboxIndex = (index + state.filteredGallery.length) % state.filteredGallery.length;
+    const item = state.filteredGallery[state.lightboxIndex];
+
+    document.getElementById("lightbox-title").textContent = `คลังภาพพนัสนิคม (${state.lightboxIndex + 1} / ${state.filteredGallery.length})`;
+    const img = document.getElementById("lightbox-img");
+    img.src = item.src;
+    img.alt = item.caption;
+    document.getElementById("lightbox-tag").textContent = item.label;
+    document.getElementById("lightbox-caption").textContent = item.caption;
+
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function initLightboxControls() {
+    const dialog = document.getElementById("lightbox-dialog");
+    document.getElementById("lightbox-prev")?.addEventListener("click", () => openLightbox(state.lightboxIndex - 1));
+    document.getElementById("lightbox-next")?.addEventListener("click", () => openLightbox(state.lightboxIndex + 1));
+
+    dialog?.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") openLightbox(state.lightboxIndex - 1);
+      if (e.key === "ArrowRight") openLightbox(state.lightboxIndex + 1);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     10. Social Highlights & Email Newsletter Form
+     ------------------------------------------------------------------------ */
+  function renderSocialHighlights() {
+    const host = document.getElementById("social-reels-grid");
+    if (!host) return;
+
+    if (DATA.socialHighlights.length === 0) {
+      host.innerHTML = `<p style="font-size:0.84rem;color:rgba(255,255,255,0.72);margin:0;">ยังไม่มีผลงานเด่นที่ปักหมุดไว้</p>`;
+      return;
+    }
+
+    host.innerHTML = DATA.socialHighlights
+      .map(
+        (item) => `
+        <a class="reel-mini-card" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
+          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+          <span class="reel-mini-info">
+            <strong>${escapeHtml(item.title)}</strong>
+            <span>${escapeHtml(item.platform)} • ${escapeHtml(item.views)} ↗</span>
+          </span>
+        </a>
+      `
+      )
+      .join("");
+  }
+
+  function initNewsletterForm() {
+    const form = document.getElementById("newsletter-form");
+    const emailInput = document.getElementById("newsletter-email");
+    const nameInput = document.getElementById("newsletter-name");
+    const errorEl = document.getElementById("newsletter-email-error");
+    const successBox = document.getElementById("newsletter-success");
+    if (!form) return;
+
+    const renderSavedSubscription = (sub) => {
+      form.hidden = true;
+      successBox.hidden = false;
+      const topics = sub.interests?.length ? sub.interests.join(" • ") : "ข่าวสารวัฒนธรรมพนัสนิคมทั้งหมด";
+      successBox.innerHTML = `
+        <h4>🎉 ลงทะเบียนรับข่าวสารจากพนัสนิคมเรียบร้อยแล้ว!</h4>
+        <p>
+          ขอบคุณ${sub.name ? `คุณ <strong>${escapeHtml(sub.name)}</strong>` : ""} ที่ร่วมติดตามเรื่องราวของพนัสนิคม<br />
+          อีเมลที่ลงทะเบียน: <strong>${escapeHtml(sub.email)}</strong><br />
+          หัวข้อที่เลือก: ${escapeHtml(topics)}
+        </p>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="newsletter-edit-btn">แก้ไขข้อมูลหรือลงทะเบียนอีเมลอื่น</button>
+          <a class="btn btn-navy btn-sm" href="${DATA.socialLinks.igSeedStories}" target="_blank" rel="noopener noreferrer">ติดตาม IG SEED Stories ↗</a>
+        </div>
+      `;
+
+      document.getElementById("newsletter-edit-btn")?.addEventListener("click", () => {
+        form.hidden = false;
+        successBox.hidden = true;
+        emailInput.value = sub.email;
+        nameInput.value = sub.name || "";
+        emailInput.focus();
+      });
+    };
+
+    const existing = loadStorage(STORAGE_KEYS.newsletter, null);
+    if (existing && existing.email) {
+      renderSavedSubscription(existing);
+    }
+
+    emailInput.addEventListener("input", () => {
+      emailInput.removeAttribute("aria-invalid");
+      errorEl.textContent = "";
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim();
+      const name = nameInput.value.trim();
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+      if (!email) {
+        emailInput.setAttribute("aria-invalid", "true");
+        errorEl.textContent = "กรุณากรอกอีเมลของคุณเพื่อรับข่าวสารจากพนัสนิคม";
+        emailInput.focus();
+        return;
+      }
+
+      if (!emailPattern.test(email)) {
+        emailInput.setAttribute("aria-invalid", "true");
+        errorEl.textContent = "รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง (เช่น name@example.com)";
+        emailInput.focus();
+        return;
+      }
+
+      const interests = Array.from(form.querySelectorAll('input[name="interest"]:checked')).map((el) => el.value);
+      const record = {
+        email,
+        name,
+        interests,
+        subscribedAt: new Date().toISOString()
+      };
+
+      // Upsert into subscribers directory so admin can manage all emails
+      const existingIdx = SUBSCRIBERS.findIndex((s) => s.email.toLowerCase() === email.toLowerCase());
+      if (existingIdx >= 0) SUBSCRIBERS[existingIdx] = record;
+      else SUBSCRIBERS.unshift(record);
+      saveStorage(STORAGE_KEYS.subscribers, SUBSCRIBERS);
+      saveStorage(STORAGE_KEYS.newsletter, record);
+      if (HAS_API) {
+        apiPost({ action: "registerNewsletter", record })
+          .then((res) => {
+            showToast(res && res.ok ? "บันทึกอีเมลรับข่าวสารลง Google Sheets เรียบร้อยแล้ว!" : "ลงทะเบียนรับข่าวสารเรียบร้อยแล้ว!");
+          })
+          .catch(() => showToast("ลงทะเบียนรับข่าวสารเรียบร้อยแล้ว!"));
+      } else {
+        showToast("ลงทะเบียนรับข่าวสารพนัสนิคมเรียบร้อยแล้ว!");
+      }
+
+      renderSavedSubscription(record);
+      if (document.getElementById("admin-console-dialog")?.open && state.adminTab === "subscribers") {
+        renderAdminConsole();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     11. Admin Authentication (Passcode: 3018) & Full Dataset CMS
+     ------------------------------------------------------------------------ */
+  function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("อ่านไฟล์ภาพไม่สำเร็จ"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("ไฟล์นี้ไม่ใช่รูปภาพที่รองรับ"));
+        img.onload = () => {
+          const maxDim = 900;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderImagePickerField(idPrefix, defaultSrc) {
+    const hasMatch = CURATED_IMAGES.some((img) => img.value === defaultSrc);
+    return `
+      <div class="admin-img-picker">
+        <img class="admin-img-preview" id="${idPrefix}-preview" src="${escapeHtml(defaultSrc)}" alt="ตัวอย่างภาพ" />
+        <select class="form-input" id="${idPrefix}-select" aria-label="เลือกภาพจากคลังโครงการ">
+          ${hasMatch ? "" : `<option value="${escapeHtml(defaultSrc)}" selected>— ใช้ภาพปัจจุบัน / ภาพที่อัปโหลด —</option>`}
+          ${CURATED_IMAGES.map(
+            (img) =>
+              `<option value="${escapeHtml(img.value)}" ${img.value === defaultSrc ? "selected" : ""}>${escapeHtml(img.label)}</option>`
+          ).join("")}
+        </select>
+        <input class="form-input" id="${idPrefix}-url" name="image" type="text" value="${escapeHtml(defaultSrc)}" placeholder="หรือวางลิงก์ภาพ https://... / assets/images/..." />
+        <input class="form-input" id="${idPrefix}-file" type="file" accept="image/*" aria-label="หรืออัปโหลดภาพจากเครื่อง" />
+        <p class="admin-helper">เลือกภาพที่มีอยู่ วาง URL หรืออัปโหลดภาพใหม่จากเครื่องได้ทันที</p>
+      </div>
+    `;
+  }
+
+  function wireImagePicker(idPrefix) {
+    const preview = document.getElementById(`${idPrefix}-preview`);
+    const select = document.getElementById(`${idPrefix}-select`);
+    const urlInput = document.getElementById(`${idPrefix}-url`);
+    const fileInput = document.getElementById(`${idPrefix}-file`);
+    if (!urlInput) return;
+
+    select?.addEventListener("change", () => {
+      urlInput.value = select.value;
+      if (preview) preview.src = select.value;
+    });
+
+    urlInput.addEventListener("input", () => {
+      const val = urlInput.value.trim();
+      if (val && preview) preview.src = val;
+    });
+
+    fileInput?.addEventListener("change", async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file);
+        urlInput.value = dataUrl;
+        if (preview) preview.src = dataUrl;
+        showToast("อัปโหลดและย่อขนาดรูปภาพเรียบร้อยแล้ว");
+      } catch (err) {
+        showToast(err.message || "ไม่สามารถอัปโหลดรูปภาพได้");
+      }
+    });
+  }
+
+  function updateAdminChrome() {
+    const triggerBtn = document.getElementById("open-admin-btn");
+    const floatingBar = document.getElementById("admin-floating-bar");
+    if (triggerBtn) {
+      triggerBtn.classList.toggle("is-unlocked", state.isAdmin);
+      const lbl = triggerBtn.querySelector(".admin-btn-label");
+      if (lbl) lbl.textContent = state.isAdmin ? "แอดมิน ✓" : "แอดมิน";
+    }
+    if (floatingBar) {
+      floatingBar.hidden = !state.isAdmin;
+    }
+  }
+
+  function openAdminEntry() {
+    if (state.isAdmin) {
+      renderAdminConsole();
+      document.getElementById("admin-console-dialog")?.showModal();
+      return;
+    }
+    const loginDialog = document.getElementById("admin-login-dialog");
+    const pwdInput = document.getElementById("admin-password-input");
+    const errEl = document.getElementById("admin-login-error");
+    if (pwdInput) {
+      pwdInput.value = "";
+      pwdInput.removeAttribute("aria-invalid");
+    }
+    if (errEl) errEl.textContent = "";
+    loginDialog?.showModal();
+    setTimeout(() => pwdInput?.focus(), 60);
+  }
+
+  function logoutAdmin() {
+    state.isAdmin = false;
+    state.adminEditIndex = null;
+    ACTIVE_ADMIN_PASSCODE = "";
+    sessionStorage.removeItem(STORAGE_KEYS.adminAuth);
+    sessionStorage.removeItem("phanat_admin_pass_v1");
+    document.getElementById("admin-console-dialog")?.close();
+    updateAdminChrome();
+    showToast("ออกจากระบบผู้ดูแล (Admin) แล้ว");
+  }
+
+  function exportUpdatedDataJs() {
+    const headerComment =
+      "/**\n * พนัสนิคม — เมืองมีชีวิตแห่ง 4 ย่านวัฒนธรรม (Exported from Admin CMS)\n * ข้อมูลสาธารณะสำหรับประชาชนทั่วไป (ไม่มีข้อมูลทางการเงิน)\n */\n\n";
+    const payload = `${headerComment}window.PHANAT_DATA = ${JSON.stringify(DATA, null, 2)};\n`;
+    const blob = new Blob([payload], { type: "application/javascript;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "data.js";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("ดาวน์โหลดไฟล์ data.js ฉบับล่าสุดเรียบร้อยแล้ว");
+  }
+
+  function exportSubscribersCsv() {
+    if (SUBSCRIBERS.length === 0) {
+      showToast("ยังไม่มีรายชื่ออีเมลสำหรับส่งออก");
+      return;
+    }
+    const rows = [["Email", "Name", "Interests", "SubscribedAt"]];
+    SUBSCRIBERS.forEach((s) => {
+      rows.push([
+        s.email || "",
+        s.name || "",
+        (s.interests || []).join(" | "),
+        s.subscribedAt || ""
+      ]);
+    });
+    const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "phanat-subscribers.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("ดาวน์โหลดไฟล์ CSV รายชื่ออีเมลแล้ว");
+  }
+
+  function bindEditButtons(container) {
+    container.querySelectorAll("[data-edit-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.adminEditIndex = Number(btn.getAttribute("data-edit-idx"));
+        renderAdminConsole();
+        const bodyEl = document.getElementById("admin-console-body");
+        if (bodyEl) bodyEl.scrollTop = 0;
+      });
+    });
+
+    container.querySelectorAll("[data-cancel-edit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.adminEditIndex = null;
+        renderAdminConsole();
+      });
+    });
+  }
+
+  function renderEditModeBanner(itemLabel) {
+    return `
+      <div class="admin-edit-banner">
+        <span>✏️ กำลังแก้ไข: ${escapeHtml(itemLabel)}</span>
+        <button type="button" class="btn btn-outline btn-sm" style="padding:0.25rem 0.65rem;font-size:0.78rem;" data-cancel-edit>ยกเลิก</button>
+      </div>
+    `;
+  }
+
+  function adjustEditIndexOnDelete(deletedIdx) {
+    if (state.adminEditIndex === null) return;
+    if (state.adminEditIndex === deletedIdx) state.adminEditIndex = null;
+    else if (state.adminEditIndex > deletedIdx) state.adminEditIndex -= 1;
+  }
+
+  function bindTwoStepDelete(container, onConfirm) {
+    container.querySelectorAll("[data-del-idx]").forEach((btn) => {
+      let resetTimer = null;
+      btn.addEventListener("click", () => {
+        if (btn.dataset.armed === "1") {
+          clearTimeout(resetTimer);
+          const idx = Number(btn.getAttribute("data-del-idx"));
+          adjustEditIndexOnDelete(idx);
+          onConfirm(idx);
+          return;
+        }
+        btn.dataset.armed = "1";
+        btn.textContent = "ยืนยันลบ?";
+        btn.style.background = "var(--vermilion)";
+        btn.style.color = "#fff";
+        resetTimer = setTimeout(() => {
+          btn.dataset.armed = "0";
+          btn.textContent = "ลบ";
+          btn.style.background = "";
+          btn.style.color = "";
+        }, 6500);
+      });
+    });
+  }
+
+  function getAdminTabsConfig() {
+    return [
+      { id: "districts", label: "4 ย่านวัฒนธรรม", count: DATA.districts.length },
+      { id: "spots", label: "หมุดแผนที่", count: DATA.spots.length },
+      { id: "culinaryDirectory", label: "ร้านพนัสชวนชิม", count: DATA.culinaryDirectory.length },
+      { id: "fieldReports", label: "รายงานลงพื้นที่", count: DATA.fieldReports.length },
+      { id: "quizQuestions", label: "คำถามทายคำ", count: DATA.quizQuestions.length },
+      { id: "gallery", label: "คลังภาพ", count: DATA.gallery.length },
+      { id: "socialHighlights", label: "ผลงานโซเชียล", count: DATA.socialHighlights.length },
+      { id: "subscribers", label: "อีเมลรับข่าวสาร", count: SUBSCRIBERS.length }
+    ];
+  }
+
+  function renderAdminConsole() {
+    const tabsEl = document.getElementById("admin-tabs");
+    const bodyEl = document.getElementById("admin-console-body");
+    if (!tabsEl || !bodyEl) return;
+
+    const tabs = getAdminTabsConfig();
+    tabsEl.innerHTML = tabs
+      .map(
+        (t) => `
+        <button
+          type="button"
+          class="admin-tab-btn ${state.adminTab === t.id ? "active" : ""}"
+          role="tab"
+          aria-selected="${state.adminTab === t.id}"
+          data-admin-tab="${t.id}"
+        >
+          <span>${t.label}</span>
+          <span class="admin-tab-count">${t.count}</span>
+        </button>
+      `
+      )
+      .join("");
+
+    tabsEl.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.adminTab = btn.getAttribute("data-admin-tab");
+        state.adminEditIndex = null;
+        renderAdminConsole();
+      });
+    });
+
+    switch (state.adminTab) {
+      case "districts":
+        renderAdminDistricts(bodyEl);
+        break;
+      case "spots":
+        renderAdminSpots(bodyEl);
+        break;
+      case "culinaryDirectory":
+        renderAdminCulinary(bodyEl);
+        break;
+      case "fieldReports":
+        renderAdminReports(bodyEl);
+        break;
+      case "quizQuestions":
+        renderAdminQuiz(bodyEl);
+        break;
+      case "gallery":
+        renderAdminGallery(bodyEl);
+        break;
+      case "socialHighlights":
+        renderAdminSocial(bodyEl);
+        break;
+      case "subscribers":
+        renderAdminSubscribers(bodyEl);
+        break;
+    }
+  }
+
+  /* --- Tab 1: Districts (Add / Edit / Delete) --- */
+  function renderAdminDistricts(host) {
+    const editing =
+      state.adminEditIndex !== null ? DATA.districts[state.adminEditIndex] || null : null;
+    const isEdit = Boolean(editing);
+    const nextCode = String(DATA.districts.length + 1).padStart(2, "0");
+
+    host.innerHTML = `
+      <div class="admin-grid-layout">
+        <div class="admin-card${isEdit ? " is-edit-mode" : ""}">
+          <h4>${isEdit ? "✏️ แก้ไขข้อมูลย่านวัฒนธรรม" : "➕ เพิ่มย่านวัฒนธรรมใหม่"}</h4>
+          ${isEdit ? renderEditModeBanner(editing.name) : ""}
+          <form class="admin-form" id="admin-add-district-form">
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>ชื่อย่าน (ภาษาไทย) *</label>
+                <input class="form-input" name="name" required value="${escapeHtml(editing?.name || "")}" placeholder="เช่น ย่านตลาดน้ำพนัส" />
+              </div>
+              <div class="form-field">
+                <label>ชื่อภาษาอังกฤษ *</label>
+                <input class="form-input" name="enName" required value="${escapeHtml(editing?.enName || "")}" placeholder="เช่น Phanat Canal Market" />
+              </div>
+            </div>
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>รหัสย่าน</label>
+                <input class="form-input" name="code" value="${escapeHtml(editing?.code || nextCode)}" />
+              </div>
+              <div class="form-field">
+                <label>สีประจำย่าน</label>
+                <input class="form-input" name="color" type="color" value="${escapeHtml(editing?.color || "#2B6CB0")}" style="height:40px;padding:0.2rem;" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label>คำโปรยสั้น (Tagline) *</label>
+              <input class="form-input" name="tagline" required value="${escapeHtml(editing?.tagline || "")}" placeholder="จุดเด่นสำคัญของย่านนี้ใน 1 ประโยค" />
+            </div>
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>ป้ายหมวดหมู่</label>
+                <input class="form-input" name="badge" value="${escapeHtml(editing?.badge || "ย่านวัฒนธรรมชุมชน")}" placeholder="เช่น ชุมชน & วิถีชีวิต" />
+              </div>
+              <div class="form-field">
+                <label>รากเหง้าวัฒนธรรม</label>
+                <input class="form-input" name="roots" value="${escapeHtml(editing?.roots || "พหุวัฒนธรรมพนัสนิคม")}" placeholder="เช่น ไทย–จีน–ลาวเวียง" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label>ช่วงเวลาแนะนำ</label>
+              <input class="form-input" name="bestTime" value="${escapeHtml(editing?.bestTime || "08:00 – 17:00 น.")}" placeholder="เช่น 07:00 – 17:00 น." />
+            </div>
+            <div class="form-field">
+              <label>สรุปภาพรวมย่าน *</label>
+              <textarea class="form-input" name="summary" rows="2" required placeholder="อธิบายบรรยากาศและเสน่ห์ของย่านนี้">${escapeHtml(editing?.summary || "")}</textarea>
+            </div>
+            <div class="form-field">
+              <label>เรื่องเล่าเจาะลึก (ขึ้นบรรทัดใหม่เพื่อแบ่งย่อหน้า)</label>
+              <textarea class="form-input" name="story" rows="4" placeholder="ประวัติความเป็นมา เรื่องเล่าชุมชน และภูมิปัญญา...">${escapeHtml((editing?.storyParagraphs || []).join("\n\n"))}</textarea>
+            </div>
+            <div class="form-field">
+              <label>ภาพปกประจำย่าน</label>
+              ${renderImagePickerField("adm-dist-img", editing?.heroImage || "assets/images/oldtown-street-life.jpg")}
+            </div>
+            <div class="admin-form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">${isEdit ? "💾 บันทึกการแก้ไขย่าน" : "+ บันทึกเพิ่มย่านวัฒนธรรม"}</button>
+              ${isEdit ? `<button type="button" class="btn btn-outline btn-sm" data-cancel-edit>ยกเลิกการแก้ไข</button>` : ""}
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h4>รายการย่านวัฒนธรรมทั้งหมด <span class="meta-chip">${DATA.districts.length} ย่าน</span></h4>
+          <div class="admin-list">
+            ${
+              DATA.districts.length === 0
+                ? `<p style="color:var(--ink-muted);font-size:0.9rem;">ยังไม่มีรายการย่านวัฒนธรรม</p>`
+                : DATA.districts
+                    .map(
+                      (d, idx) => `
+                      <div class="admin-list-item${state.adminEditIndex === idx ? " is-editing" : ""}">
+                        <img class="admin-item-thumb" src="${escapeHtml(d.heroImage)}" alt="${escapeHtml(d.name)}" />
+                        <div class="admin-item-info">
+                          <strong><span class="chip-dot" style="display:inline-block;background:${escapeHtml(d.color)};margin-right:6px;"></span>${escapeHtml(d.code)} • ${escapeHtml(d.name)}</strong>
+                          <span>${escapeHtml(d.enName)} • ${DATA.spots.filter((s) => s.districtId === d.id).length} หมุดแผนที่</span>
+                        </div>
+                        <div class="admin-item-actions">
+                          <button type="button" class="btn btn-edit" data-edit-idx="${idx}">แก้ไข</button>
+                          <button type="button" class="btn btn-danger" data-del-idx="${idx}">ลบ</button>
+                        </div>
+                      </div>
+                    `
+                    )
+                    .join("")
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    wireImagePicker("adm-dist-img");
+    bindEditButtons(host);
+
+    document.getElementById("admin-add-district-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = String(fd.get("name") || "").trim();
+      const enName = String(fd.get("enName") || "").trim();
+      const tagline = String(fd.get("tagline") || "").trim();
+      const summary = String(fd.get("summary") || "").trim();
+      if (!name || !enName || !tagline || !summary) return;
+
+      const storyRaw = String(fd.get("story") || "").trim();
+      const storyParagraphs = storyRaw ? storyRaw.split(/\n+/).map((p) => p.trim()).filter(Boolean) : [summary];
+      const patch = {
+        code: String(fd.get("code") || nextCode).trim(),
+        name,
+        enName,
+        tagline,
+        color: String(fd.get("color") || "#2B6CB0"),
+        heroImage: String(fd.get("image") || "assets/images/oldtown-street-life.jpg").trim(),
+        badge: String(fd.get("badge") || "ย่านวัฒนธรรม").trim(),
+        roots: String(fd.get("roots") || "พหุวัฒนธรรมพนัสนิคม").trim(),
+        bestTime: String(fd.get("bestTime") || "08:00 – 17:00 น.").trim(),
+        summary,
+        storyParagraphs
+      };
+
+      if (isEdit) {
+        const target = DATA.districts[state.adminEditIndex];
+        Object.assign(target, patch);
+        // Sync districtName on linked spots
+        DATA.spots.forEach((s) => {
+          if (s.districtId === target.id) s.districtName = target.name;
+        });
+        state.adminEditIndex = null;
+        persistCmsAndSync(`บันทึกการแก้ไขย่าน “${name}” เรียบร้อยแล้ว`);
+      } else {
+        const newDistrict = {
+          id: makeSlug("district"),
+          colorDark: "#10263a",
+          culturalHighlights: [{ title: name, desc: tagline }],
+          creativeProduct: null,
+          spots: [],
+          gallery: [],
+          ...patch
+        };
+        DATA.districts.push(newDistrict);
+        state.activeDistrictId = newDistrict.id;
+        persistCmsAndSync(`เพิ่มย่าน “${name}” เรียบร้อยแล้ว`);
+      }
+    });
+
+    bindTwoStepDelete(host, (idx) => {
+      const removed = DATA.districts.splice(idx, 1)[0];
+      if (removed) {
+        persistCmsAndSync(`ลบย่าน “${removed.name}” เรียบร้อยแล้ว`);
+      }
+    });
+  }
+
+  /* --- Tab 2: Spots / Map Pins (Add / Edit / Delete) --- */
+  function renderAdminSpots(host) {
+    const editing = state.adminEditIndex !== null ? DATA.spots[state.adminEditIndex] || null : null;
+    const isEdit = Boolean(editing);
+
+    const districtOptions = DATA.districts
+      .map(
+        (d) =>
+          `<option value="${escapeHtml(d.id)}" ${editing?.districtId === d.id ? "selected" : ""}>${escapeHtml(d.code)} • ${escapeHtml(d.name)}</option>`
+      )
+      .join("");
+
+    host.innerHTML = `
+      <div class="admin-grid-layout">
+        <div class="admin-card${isEdit ? " is-edit-mode" : ""}">
+          <h4>${isEdit ? "✏️ แก้ไขข้อมูลหมุดสถานที่" : "➕ เพิ่มหมุดแผนที่ / จุดเช็กอินใหม่"}</h4>
+          ${isEdit ? renderEditModeBanner(editing.name) : ""}
+          <form class="admin-form" id="admin-add-spot-form">
+            <div class="form-field">
+              <label>ชื่อสถานที่ / จุดเช็กอิน *</label>
+              <input class="form-input" name="name" required value="${escapeHtml(editing?.name || "")}" placeholder="เช่น ศาลเจ้าเซียนซือ พนัสนิคม" />
+            </div>
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>สังกัดย่าน *</label>
+                <select class="form-input" name="districtId" id="adm-spot-district" required>
+                  ${districtOptions || `<option value="oldtown">ย่านเมืองเก่าสร้างสรรค์</option>`}
+                </select>
+              </div>
+              <div class="form-field">
+                <label>หมวดหมู่ *</label>
+                <input class="form-input" name="category" required value="${escapeHtml(editing?.category || "")}" placeholder="เช่น ศาสนสถาน / ร้านค้า / แหล่งเรียนรู้" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label>คำบรรยายย่อ (แสดงบนการ์ด) *</label>
+              <input class="form-input" name="shortDesc" required value="${escapeHtml(editing?.shortDesc || "")}" placeholder="สรุปความน่าสนใจของจุดนี้ใน 1–2 บรรทัด" />
+            </div>
+            <div class="form-field">
+              <label>เรื่องเล่าฉบับเต็ม</label>
+              <textarea class="form-input" name="story" rows="3" placeholder="รายละเอียดประวัติความเป็นมาและจุดเด่น...">${escapeHtml(editing?.story || "")}</textarea>
+            </div>
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>ช่วงเวลาแนะนำ</label>
+                <input class="form-input" name="time" value="${escapeHtml(editing?.time || "08:00 – 17:00 น.")}" />
+              </div>
+              <div class="form-field">
+                <label>ลิงก์ Google Maps</label>
+                <input class="form-input" name="mapsUrl" value="${escapeHtml(editing?.mapsUrl || "https://maps.app.goo.gl/SWAxpYdnSMbGgtT57")}" />
+              </div>
+            </div>
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>พิกัดแกน X บนแผนที่ (80–840)</label>
+                <input class="form-input" name="mapX" id="adm-spot-x" type="number" min="80" max="840" value="${escapeHtml(editing?.mapX ?? 285)}" />
+              </div>
+              <div class="form-field">
+                <label>พิกัดแกน Y บนแผนที่ (80–570)</label>
+                <input class="form-input" name="mapY" id="adm-spot-y" type="number" min="80" max="570" value="${escapeHtml(editing?.mapY ?? 230)}" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label>ไฮไลต์สำคัญ (คั่นด้วยเครื่องหมายจุลภาค ,)</label>
+              <input class="form-input" name="highlights" value="${escapeHtml((editing?.highlights || []).join(", "))}" placeholder="เช่น มุมถ่ายภาพสวย, เปิดทุกวัน, จุดเรียนรู้ชุมชน" />
+            </div>
+            <div class="form-field">
+              <label>ภาพประกอบสถานที่</label>
+              ${renderImagePickerField("adm-spot-img", editing?.image || "assets/images/oldtown-ho-phra-phanat.jpg")}
+            </div>
+            <div class="admin-form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">${isEdit ? "💾 บันทึกการแก้ไขหมุดสถานที่" : "+ บันทึกเพิ่มหมุดสถานที่"}</button>
+              ${isEdit ? `<button type="button" class="btn btn-outline btn-sm" data-cancel-edit>ยกเลิกการแก้ไข</button>` : ""}
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h4>รายการหมุดแผนที่ทั้งหมด <span class="meta-chip">${DATA.spots.length} หมุด</span></h4>
+          <div class="admin-list">
+            ${
+              DATA.spots.length === 0
+                ? `<p style="color:var(--ink-muted);font-size:0.9rem;">ยังไม่มีหมุดสถานที่</p>`
+                : DATA.spots
+                    .map(
+                      (s, idx) => `
+                      <div class="admin-list-item${state.adminEditIndex === idx ? " is-editing" : ""}">
+                        <img class="admin-item-thumb" src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}" />
+                        <div class="admin-item-info">
+                          <strong>${idx + 1}. ${escapeHtml(s.name)}</strong>
+                          <span>${escapeHtml(DISTRICT_MAP[s.districtId]?.name || s.districtName)} • ${escapeHtml(s.category)}</span>
+                        </div>
+                        <div class="admin-item-actions">
+                          <button type="button" class="btn btn-edit" data-edit-idx="${idx}">แก้ไข</button>
+                          <button type="button" class="btn btn-danger" data-del-idx="${idx}">ลบ</button>
+                        </div>
+                      </div>
+                    `
+                    )
+                    .join("")
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    wireImagePicker("adm-spot-img");
+    bindEditButtons(host);
+
+    if (!isEdit) {
+      const zoneDefaults = {
+        oldtown: [240, 235],
+        engkor: [715, 230],
+        basketry: [245, 505],
+        food: [580, 385]
+      };
+      document.getElementById("adm-spot-district")?.addEventListener("change", (e) => {
+        const coords = zoneDefaults[e.target.value] || [460, 320];
+        const xEl = document.getElementById("adm-spot-x");
+        const yEl = document.getElementById("adm-spot-y");
+        if (xEl) xEl.value = String(coords[0] + Math.round((Math.random() - 0.5) * 40));
+        if (yEl) yEl.value = String(coords[1] + Math.round((Math.random() - 0.5) * 30));
+      });
+    }
+
+    document.getElementById("admin-add-spot-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = String(fd.get("name") || "").trim();
+      const districtId = String(fd.get("districtId") || "").trim();
+      const category = String(fd.get("category") || "").trim();
+      const shortDesc = String(fd.get("shortDesc") || "").trim();
+      if (!name || !category || !shortDesc) return;
+
+      const district = DISTRICT_MAP[districtId];
+      const img = String(fd.get("image") || "assets/images/oldtown-ho-phra-phanat.jpg").trim();
+      const highlightsRaw = String(fd.get("highlights") || "").trim();
+      const highlights = highlightsRaw
+        ? highlightsRaw.split(",").map((x) => x.trim()).filter(Boolean)
+        : [category, district?.name || "พนัสนิคม"];
+
+      const patch = {
+        districtId,
+        districtName: district?.name || "พนัสนิคม",
+        name,
+        subtitle: shortDesc,
+        category,
+        mapX: Math.min(840, Math.max(80, Number(fd.get("mapX")) || 460)),
+        mapY: Math.min(570, Math.max(80, Number(fd.get("mapY")) || 320)),
+        image: img,
+        time: String(fd.get("time") || "08:00 – 17:00 น.").trim(),
+        mapsUrl: String(fd.get("mapsUrl") || "https://maps.app.goo.gl/SWAxpYdnSMbGgtT57").trim(),
+        shortDesc,
+        story: String(fd.get("story") || shortDesc).trim(),
+        highlights
+      };
+
+      if (isEdit) {
+        const target = DATA.spots[state.adminEditIndex];
+        const prevDistId = target.districtId;
+        Object.assign(target, patch);
+        if (!target.secondaryImage) target.secondaryImage = img;
+        if (prevDistId !== districtId) {
+          const prevDist = DISTRICT_MAP[prevDistId];
+          if (prevDist && Array.isArray(prevDist.spots)) {
+            prevDist.spots = prevDist.spots.filter((id) => id !== target.id);
+          }
+          if (district && Array.isArray(district.spots) && !district.spots.includes(target.id)) {
+            district.spots.push(target.id);
+          }
+        }
+        state.selectedSpotId = target.id;
+        state.adminEditIndex = null;
+        persistCmsAndSync(`บันทึกการแก้ไขหมุด “${name}” เรียบร้อยแล้ว`);
+      } else {
+        const newSpot = {
+          id: makeSlug("spot"),
+          secondaryImage: img,
+          ...patch
+        };
+        DATA.spots.push(newSpot);
+        if (district && Array.isArray(district.spots)) {
+          district.spots.push(newSpot.id);
+        }
+        state.selectedSpotId = newSpot.id;
+        persistCmsAndSync(`เพิ่มหมุด “${name}” ลงแผนที่เรียบร้อยแล้ว`);
+      }
+    });
+
+    bindTwoStepDelete(host, (idx) => {
+      const removed = DATA.spots.splice(idx, 1)[0];
+      if (removed) {
+        DATA.districts.forEach((d) => {
+          if (Array.isArray(d.spots)) d.spots = d.spots.filter((id) => id !== removed.id);
+        });
+        persistCmsAndSync(`ลบหมุด “${removed.name}” เรียบร้อยแล้ว`);
+      }
+    });
+  }
+
+  /* --- Tab 3: Culinary Directory (Add / Edit / Delete) --- */
+  function renderAdminCulinary(host) {
+    const editing =
+      state.adminEditIndex !== null ? DATA.culinaryDirectory[state.adminEditIndex] || null : null;
+    const isEdit = Boolean(editing);
+
+    const spotOptions = DATA.spots
+      .map(
+        (s) =>
+          `<option value="${escapeHtml(s.id)}" ${editing?.spotId === s.id ? "selected" : ""}>${escapeHtml(s.name)}</option>`
+      )
+      .join("");
+
+    host.innerHTML = `
+      <div class="admin-grid-layout">
+        <div class="admin-card${isEdit ? " is-edit-mode" : ""}">
+          <h4>${isEdit ? "✏️ แก้ไขรายการอาหารพนัสชวนชิม" : "➕ เพิ่มร้านอาหาร / เมนูย่านพนัสชวนชิม"}</h4>
+          ${isEdit ? renderEditModeBanner(editing.name) : ""}
+          <form class="admin-form" id="admin-add-food-form">
+            <div class="form-field">
+              <label>ชื่อร้านหรือชื่อสำรับอาหาร *</label>
+              <input class="form-input" name="name" required value="${escapeHtml(editing?.name || "")}" placeholder="เช่น ร้านขนมไทยตลาดเก่าพนัส" />
+            </div>
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>หมวดหมู่ *</label>
+                <select class="form-input" name="filter" required>
+                  <option value="legend" ${editing?.filter === "legend" ? "selected" : ""}>ร้านตำนาน</option>
+                  <option value="coffee" ${editing?.filter === "coffee" ? "selected" : ""}>กาแฟโบราณ</option>
+                  <option value="heritage" ${editing?.filter === "heritage" ? "selected" : ""}>อาหาร 3 สายเลือด</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>ป้ายความเก่าแก่ / จุดเด่น *</label>
+                <input class="form-input" name="era" required value="${escapeHtml(editing?.era || "")}" placeholder="เช่น เปิดมากว่า 60 ปี" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label>เมนูเด็ด / ซิกเนเจอร์ *</label>
+              <input class="form-input" name="signature" required value="${escapeHtml(editing?.signature || "")}" placeholder="เช่น ขนมก้นถั่ว ขนมเทียนแก้ว สูตรโบราณ" />
+            </div>
+            <div class="form-field">
+              <label>เรื่องเล่าย่อ</label>
+              <textarea class="form-input" name="note" rows="2" placeholder="จุดเด่นหรือคำแนะนำสำหรับนักท่องเที่ยว">${escapeHtml(editing?.note || "")}</textarea>
+            </div>
+            <div class="form-field">
+              <label>เชื่อมโยงกับหมุดพิกัด (ไม่บังคับ)</label>
+              <select class="form-input" name="spotId">
+                <option value="">— ไม่เชื่อมโยง —</option>
+                ${spotOptions}
+              </select>
+            </div>
+            <div class="form-field">
+              <label>ภาพประกอบอาหาร/ร้าน</label>
+              ${renderImagePickerField("adm-food-img", editing?.image || "assets/images/food-khaomankai-sauce.jpg")}
+            </div>
+            <div class="admin-form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">${isEdit ? "💾 บันทึกการแก้ไขรายการอาหาร" : "+ บันทึกเพิ่มรายการชวนชิม"}</button>
+              ${isEdit ? `<button type="button" class="btn btn-outline btn-sm" data-cancel-edit>ยกเลิกการแก้ไข</button>` : ""}
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h4>รายการร้านอาหารพนัสชวนชิม <span class="meta-chip">${DATA.culinaryDirectory.length} รายการ</span></h4>
+          <div class="admin-list">
+            ${
+              DATA.culinaryDirectory.length === 0
+                ? `<p style="color:var(--ink-muted);font-size:0.9rem;">ยังไม่มีรายการอาหาร</p>`
+                : DATA.culinaryDirectory
+                    .map(
+                      (item, idx) => `
+                      <div class="admin-list-item${state.adminEditIndex === idx ? " is-editing" : ""}">
+                        <img class="admin-item-thumb" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" />
+                        <div class="admin-item-info">
+                          <strong>${escapeHtml(item.name)}</strong>
+                          <span>${escapeHtml(item.tag)} • ${escapeHtml(item.signature)}</span>
+                        </div>
+                        <div class="admin-item-actions">
+                          <button type="button" class="btn btn-edit" data-edit-idx="${idx}">แก้ไข</button>
+                          <button type="button" class="btn btn-danger" data-del-idx="${idx}">ลบ</button>
+                        </div>
+                      </div>
+                    `
+                    )
+                    .join("")
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    wireImagePicker("adm-food-img");
+    bindEditButtons(host);
+
+    const filterLabelMap = {
+      legend: "ร้านตำนาน",
+      coffee: "กาแฟโบราณ",
+      heritage: "อาหาร 3 สายเลือด"
+    };
+
+    document.getElementById("admin-add-food-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = String(fd.get("name") || "").trim();
+      const filter = String(fd.get("filter") || "legend");
+      const era = String(fd.get("era") || "").trim();
+      const signature = String(fd.get("signature") || "").trim();
+      if (!name || !era || !signature) return;
+
+      const itemObj = {
+        name,
+        tag: filterLabelMap[filter] || "ร้านตำนาน",
+        filter,
+        era,
+        signature,
+        note: String(fd.get("note") || "แนะนำโดยเครือข่ายเยาวชนนักสื่อสารวัฒนธรรมพนัสนิคม").trim(),
+        image: String(fd.get("image") || "assets/images/food-khaomankai-sauce.jpg").trim(),
+        spotId: String(fd.get("spotId") || "").trim()
+      };
+
+      if (isEdit) {
+        DATA.culinaryDirectory[state.adminEditIndex] = itemObj;
+        state.adminEditIndex = null;
+        persistCmsAndSync(`บันทึกการแก้ไข “${name}” เรียบร้อยแล้ว`);
+      } else {
+        DATA.culinaryDirectory.push(itemObj);
+        persistCmsAndSync(`เพิ่มรายการอาหาร “${name}” เรียบร้อยแล้ว`);
+      }
+    });
+
+    bindTwoStepDelete(host, (idx) => {
+      const removed = DATA.culinaryDirectory.splice(idx, 1)[0];
+      if (removed) persistCmsAndSync(`ลบรายการ “${removed.name}” เรียบร้อยแล้ว`);
+    });
+  }
+
+  /* --- Tab 4: Public Field Reports (Add / Edit / Delete) --- */
+  function renderAdminReports(host) {
+    const editing =
+      state.adminEditIndex !== null ? DATA.fieldReports[state.adminEditIndex] || null : null;
+    const isEdit = Boolean(editing);
+
+    const serializedFindings = (editing?.keyFindings || [])
+      .map((f) => (f.area ? `${f.area} :: ${f.finding}` : f.finding))
+      .join("\n");
+
+    host.innerHTML = `
+      <div class="admin-grid-layout">
+        <div class="admin-card${isEdit ? " is-edit-mode" : ""}">
+          <h4>${isEdit ? "✏️ แก้ไขรายงานการลงพื้นที่" : "➕ เพิ่มรายงานการลงพื้นที่ภาคสนาม"}</h4>
+          ${isEdit ? renderEditModeBanner(editing.badge) : ""}
+          <div class="admin-warning-note" style="margin-bottom:0.85rem;">
+            🛡️ นโยบายเปิดเผยต่อสาธารณะ: กรุณาใส่เฉพาะข้อมูลด้านวัฒนธรรม พื้นที่ และบทเรียนชุมชน <strong>ห้ามใส่ข้อมูลการเงินหรืองบประมาณ</strong>
+          </div>
+          <form class="admin-form" id="admin-add-report-form">
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>ป้ายกำกับรอบ *</label>
+                <input class="form-input" name="badge" required value="${escapeHtml(editing?.badge || "")}" placeholder="เช่น รายงานลงพื้นที่ ครั้งที่ 3/2570" />
+              </div>
+              <div class="form-field">
+                <label>วันที่ลงพื้นที่ *</label>
+                <input class="form-input" name="date" required value="${escapeHtml(editing?.date || "")}" placeholder="เช่น 18 มกราคม 2570" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label>ชื่อหัวข้อรายงาน *</label>
+              <input class="form-input" name="title" required value="${escapeHtml(editing?.title || "")}" placeholder="เช่น ลงพื้นที่เจาะลึกหัตถศิลป์จักสานลายพิกุล" />
+            </div>
+            <div class="form-field">
+              <label>บทสรุปย่อ *</label>
+              <textarea class="form-input" name="subtitle" rows="2" required placeholder="ภาพรวมภารกิจและผลลัพธ์สำคัญ">${escapeHtml(editing?.subtitle || "")}</textarea>
+            </div>
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>ช่วงเวลา</label>
+                <input class="form-input" name="timeRange" value="${escapeHtml(editing?.timeRange || "08:30 – 16:30 น.")}" />
+              </div>
+              <div class="form-field">
+                <label>กลุ่มผู้เข้าร่วม</label>
+                <input class="form-input" name="participants" value="${escapeHtml(editing?.participants || "คณะทำงาน SEED Thailand และเยาวชนพนัสนิคม")}" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label>พื้นที่ปฏิบัติงาน (1 บรรทัดต่อ 1 สถานที่)</label>
+              <textarea class="form-input" name="locations" rows="2" placeholder="ศูนย์ส่งเสริมฝีมือจักสานด้วยไม้ไผ่&#10;โรงเรียนเทศบาล 3 วัดเกาะแก้วนครสวรรค์">${escapeHtml((editing?.locations || []).join("\n"))}</textarea>
+            </div>
+            <div class="form-field">
+              <label>วัตถุประสงค์ (1 บรรทัดต่อ 1 ข้อ)</label>
+              <textarea class="form-input" name="objectives" rows="2" placeholder="เก็บข้อมูลทุนวัฒนธรรมและสัมภาษณ์ปราชญ์ชุมชน">${escapeHtml((editing?.objectives || []).join("\n"))}</textarea>
+            </div>
+            <div class="form-field">
+              <label>ข้อค้นพบทางวัฒนธรรม (1 ข้อต่อบรรทัด รูปแบบ หัวข้อ :: รายละเอียด)</label>
+              <textarea class="form-input" name="finding" rows="3" placeholder="ย่านตลาดจักสาน :: พบครูช่างผู้สืบสานลายพิกุล...">${escapeHtml(serializedFindings)}</textarea>
+            </div>
+            <div class="form-field">
+              <label>ผลลัพธ์และแนวทางต่อยอด (1 บรรทัดต่อ 1 ข้อ)</label>
+              <textarea class="form-input" name="outcomes" rows="2" placeholder="ได้ฟุตเทจกระบวนการจักสานครบทุกขั้นตอน&#10;เผยแพร่ผ่าน SEED Stories">${escapeHtml((editing?.outcomes || []).join("\n"))}</textarea>
+            </div>
+            <div class="form-field">
+              <label>ภาพปกรายงาน</label>
+              ${renderImagePickerField("adm-rep-img", editing?.coverImage || "assets/images/field-r1-team.jpg")}
+            </div>
+            <div class="admin-form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">${isEdit ? "💾 บันทึกการแก้ไขรายงาน" : "+ บันทึกเพิ่มรายงานลงพื้นที่"}</button>
+              ${isEdit ? `<button type="button" class="btn btn-outline btn-sm" data-cancel-edit>ยกเลิกการแก้ไข</button>` : ""}
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h4>รายงานการลงพื้นที่ทั้งหมด <span class="meta-chip">${DATA.fieldReports.length} ฉบับ</span></h4>
+          <div class="admin-list">
+            ${
+              DATA.fieldReports.length === 0
+                ? `<p style="color:var(--ink-muted);font-size:0.9rem;">ยังไม่มีรายงานการลงพื้นที่</p>`
+                : DATA.fieldReports
+                    .map(
+                      (r, idx) => `
+                      <div class="admin-list-item${state.adminEditIndex === idx ? " is-editing" : ""}">
+                        <img class="admin-item-thumb" src="${escapeHtml(r.coverImage)}" alt="${escapeHtml(r.title)}" />
+                        <div class="admin-item-info">
+                          <strong>${escapeHtml(r.badge)} — ${escapeHtml(r.title)}</strong>
+                          <span>📅 ${escapeHtml(r.date)}</span>
+                        </div>
+                        <div class="admin-item-actions">
+                          <button type="button" class="btn btn-edit" data-edit-idx="${idx}">แก้ไข</button>
+                          <button type="button" class="btn btn-danger" data-del-idx="${idx}">ลบ</button>
+                        </div>
+                      </div>
+                    `
+                    )
+                    .join("")
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    wireImagePicker("adm-rep-img");
+    bindEditButtons(host);
+
+    document.getElementById("admin-add-report-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const badge = String(fd.get("badge") || "").trim();
+      const date = String(fd.get("date") || "").trim();
+      const title = String(fd.get("title") || "").trim();
+      const subtitle = String(fd.get("subtitle") || "").trim();
+      if (!badge || !date || !title || !subtitle) return;
+
+      const coverImage = String(fd.get("image") || "assets/images/field-r1-team.jpg").trim();
+      const splitLines = (str) =>
+        String(str || "")
+          .split(/\n+/)
+          .map((x) => x.trim())
+          .filter(Boolean);
+
+      const locations = splitLines(fd.get("locations"));
+      const objectives = splitLines(fd.get("objectives"));
+      const outcomes = splitLines(fd.get("outcomes"));
+      const findingLines = splitLines(fd.get("finding"));
+      const keyFindings = findingLines.map((line) => {
+        if (line.includes("::")) {
+          const [area, ...rest] = line.split("::");
+          return { area: area.trim() || "ข้อค้นพบหลัก", finding: rest.join("::").trim() };
+        }
+        return { area: "ข้อค้นพบหลักจากการลงพื้นที่", finding: line };
+      });
+
+      const patch = {
+        badge,
+        date,
+        timeRange: String(fd.get("timeRange") || "ตลอดวัน").trim(),
+        title,
+        subtitle,
+        coverImage,
+        participants: String(fd.get("participants") || "คณะทำงาน SEED Thailand และชุมชนพนัสนิคม").trim(),
+        locations: locations.length ? locations : ["อำเภอพนัสนิคม จังหวัดชลบุรี"],
+        objectives: objectives.length
+          ? objectives
+          : ["เก็บข้อมูลทุนวัฒนธรรมและสื่อสารเรื่องราวชุมชนพนัสนิคมสู่สาธารณะ"],
+        keyFindings,
+        outcomes: outcomes.length ? outcomes : ["เผยแพร่ข้อมูลวัฒนธรรมสู่ประชาชนทั่วไป"]
+      };
+
+      if (isEdit) {
+        const target = DATA.fieldReports[state.adminEditIndex];
+        Object.assign(target, patch);
+        if (!Array.isArray(target.gallery) || target.gallery.length === 0) {
+          target.gallery = [{ src: coverImage, caption: title }];
+        } else {
+          target.gallery[0] = { src: coverImage, caption: target.gallery[0].caption || title };
+        }
+        state.adminEditIndex = null;
+        persistCmsAndSync(`บันทึกการแก้ไขรายงาน “${badge}” เรียบร้อยแล้ว`);
+      } else {
+        DATA.fieldReports.push({
+          id: makeSlug("field"),
+          gallery: [{ src: coverImage, caption: title }],
+          ...patch
+        });
+        persistCmsAndSync(`เพิ่มรายงาน “${badge}” เรียบร้อยแล้ว`);
+      }
+    });
+
+    bindTwoStepDelete(host, (idx) => {
+      const removed = DATA.fieldReports.splice(idx, 1)[0];
+      if (removed) persistCmsAndSync(`ลบรายงาน “${removed.badge}” เรียบร้อยแล้ว`);
+    });
+  }
+
+  /* --- Tab 5: Quiz Questions (Add / Edit / Delete) --- */
+  function renderAdminQuiz(host) {
+    const editing =
+      state.adminEditIndex !== null ? DATA.quizQuestions[state.adminEditIndex] || null : null;
+    const isEdit = Boolean(editing);
+
+    const distNames = DATA.districts.map((d) => d.name);
+    if (editing?.district && !distNames.includes(editing.district)) {
+      distNames.unshift(editing.district);
+    }
+    const distOptions = distNames
+      .map(
+        (name) =>
+          `<option value="${escapeHtml(name)}" ${editing?.district === name ? "selected" : ""}>${escapeHtml(name)}</option>`
+      )
+      .join("");
+
+    host.innerHTML = `
+      <div class="admin-grid-layout">
+        <div class="admin-card${isEdit ? " is-edit-mode" : ""}">
+          <h4>${isEdit ? "✏️ แก้ไขคำถามเกมทายคำ" : "➕ เพิ่มคำถามเกม “คนพนัสตัวจริง!”"}</h4>
+          ${isEdit ? renderEditModeBanner(`ข้อที่ ${state.adminEditIndex + 1}`) : ""}
+          <form class="admin-form" id="admin-add-quiz-form">
+            <div class="form-field">
+              <label>คำถาม *</label>
+              <textarea class="form-input" name="q" rows="2" required placeholder="เช่น เมนูซิกเนเจอร์ขึ้นชื่อของร้านเจ๊กอ้วนพนัสนิคมคือข้อใด?">${escapeHtml(editing?.q || "")}</textarea>
+            </div>
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>ตัวเลือก A *</label>
+                <input class="form-input" name="opt0" required value="${escapeHtml(editing?.options?.[0] || "")}" placeholder="ตัวเลือกที่ 1" />
+              </div>
+              <div class="form-field">
+                <label>ตัวเลือก B *</label>
+                <input class="form-input" name="opt1" required value="${escapeHtml(editing?.options?.[1] || "")}" placeholder="ตัวเลือกที่ 2" />
+              </div>
+            </div>
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>ตัวเลือก C *</label>
+                <input class="form-input" name="opt2" required value="${escapeHtml(editing?.options?.[2] || "")}" placeholder="ตัวเลือกที่ 3" />
+              </div>
+              <div class="form-field">
+                <label>ตัวเลือก D *</label>
+                <input class="form-input" name="opt3" required value="${escapeHtml(editing?.options?.[3] || "")}" placeholder="ตัวเลือกที่ 4" />
+              </div>
+            </div>
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>ข้อที่ถูกต้อง *</label>
+                <select class="form-input" name="answer" required>
+                  <option value="0" ${editing?.answer === 0 ? "selected" : ""}>ข้อ A</option>
+                  <option value="1" ${editing?.answer === 1 ? "selected" : ""}>ข้อ B</option>
+                  <option value="2" ${editing?.answer === 2 ? "selected" : ""}>ข้อ C</option>
+                  <option value="3" ${editing?.answer === 3 ? "selected" : ""}>ข้อ D</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>ย่านที่เกี่ยวข้อง</label>
+                <select class="form-input" name="district">
+                  ${distOptions || `<option value="พนัสนิคม">พนัสนิคม</option>`}
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label>คำอธิบายเฉลยเกร็ดความรู้ *</label>
+              <textarea class="form-input" name="explain" rows="2" required placeholder="อธิบายเรื่องราวเพิ่มเติมเมื่อผู้เล่นตอบเสร็จ">${escapeHtml(editing?.explain || "")}</textarea>
+            </div>
+            <div class="admin-form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">${isEdit ? "💾 บันทึกการแก้ไขคำถาม" : "+ บันทึกเพิ่มคำถาม"}</button>
+              ${isEdit ? `<button type="button" class="btn btn-outline btn-sm" data-cancel-edit>ยกเลิกการแก้ไข</button>` : ""}
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h4>คำถามทั้งหมดในเกมทายคำ <span class="meta-chip">${DATA.quizQuestions.length} ข้อ</span></h4>
+          <div class="admin-list">
+            ${
+              DATA.quizQuestions.length === 0
+                ? `<p style="color:var(--ink-muted);font-size:0.9rem;">ยังไม่มีคำถาม</p>`
+                : DATA.quizQuestions
+                    .map(
+                      (q, idx) => `
+                      <div class="admin-list-item${state.adminEditIndex === idx ? " is-editing" : ""}">
+                        <span style="font-weight:700;color:var(--gold);min-width:24px;">Q${idx + 1}</span>
+                        <div class="admin-item-info">
+                          <strong>${escapeHtml(q.q)}</strong>
+                          <span>${escapeHtml(q.district)} • เฉลย: ข้อ ${String.fromCharCode(65 + Number(q.answer))}</span>
+                        </div>
+                        <div class="admin-item-actions">
+                          <button type="button" class="btn btn-edit" data-edit-idx="${idx}">แก้ไข</button>
+                          <button type="button" class="btn btn-danger" data-del-idx="${idx}">ลบ</button>
+                        </div>
+                      </div>
+                    `
+                    )
+                    .join("")
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    bindEditButtons(host);
+
+    document.getElementById("admin-add-quiz-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const q = String(fd.get("q") || "").trim();
+      const opts = [0, 1, 2, 3].map((i) => String(fd.get(`opt${i}`) || "").trim());
+      const explain = String(fd.get("explain") || "").trim();
+      if (!q || opts.some((o) => !o) || !explain) return;
+
+      const quizObj = {
+        q,
+        options: opts,
+        answer: Number(fd.get("answer")) || 0,
+        district: String(fd.get("district") || "พนัสนิคม"),
+        explain
+      };
+
+      state.quiz = { index: 0, score: 0, answered: false };
+      if (isEdit) {
+        DATA.quizQuestions[state.adminEditIndex] = quizObj;
+        state.adminEditIndex = null;
+        persistCmsAndSync("บันทึกการแก้ไขคำถามเรียบร้อยแล้ว");
+      } else {
+        DATA.quizQuestions.push(quizObj);
+        persistCmsAndSync("เพิ่มคำถามเกมทายคำเรียบร้อยแล้ว");
+      }
+    });
+
+    bindTwoStepDelete(host, (idx) => {
+      DATA.quizQuestions.splice(idx, 1);
+      state.quiz = { index: 0, score: 0, answered: false };
+      persistCmsAndSync("ลบคำถามเกมทายคำเรียบร้อยแล้ว");
+    });
+  }
+
+  /* --- Tab 6: Photo Gallery (Add / Edit / Delete) --- */
+  function renderAdminGallery(host) {
+    const editing =
+      state.adminEditIndex !== null ? DATA.gallery[state.adminEditIndex] || null : null;
+    const isEdit = Boolean(editing);
+
+    const catOptions = [
+      ...DATA.districts.map((d) => ({ id: d.id, label: d.name.replace(/^ย่าน/, "") })),
+      { id: "field", label: "เบื้องหลังลงพื้นที่" }
+    ];
+
+    host.innerHTML = `
+      <div class="admin-grid-layout">
+        <div class="admin-card${isEdit ? " is-edit-mode" : ""}">
+          <h4>${isEdit ? "✏️ แก้ไขข้อมูลภาพถ่าย" : "➕ เพิ่มภาพใหม่เข้าคลังภาพพนัสนิคม"}</h4>
+          ${isEdit ? renderEditModeBanner(editing.caption.slice(0, 32)) : ""}
+          <form class="admin-form" id="admin-add-gallery-form">
+            <div class="form-field">
+              <label>หมวดหมู่ภาพ *</label>
+              <select class="form-input" name="category" required>
+                ${catOptions
+                  .map(
+                    (c) =>
+                      `<option value="${escapeHtml(c.id)}" ${editing?.category === c.id ? "selected" : ""}>${escapeHtml(c.label)}</option>`
+                  )
+                  .join("")}
+              </select>
+            </div>
+            <div class="form-field">
+              <label>คำบรรยายภาพ *</label>
+              <textarea class="form-input" name="caption" rows="2" required placeholder="บรรยายสถานที่หรือเรื่องราวในภาพถ่ายนี้">${escapeHtml(editing?.caption || "")}</textarea>
+            </div>
+            <div class="form-field">
+              <label>เลือกหรืออัปโหลดภาพ</label>
+              ${renderImagePickerField("adm-gal-img", editing?.src || "assets/images/oldtown-ho-phra-phanat.jpg")}
+            </div>
+            <div class="admin-form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">${isEdit ? "💾 บันทึกการแก้ไขภาพ" : "+ บันทึกเพิ่มภาพเข้าคลัง"}</button>
+              ${isEdit ? `<button type="button" class="btn btn-outline btn-sm" data-cancel-edit>ยกเลิกการแก้ไข</button>` : ""}
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h4>ภาพทั้งหมดในคลัง <span class="meta-chip">${DATA.gallery.length} ภาพ</span></h4>
+          <div class="admin-list">
+            ${
+              DATA.gallery.length === 0
+                ? `<p style="color:var(--ink-muted);font-size:0.9rem;">ยังไม่มีภาพถ่ายในคลัง</p>`
+                : DATA.gallery
+                    .map(
+                      (item, idx) => `
+                      <div class="admin-list-item${state.adminEditIndex === idx ? " is-editing" : ""}">
+                        <img class="admin-item-thumb" src="${escapeHtml(item.src)}" alt="${escapeHtml(item.caption)}" />
+                        <div class="admin-item-info">
+                          <strong>${escapeHtml(item.caption)}</strong>
+                          <span>หมวด: ${escapeHtml(item.label)}</span>
+                        </div>
+                        <div class="admin-item-actions">
+                          <button type="button" class="btn btn-edit" data-edit-idx="${idx}">แก้ไข</button>
+                          <button type="button" class="btn btn-danger" data-del-idx="${idx}">ลบ</button>
+                        </div>
+                      </div>
+                    `
+                    )
+                    .join("")
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    wireImagePicker("adm-gal-img");
+    bindEditButtons(host);
+
+    document.getElementById("admin-add-gallery-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const category = String(fd.get("category") || "oldtown");
+      const caption = String(fd.get("caption") || "").trim();
+      const src = String(fd.get("image") || "").trim();
+      if (!caption || !src) return;
+
+      const foundCat = catOptions.find((c) => c.id === category);
+      const galObj = {
+        src,
+        category,
+        label: foundCat?.label || "พนัสนิคม",
+        caption
+      };
+
+      if (isEdit) {
+        DATA.gallery[state.adminEditIndex] = galObj;
+        state.adminEditIndex = null;
+        persistCmsAndSync("บันทึกการแก้ไขข้อมูลภาพเรียบร้อยแล้ว");
+      } else {
+        DATA.gallery.unshift(galObj);
+        persistCmsAndSync("เพิ่มภาพใหม่ลงคลังภาพเรียบร้อยแล้ว");
+      }
+    });
+
+    bindTwoStepDelete(host, (idx) => {
+      DATA.gallery.splice(idx, 1);
+      persistCmsAndSync("ลบภาพออกจากคลังเรียบร้อยแล้ว");
+    });
+  }
+
+  /* --- Tab 7: Social Highlights (Add / Edit / Delete) --- */
+  function renderAdminSocial(host) {
+    const editing =
+      state.adminEditIndex !== null ? DATA.socialHighlights[state.adminEditIndex] || null : null;
+    const isEdit = Boolean(editing);
+
+    host.innerHTML = `
+      <div class="admin-grid-layout">
+        <div class="admin-card${isEdit ? " is-edit-mode" : ""}">
+          <h4>${isEdit ? "✏️ แก้ไขผลงานเด่นโซเชียล" : "➕ เพิ่มผลงานเด่นโซเชียล (SEED Stories)"}</h4>
+          ${isEdit ? renderEditModeBanner(editing.title.slice(0, 32)) : ""}
+          <form class="admin-form" id="admin-add-social-form">
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>แพลตฟอร์ม *</label>
+                <select class="form-input" name="platform" required>
+                  <option value="Instagram" ${editing?.platform === "Instagram" ? "selected" : ""}>Instagram</option>
+                  <option value="Facebook" ${editing?.platform === "Facebook" ? "selected" : ""}>Facebook</option>
+                  <option value="TikTok" ${editing?.platform === "TikTok" ? "selected" : ""}>TikTok</option>
+                  <option value="REDnote" ${editing?.platform === "REDnote" ? "selected" : ""}>REDnote (小红书)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>ยอดวิว / ป้ายแสดงผล *</label>
+                <input class="form-input" name="views" required value="${escapeHtml(editing?.views || "")}" placeholder="เช่น 15,000+ วิว" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label>ชื่อคลิปหรือโพสต์ *</label>
+              <input class="form-input" name="title" required value="${escapeHtml(editing?.title || "")}" placeholder="เช่น พาชมลายจักสานพิกุลเมืองพนัส" />
+            </div>
+            <div class="form-field">
+              <label>ลิงก์ URL โพสต์ / Reel *</label>
+              <input class="form-input" name="url" type="url" required value="${escapeHtml(editing?.url || "")}" placeholder="https://www.instagram.com/..." />
+            </div>
+            <div class="form-field">
+              <label>ภาพปกผลงาน</label>
+              ${renderImagePickerField("adm-soc-img", editing?.image || "assets/images/basketry-vilaiphan.jpg")}
+            </div>
+            <div class="admin-form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">${isEdit ? "💾 บันทึกการแก้ไขผลงาน" : "+ บันทึกเพิ่มผลงานเด่น"}</button>
+              ${isEdit ? `<button type="button" class="btn btn-outline btn-sm" data-cancel-edit>ยกเลิกการแก้ไข</button>` : ""}
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h4>ผลงานโซเชียลที่ปักหมุดไว้ <span class="meta-chip">${DATA.socialHighlights.length} ชิ้น</span></h4>
+          <div class="admin-list">
+            ${
+              DATA.socialHighlights.length === 0
+                ? `<p style="color:var(--ink-muted);font-size:0.9rem;">ยังไม่มีผลงานเด่นที่ปักหมุดไว้</p>`
+                : DATA.socialHighlights
+                    .map(
+                      (item, idx) => `
+                      <div class="admin-list-item${state.adminEditIndex === idx ? " is-editing" : ""}">
+                        <img class="admin-item-thumb" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" />
+                        <div class="admin-item-info">
+                          <strong>${escapeHtml(item.title)}</strong>
+                          <span>${escapeHtml(item.platform)} • ${escapeHtml(item.views)}</span>
+                        </div>
+                        <div class="admin-item-actions">
+                          <button type="button" class="btn btn-edit" data-edit-idx="${idx}">แก้ไข</button>
+                          <button type="button" class="btn btn-danger" data-del-idx="${idx}">ลบ</button>
+                        </div>
+                      </div>
+                    `
+                    )
+                    .join("")
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    wireImagePicker("adm-soc-img");
+    bindEditButtons(host);
+
+    document.getElementById("admin-add-social-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const platform = String(fd.get("platform") || "Instagram");
+      const title = String(fd.get("title") || "").trim();
+      const views = String(fd.get("views") || "").trim();
+      const url = String(fd.get("url") || "").trim();
+      if (!title || !views || !url) return;
+
+      const socObj = {
+        platform,
+        title,
+        views,
+        url,
+        image: String(fd.get("image") || "assets/images/basketry-vilaiphan.jpg").trim()
+      };
+
+      if (isEdit) {
+        DATA.socialHighlights[state.adminEditIndex] = socObj;
+        state.adminEditIndex = null;
+        persistCmsAndSync("บันทึกการแก้ไขผลงานโซเชียลเรียบร้อยแล้ว");
+      } else {
+        DATA.socialHighlights.unshift(socObj);
+        persistCmsAndSync("เพิ่มผลงานโซเชียลเด่นเรียบร้อยแล้ว");
+      }
+    });
+
+    bindTwoStepDelete(host, (idx) => {
+      DATA.socialHighlights.splice(idx, 1);
+      persistCmsAndSync("ลบผลงานโซเชียลเรียบร้อยแล้ว");
+    });
+  }
+
+  /* --- Tab 8: Newsletter Subscribers (Add / Edit / Delete) --- */
+  function renderAdminSubscribers(host) {
+    const editing =
+      state.adminEditIndex !== null ? SUBSCRIBERS[state.adminEditIndex] || null : null;
+    const isEdit = Boolean(editing);
+
+    host.innerHTML = `
+      <div class="admin-grid-layout">
+        <div class="admin-card${isEdit ? " is-edit-mode" : ""}">
+          <h4>${isEdit ? "✏️ แก้ไขข้อมูลผู้รับข่าวสาร" : "➕ เพิ่มรายชื่ออีเมลรับข่าวสาร"}</h4>
+          ${isEdit ? renderEditModeBanner(editing.email) : ""}
+          <form class="admin-form" id="admin-add-sub-form">
+            <div class="form-field">
+              <label>อีเมลผู้รับข่าวสาร *</label>
+              <input class="form-input" name="email" type="email" required value="${escapeHtml(editing?.email || "")}" placeholder="member@example.com" />
+            </div>
+            <div class="form-field">
+              <label>ชื่อผู้รับข่าวสาร (ไม่บังคับ)</label>
+              <input class="form-input" name="name" value="${escapeHtml(editing?.name || "")}" placeholder="เช่น คุณต้น" />
+            </div>
+            <div class="form-field">
+              <label>หัวข้อที่สนใจ (คั่นด้วยจุลภาค ,)</label>
+              <input class="form-input" name="interests" value="${escapeHtml(editing ? (editing.interests || []).join(", ") : "ย่านเมืองเก่าสร้างสรรค์, ย่านวัฒนธรรมถนนเอ็งกอ, ย่านตลาดจักสาน, ย่านพนัสชวนชิม")}" />
+            </div>
+            <div class="admin-form-actions">
+              <button type="submit" class="btn btn-primary btn-sm">${isEdit ? "💾 บันทึกการแก้ไขอีเมล" : "+ เพิ่มอีเมลเข้าระบบ"}</button>
+              ${isEdit ? `<button type="button" class="btn btn-outline btn-sm" data-cancel-edit>ยกเลิกการแก้ไข</button>` : ""}
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h4>
+            <span>รายชื่อผู้ลงทะเบียนรับข่าวสาร (${SUBSCRIBERS.length})</span>
+            <button type="button" class="btn btn-outline btn-sm" id="admin-export-csv-btn">⬇ ส่งออก CSV</button>
+          </h4>
+          <div class="admin-list">
+            ${
+              SUBSCRIBERS.length === 0
+                ? `<p style="color:var(--ink-muted);font-size:0.9rem;">ยังไม่มีอีเมลที่ลงทะเบียนในเบราว์เซอร์นี้</p>`
+                : SUBSCRIBERS.map(
+                    (s, idx) => `
+                    <div class="admin-list-item${state.adminEditIndex === idx ? " is-editing" : ""}">
+                      <div class="admin-item-info">
+                        <strong>${escapeHtml(s.email)}${s.name ? ` (${escapeHtml(s.name)})` : ""}</strong>
+                        <span>${escapeHtml((s.interests || []).join(" • ") || "ทุกหมวดหมู่")}</span>
+                      </div>
+                      <div class="admin-item-actions">
+                        <button type="button" class="btn btn-edit" data-edit-idx="${idx}">แก้ไข</button>
+                        <button type="button" class="btn btn-danger" data-del-idx="${idx}">ลบ</button>
+                      </div>
+                    </div>
+                  `
+                  ).join("")
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    bindEditButtons(host);
+    document.getElementById("admin-export-csv-btn")?.addEventListener("click", exportSubscribersCsv);
+
+    document.getElementById("admin-add-sub-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const email = String(fd.get("email") || "").trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        showToast("รูปแบบอีเมลไม่ถูกต้อง");
+        return;
+      }
+      const name = String(fd.get("name") || "").trim();
+      const interests = String(fd.get("interests") || "")
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean);
+
+      if (isEdit) {
+        SUBSCRIBERS[state.adminEditIndex] = {
+          ...SUBSCRIBERS[state.adminEditIndex],
+          email,
+          name,
+          interests
+        };
+        state.adminEditIndex = null;
+        saveStorage(STORAGE_KEYS.subscribers, SUBSCRIBERS);
+        syncSubscribersToCloud();
+        renderAdminConsole();
+        showToast(`บันทึกการแก้ไขข้อมูล ${email} เรียบร้อยแล้ว`);
+      } else {
+        const rec = { email, name, interests, subscribedAt: new Date().toISOString() };
+        const idx = SUBSCRIBERS.findIndex((s) => s.email.toLowerCase() === email.toLowerCase());
+        if (idx >= 0) SUBSCRIBERS[idx] = rec;
+        else SUBSCRIBERS.unshift(rec);
+        saveStorage(STORAGE_KEYS.subscribers, SUBSCRIBERS);
+        syncSubscribersToCloud();
+        renderAdminConsole();
+        showToast(`เพิ่มอีเมล ${email} เรียบร้อยแล้ว`);
+      }
+    });
+
+    bindTwoStepDelete(host, (idx) => {
+      const removed = SUBSCRIBERS.splice(idx, 1)[0];
+      saveStorage(STORAGE_KEYS.subscribers, SUBSCRIBERS);
+      syncSubscribersToCloud();
+      renderAdminConsole();
+      if (removed) showToast(`ลบอีเมล ${removed.email} เรียบร้อยแล้ว`);
+    });
+  }
+
+  function initAdminSystem() {
+    document.getElementById("open-admin-btn")?.addEventListener("click", openAdminEntry);
+    document.getElementById("footer-admin-btn")?.addEventListener("click", openAdminEntry);
+    document.getElementById("floating-open-cms")?.addEventListener("click", openAdminEntry);
+    document.getElementById("admin-logout-btn")?.addEventListener("click", logoutAdmin);
+    document.getElementById("floating-logout-cms")?.addEventListener("click", logoutAdmin);
+    document.getElementById("admin-export-js-btn")?.addEventListener("click", exportUpdatedDataJs);
+
+    // Two-step Reset to defaults
+    const resetBtn = document.getElementById("admin-reset-btn");
+    if (resetBtn) {
+      let resetTimer = null;
+      resetBtn.addEventListener("click", () => {
+        if (resetBtn.dataset.armed === "1") {
+          clearTimeout(resetTimer);
+          resetBtn.dataset.armed = "0";
+          resetBtn.textContent = "↺ คืนค่าเริ่มต้น";
+          DATA = deepClone(BASE_DATA);
+          localStorage.removeItem(STORAGE_KEYS.cmsData);
+          if (HAS_API && ACTIVE_ADMIN_PASSCODE) {
+            setSyncStatus("⏳ กำลังคืนค่าบน Google Sheets...", "saving");
+            apiPost({ action: "resetSiteData", passcode: ACTIVE_ADMIN_PASSCODE })
+              .then((res) => setSyncStatus(res && res.ok ? "☁️ คืนค่าเริ่มต้นแล้ว" : "⚠️ คืนค่าบน Sheets ไม่สำเร็จ", res && res.ok ? "ok" : "error"))
+              .catch(() => setSyncStatus("⚠️ เชื่อมต่อ API ขัดข้อง", "error"));
+          }
+          state.adminEditIndex = null;
+          state.activeDistrictId = DATA.districts[0]?.id || "";
+          state.selectedSpotId = DATA.spots[0]?.id || "";
+          state.activeMapFilter = "all";
+          state.activeGalleryFilter = "all";
+          state.quiz = { index: 0, score: 0, answered: false };
+          rebuildLookups();
+          syncAllViews();
+          renderAdminConsole();
+          showToast("คืนค่าชุดข้อมูลเริ่มต้นทั้งหมดเรียบร้อยแล้ว");
+          return;
+        }
+        resetBtn.dataset.armed = "1";
+        resetBtn.textContent = "ยืนยันคืนค่า?";
+        resetTimer = setTimeout(() => {
+          resetBtn.dataset.armed = "0";
+          resetBtn.textContent = "↺ คืนค่าเริ่มต้น";
+        }, 6500);
+      });
+    }
+
+    // Admin Login Form (Passcode: 3018)
+    const loginForm = document.getElementById("admin-login-form");
+    const pwdInput = document.getElementById("admin-password-input");
+    const errEl = document.getElementById("admin-login-error");
+
+    pwdInput?.addEventListener("input", () => {
+      pwdInput.removeAttribute("aria-invalid");
+      if (errEl) errEl.textContent = "";
+    });
+
+    async function finishAdminUnlock(passcode, sheetUrl) {
+      state.isAdmin = true;
+      ACTIVE_ADMIN_PASSCODE = passcode;
+      if (sheetUrl) DB_SHEET_URL = sheetUrl;
+      sessionStorage.setItem(STORAGE_KEYS.adminAuth, "1");
+      sessionStorage.setItem("phanat_admin_pass_v1", passcode);
+      document.getElementById("admin-login-dialog")?.close();
+      updateAdminChrome();
+      updateSheetButton();
+      setSyncStatus(HAS_API ? "☁️ เชื่อมต่อ Google Sheets แล้ว" : "💾 โหมดเบราว์เซอร์ (Local)", "ok");
+      renderAdminConsole();
+      document.getElementById("admin-console-dialog")?.showModal();
+      showToast("ปลดล็อกระบบแอดมินเรียบร้อยแล้ว");
+
+      if (HAS_API) {
+        try {
+          const subRes = await apiPost({ action: "getSubscribers", passcode });
+          if (subRes && subRes.ok && Array.isArray(subRes.subscribers)) {
+            SUBSCRIBERS = subRes.subscribers;
+            saveStorage(STORAGE_KEYS.subscribers, SUBSCRIBERS);
+            if (document.getElementById("admin-console-dialog")?.open) renderAdminConsole();
+          }
+        } catch {
+          /* keep local subscribers */
+        }
+      }
+    }
+
+    loginForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = (pwdInput?.value || "").trim();
+      const submitBtn = loginForm.querySelector("button[type=submit]");
+
+      if (HAS_API) {
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "กำลังตรวจสอบ...";
+        }
+        try {
+          const res = await apiPost({ action: "verifyAdmin", passcode: val });
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "ปลดล็อกระบบแอดมิน";
+          }
+          if (!res || !res.ok) {
+            pwdInput?.setAttribute("aria-invalid", "true");
+            if (errEl) errEl.textContent = "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
+            pwdInput?.select();
+            return;
+          }
+          finishAdminUnlock(val, res.spreadsheetUrl || "");
+        } catch {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "ปลดล็อกระบบแอดมิน";
+          }
+          if (errEl) errEl.textContent = "เชื่อมต่อเซิร์ฟเวอร์ Google Apps Script ไม่ได้ กรุณาตรวจสอบ GAS_API_URL";
+        }
+        return;
+      }
+
+      if (val !== ADMIN_PASSCODE) {
+        pwdInput?.setAttribute("aria-invalid", "true");
+        if (errEl) errEl.textContent = "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
+        pwdInput?.select();
+        return;
+      }
+      finishAdminUnlock(val, "");
+    });
+
+    updateAdminChrome();
+  }
+
+  /* ------------------------------------------------------------------------
+     12. Accessible Dialog Wiring (Close button & Light-Dismiss Backdrop)
+     ------------------------------------------------------------------------ */
+  function initDialogs() {
+    document.querySelectorAll("dialog.app-dialog").forEach((dialog) => {
+      dialog.querySelectorAll("[data-close-dialog]").forEach((btn) => {
+        btn.addEventListener("click", () => dialog.close());
+      });
+
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) {
+          dialog.close();
+        }
+      });
+    });
+
+    document.getElementById("open-trip-btn")?.addEventListener("click", () => {
+      renderTripDialog();
+      document.getElementById("trip-dialog")?.showModal();
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Boot
+     ------------------------------------------------------------------------ */
+  initNavigation();
+  syncAllViews();
+  initLightboxControls();
+  initNewsletterForm();
+  initAdminSystem();
+  initDialogs();
+  loadInitialCloudData();
+})();
