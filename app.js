@@ -101,7 +101,8 @@
           "fieldReports",
           "quizQuestions",
           "gallery",
-          "socialHighlights"
+          "socialHighlights",
+          "youthReels"
         ].forEach((k) => {
           if (Array.isArray(res.data[k])) DATA[k] = res.data[k];
         });
@@ -117,7 +118,7 @@
   }
 
   const STORAGE_KEYS = {
-    cmsData: "phanat_cms_data_v1",
+    cmsData: "phanat_cms_data_v2",
     trip: "phanat_my_trip_v1",
     newsletter: "phanat_newsletter_sub_v1",
     subscribers: "phanat_newsletter_subs_v1",
@@ -160,7 +161,8 @@
       "fieldReports",
       "quizQuestions",
       "gallery",
-      "socialHighlights"
+      "socialHighlights",
+      "youthReels"
     ].forEach((key) => {
       if (Array.isArray(saved[key])) merged[key] = saved[key];
     });
@@ -191,6 +193,12 @@
   rebuildLookups();
 
   const CURATED_IMAGES = [
+    { label: "ภาพรวมเด็กและเยาวชนในห้องประชุม (Hero)", value: "assets/images/hero-youth-meeting.jpg" },
+    { label: "ห้องประชุม 4 ทุนวัฒนธรรมเยาวชนพนัสนิคม", value: "assets/images/youth-meeting-workshop.jpg" },
+    { label: "กระเป๋าจักสานพนัสนิคมลายพิกุล (งานฝีมือ)", value: "assets/images/phanat-bamboo-bag-closeup.jpg" },
+    { label: "บูธจัดแสดงสินค้าพนัสนิคม ณ เมืองเต๋อโจว ซานตง", value: "assets/images/shandong-booth-display.jpg" },
+    { label: "ตัวแทนถือกระเป๋าจักสานพนัสนิคม ณ งานซานตง", value: "assets/images/shandong-rep-holding-bag.jpg" },
+    { label: "เยาวชนนำเสนอกระเป๋าจักสาน ณ บูธซานตง", value: "assets/images/shandong-presenting-bags.jpg" },
     { label: "หอพระพนัสบดี (เมืองเก่า)", value: "assets/images/oldtown-ho-phra-phanat.jpg" },
     { label: "สตรีทอาร์ตคุณป้าประตูแดง (เมืองเก่า)", value: "assets/images/oldtown-mural-auntie.jpg" },
     { label: "วิถีชีวิตเรือนแถวไม้ (เมืองเก่า)", value: "assets/images/oldtown-street-life.jpg" },
@@ -289,6 +297,7 @@
   function syncAllViews() {
     updateHeroStats();
     renderHeroDistrictBar();
+    renderYouthReels();
     renderMapFilterBar();
     renderMapPins();
     renderMapInspector(SPOT_MAP[state.selectedSpotId] || null);
@@ -425,6 +434,292 @@
         document.getElementById("districts-explorer")?.scrollIntoView({ behavior: "smooth" });
       });
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     2B. Autoplay Youth Short-Form Cultural Videos Showcase (Sequential Loop)
+     ------------------------------------------------------------------------ */
+  const reelsCtrl = {
+    activeIndex: 0,
+    autoPlay: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    unmuted: false,
+    inView: true,
+    cards: [],
+    videos: [],
+    observer: null,
+    masterBound: false
+  };
+
+  function updateReelsMasterUI() {
+    const playBtn = document.getElementById("reels-toggle-play");
+    const soundBtn = document.getElementById("reels-toggle-sound");
+
+    if (playBtn) {
+      playBtn.setAttribute("aria-pressed", String(reelsCtrl.autoPlay));
+      playBtn.textContent = reelsCtrl.autoPlay ? "⏸ หยุดเล่นอัตโนมัติ" : "▶ เล่นต่อเนื่องอัตโนมัติ";
+    }
+    if (soundBtn) {
+      soundBtn.setAttribute("aria-pressed", String(reelsCtrl.unmuted));
+      soundBtn.textContent = reelsCtrl.unmuted ? "🔇 ปิดเสียงคลิป" : "🔊 เปิดเสียงคลิปนี้";
+    }
+
+    reelsCtrl.cards.forEach((card, i) => {
+      const video = reelsCtrl.videos[i];
+      const isActive = i === reelsCtrl.activeIndex;
+      const isPlaying = Boolean(video && !video.paused && !video.ended);
+      card.classList.toggle("is-active", isActive);
+      card.classList.toggle("is-playing", isPlaying);
+
+      const statusText = card.querySelector("[data-reel-status]");
+      if (statusText) {
+        statusText.textContent = isPlaying ? "กำลังเล่น" : isActive ? "พร้อมเล่น" : "คลิกเพื่อเล่น";
+      }
+
+      const watchLabel = card.querySelector("[data-reel-watch]");
+      if (watchLabel) {
+        watchLabel.textContent = isPlaying ? "● กำลังเล่นต่อเนื่อง" : "▶ กดเล่นคลิปนี้";
+      }
+
+      const cardSoundBtn = card.querySelector("[data-reel-sound]");
+      if (cardSoundBtn) {
+        const soundOnHere = isActive && reelsCtrl.unmuted;
+        cardSoundBtn.textContent = soundOnHere ? "🔊" : "🔇";
+        cardSoundBtn.setAttribute("aria-label", soundOnHere ? "ปิดเสียงคลิปนี้" : "เปิดเสียงคลิปนี้");
+      }
+    });
+  }
+
+  function playReelAt(index, options = {}) {
+    const total = reelsCtrl.videos.length;
+    if (!total) return;
+
+    const targetIdx = ((index % total) + total) % total;
+    const restart = options.restart !== false;
+    reelsCtrl.activeIndex = targetIdx;
+
+    reelsCtrl.videos.forEach((vid, i) => {
+      const bar = reelsCtrl.cards[i]?.querySelector(".reel-progress-bar");
+      if (i !== targetIdx) {
+        vid.pause();
+        vid.muted = true;
+        if (bar) bar.style.width = "0%";
+      }
+    });
+
+    const activeVideo = reelsCtrl.videos[targetIdx];
+    if (!activeVideo) return;
+
+    if (restart) {
+      try {
+        activeVideo.currentTime = 0;
+      } catch {
+        /* ignore if metadata not yet loaded */
+      }
+    }
+
+    activeVideo.muted = !reelsCtrl.unmuted;
+    const playPromise = activeVideo.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        // Fallback cleanly to muted autoplay if browser blocks unmuted autoplay
+        if (!activeVideo.muted) {
+          reelsCtrl.unmuted = false;
+          activeVideo.muted = true;
+          activeVideo.play().catch(() => {});
+        }
+        updateReelsMasterUI();
+      });
+    }
+    updateReelsMasterUI();
+  }
+
+  function bindReelsMasterControls() {
+    if (reelsCtrl.masterBound) return;
+    reelsCtrl.masterBound = true;
+
+    const playBtn = document.getElementById("reels-toggle-play");
+    const soundBtn = document.getElementById("reels-toggle-sound");
+
+    playBtn?.addEventListener("click", () => {
+      reelsCtrl.autoPlay = !reelsCtrl.autoPlay;
+      const activeVideo = reelsCtrl.videos[reelsCtrl.activeIndex];
+      if (reelsCtrl.autoPlay) {
+        playReelAt(reelsCtrl.activeIndex, { restart: false });
+      } else if (activeVideo) {
+        activeVideo.pause();
+        updateReelsMasterUI();
+      }
+    });
+
+    soundBtn?.addEventListener("click", () => {
+      reelsCtrl.unmuted = !reelsCtrl.unmuted;
+      const activeVideo = reelsCtrl.videos[reelsCtrl.activeIndex];
+      if (activeVideo) {
+        activeVideo.muted = !reelsCtrl.unmuted;
+        if (activeVideo.paused) {
+          reelsCtrl.autoPlay = true;
+          activeVideo.play().catch(() => {});
+        }
+      }
+      updateReelsMasterUI();
+    });
+
+    const section = document.getElementById("youth-reels");
+    if (section && "IntersectionObserver" in window) {
+      reelsCtrl.observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            reelsCtrl.inView = entry.isIntersecting;
+            const activeVideo = reelsCtrl.videos[reelsCtrl.activeIndex];
+            if (!activeVideo) return;
+            if (entry.isIntersecting && reelsCtrl.autoPlay) {
+              playReelAt(reelsCtrl.activeIndex, { restart: false });
+            } else if (!entry.isIntersecting) {
+              activeVideo.pause();
+              updateReelsMasterUI();
+            }
+          });
+        },
+        { threshold: 0.14 }
+      );
+      reelsCtrl.observer.observe(section);
+    }
+  }
+
+  function renderYouthReels() {
+    const grid = document.getElementById("youth-reels-grid");
+    const reels = Array.isArray(DATA.youthReels) && DATA.youthReels.length ? DATA.youthReels : BASE_DATA.youthReels || [];
+    if (!grid || !reels.length) return;
+
+    bindReelsMasterControls();
+
+    grid.innerHTML = reels
+      .map(
+        (reel, idx) => `
+        <article class="reel-card ${idx === 0 ? "is-active" : ""}" data-reel-index="${idx}" tabindex="0" aria-label="${escapeHtml(reel.title)}">
+          <div class="reel-media">
+            <video
+              class="reel-video"
+              src="${escapeHtml(reel.videoSrc)}"
+              poster="${escapeHtml(reel.poster)}"
+              muted
+              playsinline
+              preload="${idx === 0 ? "auto" : "metadata"}"
+            ></video>
+
+            <div class="reel-top-overlay">
+              <span class="reel-badge">${escapeHtml(reel.badge || "วิดีโอสั้นเยาวชน")}</span>
+              <span class="reel-status-pill">
+                <span class="reel-live-dot" aria-hidden="true"></span>
+                <span data-reel-status>${idx === 0 ? "พร้อมเล่น" : "คลิกเพื่อเล่น"}</span>
+              </span>
+            </div>
+
+            <div class="reel-center-play" aria-hidden="true">
+              <span class="reel-play-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+            </div>
+
+            <div class="reel-media-bottom">
+              <div class="reel-controls-row">
+                <span class="reel-ep-overlay">${escapeHtml(reel.ep || `REEL 0${idx + 1}`)}</span>
+                <button type="button" class="reel-sound-btn" data-reel-sound="${idx}" aria-label="เปิดเสียงคลิปนี้" title="เปิด/ปิดเสียง">🔇</button>
+              </div>
+              <div class="reel-progress-track">
+                <div class="reel-progress-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="reel-info">
+            <h3>${escapeHtml(reel.title)}</h3>
+            <p>${escapeHtml(reel.desc)}</p>
+            <div class="reel-card-footer">
+              <span class="reel-watch-label" data-reel-watch>${idx === 0 ? "● เล่นอัตโนมัติ" : "▶ กดเล่นคลิปนี้"}</span>
+              <a class="reel-ext-link" href="${escapeHtml(reel.externalUrl || "https://www.instagram.com/seed_storiesth/")}" target="_blank" rel="noopener noreferrer">ชมบน IG ↗</a>
+            </div>
+          </div>
+        </article>
+      `
+      )
+      .join("");
+
+    reelsCtrl.cards = Array.from(grid.querySelectorAll(".reel-card"));
+    reelsCtrl.videos = reelsCtrl.cards.map((c) => c.querySelector("video"));
+    reelsCtrl.activeIndex = 0;
+
+    reelsCtrl.cards.forEach((card, idx) => {
+      const video = reelsCtrl.videos[idx];
+      const bar = card.querySelector(".reel-progress-bar");
+      const soundBtn = card.querySelector("[data-reel-sound]");
+
+      if (video) {
+        video.addEventListener("play", updateReelsMasterUI);
+        video.addEventListener("pause", updateReelsMasterUI);
+        video.addEventListener("timeupdate", () => {
+          if (bar && video.duration && Number.isFinite(video.duration)) {
+            const pct = Math.min(100, (video.currentTime / video.duration) * 100);
+            bar.style.width = `${pct.toFixed(1)}%`;
+          }
+        });
+        video.addEventListener("ended", () => {
+          if (bar) bar.style.width = "100%";
+          if (reelsCtrl.autoPlay && reelsCtrl.inView) {
+            playReelAt((idx + 1) % reelsCtrl.videos.length, { restart: true });
+          } else {
+            updateReelsMasterUI();
+          }
+        });
+      }
+
+      soundBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (reelsCtrl.activeIndex !== idx) {
+          reelsCtrl.unmuted = true;
+          reelsCtrl.autoPlay = true;
+          playReelAt(idx, { restart: true });
+        } else {
+          reelsCtrl.unmuted = !reelsCtrl.unmuted;
+          if (video) {
+            video.muted = !reelsCtrl.unmuted;
+            if (video.paused) {
+              reelsCtrl.autoPlay = true;
+              video.play().catch(() => {});
+            }
+          }
+          updateReelsMasterUI();
+        }
+      });
+
+      const activateCard = (e) => {
+        if (e.target.closest("a") || e.target.closest("[data-reel-sound]")) return;
+        if (reelsCtrl.activeIndex === idx && video && !video.paused) {
+          reelsCtrl.autoPlay = false;
+          video.pause();
+          updateReelsMasterUI();
+        } else {
+          reelsCtrl.autoPlay = true;
+          playReelAt(idx, { restart: reelsCtrl.activeIndex !== idx });
+        }
+      };
+
+      card.addEventListener("click", activateCard);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          activateCard(e);
+        }
+      });
+    });
+
+    if (reelsCtrl.autoPlay) {
+      playReelAt(0, { restart: true });
+    } else {
+      updateReelsMasterUI();
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -949,13 +1244,13 @@
       </h4>
       <p style="margin:0 0 1.2rem;color:var(--ink-muted);">${escapeHtml(rep.subtitle)}</p>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0.7rem;margin-bottom:1.4rem;">
+      <div style="display:grid;grid-template-columns:${(rep.gallery && rep.gallery.length === 4) ? "repeat(2,minmax(0,1fr))" : "repeat(auto-fit,minmax(210px,1fr))"};gap:0.85rem;margin-bottom:1.4rem;">
         ${(rep.gallery && rep.gallery.length ? rep.gallery : [{ src: rep.coverImage, caption: rep.title }])
           .map(
             (g) => `
             <figure style="margin:0;">
-              <img src="${escapeHtml(g.src)}" alt="${escapeHtml(g.caption)}" style="width:100%;height:175px;object-fit:cover;border-radius:12px;" />
-              <figcaption style="font-size:0.78rem;color:var(--ink-muted);margin-top:0.35rem;">${escapeHtml(g.caption)}</figcaption>
+              <img src="${escapeHtml(g.src)}" alt="${escapeHtml(g.caption)}" style="width:100%;height:${(rep.gallery && rep.gallery.length === 4) ? "215px" : "180px"};object-fit:cover;border-radius:14px;" />
+              <figcaption style="font-size:0.8rem;color:var(--ink-muted);margin-top:0.4rem;line-height:1.45;">${escapeHtml(g.caption)}</figcaption>
             </figure>
           `
           )

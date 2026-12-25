@@ -140,8 +140,8 @@ window.PHANAT_DATA = {
       gallery: [
         { src: "assets/images/basketry-vilaiphan.jpg", caption: "หน้าร้านวิไลภัณฑ์ ศูนย์รวมจักสานเมืองพนัสนิคม สีสันแห่งย่านหัตถกรรมท้องถิ่น" },
         { src: "assets/images/basketry-inside-shop.jpg", caption: "คลังงานหัตถศิลป์ไม้ไผ่นับร้อยรูปแบบ ทั้งตะกร้า ฝาชี หมวกสาน และเครื่องใช้พื้นบ้าน" },
-        { src: "assets/images/bamboo-weave-bg.jpg", caption: "ลวดลายขัดสานไม้ไผ่อันประณีต — แรงบันดาลใจด้านอัตลักษณ์ของเมืองพนัสนิคม" },
-        { src: "assets/images/oldtown-vintage-sign.jpg", caption: "เสน่ห์ร้านเครื่องจักสานดั้งเดิมที่เคียงคู่ตึกแถวเก่าเมืองพนัส" }
+        { src: "assets/images/phanat-bamboo-bag-closeup.jpg", caption: "กระเป๋าจักสานไม้ไผ่ลายพนัสนิคม (ลายพิกุลระดับ Masterpiece) ประณีตทุกเส้นตอก" },
+        { src: "assets/images/shandong-rep-holding-bag.jpg", caption: "ตัวแทนเยาวชนถือกระเป๋าจักสานพนัสนิคมอวดสายตานานาชาติ ณ มณฑลซานตง" }
       ]
     },
     {
@@ -338,8 +338,8 @@ window.PHANAT_DATA = {
       category: "ศูนย์เรียนรู้ & ครูช่าง",
       mapX: 165,
       mapY: 545,
-      image: "assets/images/basketry-inside-shop.jpg",
-      secondaryImage: "assets/images/bamboo-weave-bg.jpg",
+      image: "assets/images/phanat-bamboo-bag-closeup.jpg",
+      secondaryImage: "assets/images/shandong-rep-holding-bag.jpg",
       time: "เปิดวันจันทร์ – เสาร์ 09:00 – 16:30 น.",
       mapsUrl: "https://maps.app.goo.gl/tqYxQKZYw5VUM3K26",
       shortDesc: "แหล่งรวบรวมชิ้นงานจักสานระดับ Masterpiece ภายใต้สายใยศิลปาชีพฯ และพื้นที่พบปะครูช่างผู้สืบสานภูมิปัญญาระดับชาติ",
@@ -356,8 +356,8 @@ window.PHANAT_DATA = {
       category: "เยาวชนสืบสานภูมิปัญญา",
       mapX: 350,
       mapY: 540,
-      image: "assets/images/bamboo-weave-bg.jpg",
-      secondaryImage: "assets/images/oldtown-vintage-sign.jpg",
+      image: "assets/images/shandong-booth-display.jpg",
+      secondaryImage: "assets/images/phanat-bamboo-bag-closeup.jpg",
       time: "กิจกรรมเรียนรู้ตามภาคการศึกษา",
       mapsUrl: "https://maps.app.goo.gl/CjQofH3TjTUpRRz97",
       shortDesc: "โรงเรียนเทศบาล 3 วัดเกาะแก้วนครสวรรค์ พื้นที่บ่มเพาะทักษะจักสานให้เด็กและเยาวชนเพื่อรักษาภูมิปัญญาและต่อยอดของที่ระลึกร่วมสมัย",
@@ -563,11 +563,11 @@ window.PHANAT_DATA = {
       timeRange: "Workshop ออนไลน์ & ภาคสนาม 04:15 – 21:00 น.",
       title: "ปฏิบัติการเยาวชนนักสื่อสารวัฒนธรรม ตลาดเช้า 6 ร้านตำนาน และค่ำคืนเอ็งกอไหว้พระจันทร์",
       subtitle: "พลังเยาวชนท้องถิ่น 30 คน ร่วมถ่ายทำจริงตลอด 17 ชั่วโมง ตั้งแต่ตีสี่ตลาดเช้าจนถึงขบวนแห่เทศกาลไหว้พระจันทร์",
-      coverImage: "assets/images/field-r2-youth-review.jpg",
+      coverImage: "assets/images/hero-youth-meeting.jpg",
       gallery: [
-        { src: "assets/images/field-r2-morning-brief.jpg", caption: "บรีฟแผนการลงพื้นที่ภาคสนามตั้งแต่เช้ามืดก่อนออกสำรวจตลาดเช้าพนัสนิคม" },
+        { src: "assets/images/hero-youth-meeting.jpg", caption: "ภาพรวมเยาวชนและเด็ก ๆ พนัสนิคม พร้อมคณะครูและทีม SEED Thailand ณ ห้องประชุมปฏิบัติการ" },
+        { src: "assets/images/youth-meeting-workshop.jpg", caption: "บรรยากาศการประชุมบรีฟงาน 4 ทุนวัฒนธรรมร่วมกับน้อง ๆ เยาวชนในพื้นที่" },
         { src: "assets/images/field-r2-youth-review.jpg", caption: "น้อง ๆ เยาวชนท้องถิ่นทดลองชิมและสัมภาษณ์คุณป้าร้านข้าวมันไก่ข้างศาลเจ้า" },
-        { src: "assets/images/field-r2-workshop.jpg", caption: "เวทีอบรมเชิงปฏิบัติการจริยธรรมการสื่อสารและการเล่าเรื่องอย่างสร้างสรรค์" },
         { src: "assets/images/engkor-facepaint-2.jpg", caption: "บันทึกภาพเบื้องหลังการเพ้นท์หน้าเอ็งกอของเยาวชนก่อนการแสดงจริง" }
       ],
       participants: "เยาวชน รร.บุญญวิทยาคาร 10 คน • เยาวชน รร.หัวถนนวิทยา 20 คน • คณะทำงาน SEED Thailand 14 คน",
@@ -612,11 +612,12 @@ window.PHANAT_DATA = {
       timeRange: "พนัสนิคม ↔ เมืองเต๋อโจว มณฑลซานตง ประเทศจีน",
       title: "ยกระดับหัตถศิลป์จักสานพนัสนิคมสู่เวทีนานาชาติ ณ มณฑลซานตง และเปิดตัว REDnote",
       subtitle: "นำ 4 ชิ้นงานจักสานระดับ Masterpiece อวดสายตาผู้ชมนานาชาติกว่า 1,000 คน พร้อมส่งมอบคืนครบถ้วนและถอดบทเรียนร่วมกับครูช่าง",
-      coverImage: "assets/images/basketry-vilaiphan.jpg",
+      coverImage: "assets/images/shandong-booth-display.jpg",
       gallery: [
-        { src: "assets/images/basketry-vilaiphan.jpg", caption: "รากฐานหัตถกรรมจักสานพนัสนิคมที่ก้าวไกลสู่เวทีแลกเปลี่ยนนานาชาติ" },
-        { src: "assets/images/basketry-inside-shop.jpg", caption: "ความละเอียดประณีตของงานตอกไม้ไผ่ที่สร้างความประทับใจแก่ผู้เข้าชมชาวจีน" },
-        { src: "assets/images/engkor-photobook.jpg", caption: "สายสัมพันธ์วัฒนธรรมไทย–จีนที่ต่อยอดทั้งด้านเอ็งกอและหัตถศิลป์จักสาน" }
+        { src: "assets/images/shandong-booth-display.jpg", caption: "บูธจัดแสดงกระเป๋าจักสานพนัสนิคมในงาน Yellow River–Mekong River Exchange Week 2026 ณ มณฑลซานตง" },
+        { src: "assets/images/shandong-rep-holding-bag.jpg", caption: "ตัวแทนเยาวชน SEED Thailand ถือกระเป๋าจักสานไม้ไผ่พนัสนิคมลายพิกุลนำเสนอแก่ผู้เข้าชมชาวจีน" },
+        { src: "assets/images/shandong-presenting-bags.jpg", caption: "การแนะนำเรื่องราวและคิวอาร์โค้ด 3 ภาษาของหัตถศิลป์จักสานพนัสนิคม ณ มณฑลซานตง" },
+        { src: "assets/images/phanat-bamboo-bag-closeup.jpg", caption: "ความละเอียดประณีตของกระเป๋าจักสานไม้ไผ่ลายพนัสนิคมระดับ Masterpiece ที่นำไปจัดแสดง" }
       ],
       participants: "หัวหน้านักวิจัยพื้นที่ ตัวแทนเยาวชน SEED Thailand 4 ภาค คุณคมกฤช บริบูรณ์ และช่างฝีมือศูนย์จักสานฯ",
       locations: [
@@ -786,16 +787,66 @@ window.PHANAT_DATA = {
     { src: "assets/images/engkor-midautumn-costume.jpg", category: "engkor", label: "ถนนเอ็งกอ", caption: "สีสันเครื่องแต่งกายและประเพณีอันงดงามของเยาวชนในงานไหว้พระจันทร์" },
     { src: "assets/images/basketry-vilaiphan.jpg", category: "basketry", label: "ตลาดจักสาน", caption: "ร้านวิไลภัณฑ์ ศูนย์รวมจักสานเมืองพนัสนิคม หัวใจของย่านหัตถกรรม" },
     { src: "assets/images/basketry-inside-shop.jpg", category: "basketry", label: "ตลาดจักสาน", caption: "คลังเครื่องจักสานไม้ไผ่ ตะกร้า ฝาชี และหมวกสานฝีมือช่างพื้นถิ่น" },
-    { src: "assets/images/bamboo-weave-bg.jpg", category: "basketry", label: "ตลาดจักสาน", caption: "ลวดลายตอกไม้ไผ่ขัดสานละเอียด สัญลักษณ์ภูมิปัญญาชาวลาวเวียง" },
+    { src: "assets/images/phanat-bamboo-bag-closeup.jpg", category: "basketry", label: "กระเป๋าจักสานลายพนัสนิคม", caption: "กระเป๋าจักสานไม้ไผ่ลายพนัสนิคม (ลายพิกุลระดับ Masterpiece) ภูมิปัญญาชาวลาวเวียง" },
+    { src: "assets/images/shandong-booth-display.jpg", category: "basketry", label: "จัดแสดงนานาชาติ ซานตง", caption: "บูธจัดแสดงกระเป๋าจักสานพนัสนิคมในงานนานาชาติ ณ มณฑลซานตง ประเทศจีน" },
+    { src: "assets/images/shandong-rep-holding-bag.jpg", category: "basketry", label: "จัดแสดงนานาชาติ ซานตง", caption: "ตัวแทนเยาวชนถือกระเป๋าจักสานไม้ไผ่พนัสนิคมนำเสนอความงดงามแก่ผู้เข้าชมในจีน" },
     { src: "assets/images/food-khaomankai-sauce.jpg", category: "food", label: "พนัสชวนชิม", caption: "ข้าวมันไก่ข้างศาลเจ้าตลาดเก่า ราดน้ำจิ้มเต้าเจี้ยวสูตรโบราณ" },
     { src: "assets/images/food-namthai-80yr.jpg", category: "food", label: "พนัสชวนชิม", caption: "ร้านนำไทย กาแฟโบราณ 80 ปี สภากาแฟและร้านชำในความทรงจำ" },
     { src: "assets/images/food-kolin-coffee.jpg", category: "food", label: "พนัสชวนชิม", caption: "ร้านโกหลิ่น กาแฟโบราณ ไข่ลวก และผนังโปสเตอร์หนังไทยสุดคลาสสิก" },
     { src: "assets/images/food-radna-mudaeng.jpg", category: "food", label: "พนัสชวนชิม", caption: "ข้าวหมูแดงหมูกรอบและราดหน้ายกล้อ เมนูเด็ดร้านเจ๊กอ้วน" },
     { src: "assets/images/food-jetiang-wok.jpg", category: "food", label: "พนัสชวนชิม", caption: "หอยทอดกระทะร้อนสูตรดั้งเดิม ณ ร้านหอยทอดเจ้เตียง พนัสนิคม" },
     { src: "assets/images/food-softboiled-egg.jpg", category: "food", label: "พนัสชวนชิม", caption: "วัฒนธรรมการตอกไข่ลวกเสิร์ฟคู่กาแฟโบราณยามเช้าของคนพนัส" },
+    { src: "assets/images/hero-youth-meeting.jpg", category: "field", label: "เบื้องหลังลงพื้นที่", caption: "ภาพรวมเด็กและเยาวชนพนัสนิคมร่วมกับคณะทำงาน SEED Thailand ในห้องประชุมปฏิบัติการ" },
+    { src: "assets/images/youth-meeting-workshop.jpg", category: "field", label: "เบื้องหลังลงพื้นที่", caption: "การประชุมวางแผนเล่าเรื่อง 4 ทุนวัฒนธรรมร่วมกับเยาวชนในพื้นที่" },
     { src: "assets/images/field-r1-team.jpg", category: "field", label: "เบื้องหลังลงพื้นที่", caption: "ทีมเยาวชนนักสื่อสารวัฒนธรรม SEED Thailand ลงพื้นที่ครั้งที่ 1/2569" },
     { src: "assets/images/field-r2-youth-review.jpg", category: "field", label: "เบื้องหลังลงพื้นที่", caption: "น้อง ๆ เยาวชนท้องถิ่นถ่ายทำรีวิวอาหารและสัมภาษณ์เจ้าของร้านตำนาน" },
     { src: "assets/images/field-r2-workshop.jpg", category: "field", label: "เบื้องหลังลงพื้นที่", caption: "เวิร์กชอปอัปสกิลนักเล่าเรื่องวัฒนธรรมและจริยธรรมการสื่อสาร" }
+  ],
+
+  /**
+   * คลิปวิดีโอสั้นวัฒนธรรมโดยเยาวชนพนัสนิคม (เล่นอัตโนมัติต่อเนื่อง)
+   */
+  youthReels: [
+    {
+      id: "reel-1",
+      ep: "REEL 01 • เปิดมุมมองพนัสนิคม",
+      title: "PhanatVibes EP.1 พาทำความรู้จักพนัสนิคมผ่านมุมมองคนรุ่นใหม่",
+      desc: "สำรวจเสน่ห์เมืองเก่า วิถีชุมชน และอัตลักษณ์ทั้ง 4 ย่านของพนัสนิคมโดยทีมเยาวชนนักสื่อสารวัฒนธรรม",
+      videoSrc: "assets/videos/reel1-ep1.mp4",
+      poster: "assets/images/oldtown-ho-phra-phanat.jpg",
+      badge: "วิดีโอสั้นแนะนำเมือง",
+      externalUrl: "https://www.instagram.com/reel/DdQao4QiE6p/"
+    },
+    {
+      id: "reel-2",
+      ep: "REEL 02 • พนัสชวนชิมไวรัล",
+      title: "ร้านนี้เปิดมาแล้วกี่ปี? เกาเหลาเลือดหมู ฅนพนัสฯ สูตรโบราณ",
+      desc: "เยาวชนพนัสพาชิมและสัมภาษณ์เจ้าของร้านตำนาน น้ำซุปกลมกล่อม ยอดรับชมกว่า 9,990+ วิวบน Instagram",
+      videoSrc: "assets/videos/reel2-kaolao.mp4",
+      poster: "assets/images/food-interview-table.jpg",
+      badge: "9,990+ วิวบน IG",
+      externalUrl: "https://www.instagram.com/reel/Dfl4rhvi5m_/"
+    },
+    {
+      id: "reel-3",
+      ep: "REEL 03 • วัฒนธรรมถนนเอ็งกอ",
+      title: "เทศกาลไหว้พระจันทร์ & พลังศรัทธาศิลปะเอ็งกอพนัสนิคม",
+      desc: "พาชมบรรยากาศโคมแดงกลางสายฝน ขบวนแห่ และเบื้องหลังการเพ้นท์หน้าเอ็งกอของเยาวชนท้องถิ่น",
+      videoSrc: "assets/videos/reel3-midautumn.mp4",
+      poster: "assets/images/engkor-lantern-street.jpg",
+      badge: "วัฒนธรรมมีชีวิต",
+      externalUrl: "https://www.instagram.com/seed_storiesth/"
+    },
+    {
+      id: "reel-4",
+      ep: "REEL 04 • สนุกสไตล์ Gen Z",
+      title: "This or That! ของอร่อยเมืองพนัส เยาวชนเลือกเมนูไหน?",
+      desc: "เล่าเรื่องอาหารพนัสนิคมด้วยรูปแบบเกมสั้นสนุก ๆ เข้าถึงง่าย ชวนคนรุ่นใหม่อยากตามรอยมาชิมจริง",
+      videoSrc: "assets/videos/reel4-thisorthat.mp4",
+      poster: "assets/images/food-khaomankai-sauce.jpg",
+      badge: "Gen Z Storytelling",
+      externalUrl: "https://www.instagram.com/seed_storiesth/"
+    }
   ],
 
   /**

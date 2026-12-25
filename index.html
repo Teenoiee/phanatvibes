@@ -6,10 +6,10 @@
   <title>พนัสนิคม — เมืองมีชีวิตแห่ง 4 ย่านวัฒนธรรม | Interactive Cultural Portal</title>
   <meta name="description" content="เว็บไซต์ Interactive เล่าเรื่องอำเภอพนัสนิคม จังหวัดชลบุรี ครบทั้ง 4 ย่านวัฒนธรรม ได้แก่ ย่านเมืองเก่าสร้างสรรค์ ย่านวัฒนธรรมถนนเอ็งกอ ย่านตลาดจักสาน และย่านพนัสชวนชิม พร้อมรายงานการลงพื้นที่ภาคสนามโดยเยาวชน SEED Stories" />
 
-  <!-- Typography: Thai Editorial Serif + Clean Thai Sans -->
+  <!-- Typography: Apple Thailand style (SF Pro TH / Sukhumvit Set + Anuphan fallback) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="icon" type="image/png" href="assets/images/logo-phanatvibes.png" />
   <link rel="stylesheet" href="styles.css" />
@@ -34,12 +34,13 @@
 
       <nav aria-label="เมนูหลัก">
         <ul class="nav-links" id="primary-nav">
+          <li><a href="#youth-reels">คลิปเยาวชน</a></li>
           <li><a href="#interactive-map">แผนที่ 4 ย่าน</a></li>
           <li><a href="#districts-explorer">4 ย่านวัฒนธรรม</a></li>
           <li><a href="#field-reports">รายงานลงพื้นที่</a></li>
           <li><a href="#cultural-quiz">ทายคำคนพนัส</a></li>
           <li><a href="#photo-gallery">คลังภาพ</a></li>
-          <li><a href="#newsletter-connect">รับข่าวสาร &amp; SEED Stories</a></li>
+          <li><a href="#newsletter-connect">รับข่าวสาร</a></li>
         </ul>
       </nav>
 
@@ -88,73 +89,120 @@
 
   <main id="main-content">
     <!-- ==================================================================
-         Hero Section
+         Hero Section — Apple Thailand Editorial Showcase (Youth Meeting Overview)
          ================================================================== -->
-    <section class="hero" id="top" aria-label="บทนำเมืองพนัสนิคม">
-      <div class="hero-bg" aria-hidden="true">
-        <img src="assets/images/oldtown-ho-phra-phanat.jpg" alt="" fetchpriority="high" />
-        <div class="hero-scrim"></div>
-      </div>
-
-      <div class="container hero-content">
-        <div>
+    <section class="hero" id="top" aria-label="ภาพรวมเยาวชนนักสื่อสารวัฒนธรรมพนัสนิคม">
+      <div class="container hero-apple-stack">
+        <div class="hero-apple-header">
           <div class="hero-kicker">
-            <span class="hero-kicker-dot" aria-hidden="true"></span>
-            <span>อำเภอพนัสนิคม จังหวัดชลบุรี • พื้นที่วัฒนธรรมเปิดสำหรับทุกคน</span>
+            <img src="assets/images/logo-phanatvibes.png" alt="" width="20" height="20" style="border-radius:4px;object-fit:contain;" aria-hidden="true" />
+            <span>SEED Thailand × PhanatVibes • อำเภอพนัสนิคม จังหวัดชลบุรี</span>
           </div>
           <h1>
             พนัสนิคม<br />
-            <span class="accent-gold">เมืองมีชีวิตแห่ง 4 ย่านวัฒนธรรม</span>
+            <span class="hero-gradient-text">พลังเยาวชนเล่าเรื่อง 4 ย่านวัฒนธรรม</span>
           </h1>
           <p class="hero-lead">
-            ร่วมสำรวจเรื่องราวความผูกพัน 3 สายเลือด ไทย–จีน–ลาวเวียง ผ่านแผนที่ Interactive
-            เจาะลึกครบทั้ง 4 ย่านอัตลักษณ์ ภาพถ่ายจากการลงพื้นที่จริง และรายงานภาคสนามฉบับสาธารณะ
-            โดยเครือข่ายเยาวชนนักสื่อสารวัฒนธรรม SEED Stories
+            พื้นที่รวมพลังเด็กและเยาวชนพนัสนิคมร่วมกับเครือข่าย SEED Stories
+            ถ่ายทอดเรื่องราว 3 สายเลือด ไทย–จีน–ลาวเวียง ผ่านวิดีโอสั้นวัฒนธรรม แผนที่ Interactive
+            และรายงานการลงพื้นที่ภาคสนามฉบับสาธารณะสำหรับทุกคน
           </p>
           <div class="hero-cta-row">
-            <a class="btn btn-primary" href="#interactive-map">
-              <span>สำรวจแผนที่ 4 ย่าน</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path d="M5 12h14M13 5l7 7-7 7" />
+            <a class="btn btn-primary" href="#youth-reels">
+              <span>ชมคลิปสั้นเยาวชนพนัส</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
               </svg>
             </a>
-            <a class="btn btn-glass" href="#field-reports">
-              <span>อ่านรายงานการลงพื้นที่</span>
+            <a class="btn btn-apple-outline" href="#interactive-map">
+              <span>สำรวจแผนที่ 4 ย่าน</span>
             </a>
-            <a class="btn btn-glass" href="#newsletter-connect">
-              <span>ลงทะเบียนรับข่าวสาร</span>
+            <a class="btn btn-apple-outline" href="#field-reports">
+              <span>รายงานลงพื้นที่</span>
             </a>
           </div>
         </div>
 
-        <aside class="hero-emblem-card" aria-label="ภาพรวมวัฒนธรรมพนัสนิคม">
-          <div class="hero-emblem-banner">
-            <img src="assets/images/logo-phanatvibes.png" alt="โลโก้โครงการ PhanatVibes อำเภอพนัสนิคม จังหวัดชลบุรี" width="600" height="375" />
-          </div>
-          <div class="hero-stats-grid">
-            <div class="hero-stat">
-              <strong id="hero-stat-districts">4 ย่าน</strong>
-              <span>ย่านวัฒนธรรมอัตลักษณ์ครบเมือง</span>
-            </div>
-            <div class="hero-stat">
-              <strong id="hero-stat-spots">12+ หมุดหมาย</strong>
-              <span>จุดเช็กอิน ปราชญ์ และร้านตำนาน</span>
-            </div>
-            <div class="hero-stat">
-              <strong>30+ เยาวชน</strong>
-              <span>นักสื่อสารวัฒนธรรมลงพื้นที่จริง</span>
-            </div>
-            <div class="hero-stat">
-              <strong>166,900+</strong>
-              <span>ยอดรับชมเรื่องเล่าพนัสบนโซเชียล</span>
-            </div>
-          </div>
-        </aside>
-      </div>
+        <!-- Hero Main Visual Stage: Meeting Room Group Photo with Kids & Youth -->
+        <div class="hero-stage-grid">
+          <figure class="hero-stage-photo">
+            <img
+              src="assets/images/hero-youth-meeting.jpg"
+              alt="ภาพรวมเด็กและเยาวชนพนัสนิคมร่วมกับคณะครูและเครือข่าย SEED Thailand ในห้องประชุมปฏิบัติการลงพื้นที่"
+              fetchpriority="high"
+            />
+            <figcaption class="hero-stage-caption">
+              <span class="stage-live-badge">● กิจกรรมลงพื้นที่ &amp; ห้องประชุมเยาวชนพนัสนิคม</span>
+              <span>น้อง ๆ เยาวชนโรงเรียนบุญญวิทยาคาร โรงเรียนหัวถนนวิทยา คณะครู และทีม SEED Thailand ร่วมสร้างสรรค์สื่อวัฒนธรรมบ้านเกิด</span>
+            </figcaption>
+          </figure>
 
-      <!-- Quick Jump 4 Districts Bar -->
-      <div class="container">
+          <aside class="hero-emblem-card" aria-label="ภาพรวมวัฒนธรรมพนัสนิคม">
+            <div class="hero-emblem-banner">
+              <img src="assets/images/logo-phanatvibes.png" alt="โลโก้โครงการ PhanatVibes อำเภอพนัสนิคม จังหวัดชลบุรี" />
+            </div>
+            <div class="hero-stats-grid">
+              <div class="hero-stat">
+                <strong id="hero-stat-districts">4 ย่าน</strong>
+                <span>ย่านวัฒนธรรมอัตลักษณ์ครบเมือง</span>
+              </div>
+              <div class="hero-stat">
+                <strong id="hero-stat-spots">12+ หมุดหมาย</strong>
+                <span>จุดเช็กอิน ปราชญ์ และร้านตำนาน</span>
+              </div>
+              <div class="hero-stat">
+                <strong>30+ เยาวชน</strong>
+                <span>นักสื่อสารวัฒนธรรมลงพื้นที่จริง</span>
+              </div>
+              <div class="hero-stat">
+                <strong>166,900+</strong>
+                <span>ยอดรับชมวิดีโอสั้นบนโซเชียล</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Quick Jump 4 Districts Bar -->
         <div class="hero-districts-bar" id="hero-districts-bar" role="region" aria-label="ทางลัดเข้าชมทั้ง 4 ย่านวัฒนธรรม"></div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         Autoplay Youth Short-Form Cultural Videos Showcase (Apple Dark Cinema Band)
+         ================================================================== -->
+    <section class="section section-reels-cinema" id="youth-reels" aria-label="วิดีโอสั้นวัฒนธรรมโดยเยาวชนพนัสนิคม">
+      <div class="container">
+        <div class="reels-top-row reveal">
+          <div class="section-header" style="margin-bottom:0;">
+            <div class="eyebrow" style="color:var(--gold-light);">● SHORT-FORM CULTURAL VIDEO</div>
+            <h2 class="section-title" style="color:#fff;">
+              สื่อวิดีโอสั้นวัฒนธรรม โดยเยาวชนพนัสนิคม
+            </h2>
+            <p class="section-desc" style="color:rgba(245,245,247,0.78);max-width:62ch;">
+              เราสื่อสารเรื่องเล่าเมืองพนัสผ่าน <strong>วิดีโอสั้นแนวตั้ง</strong> ที่ถ่ายทำและรีวิวโดยเยาวชนในพื้นที่เป็นหลัก
+              เพื่อให้เข้าถึงคนรุ่นใหม่ได้ง่าย สนุก และชวนตามรอยมาเที่ยวพนัสนิคมจริง — คลิปจะเล่นต่อเนื่องอัตโนมัติ หรือกดเลือกเปิดเสียงแต่ละคลิปได้ทันที
+            </p>
+          </div>
+
+          <div class="reels-master-controls">
+            <button type="button" class="btn btn-glass btn-sm" id="reels-toggle-play" aria-pressed="true">
+              ⏸ หยุดเล่นอัตโนมัติ
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="reels-toggle-sound" aria-pressed="false">
+              🔊 เปิดเสียงคลิปนี้
+            </button>
+          </div>
+        </div>
+
+        <div class="reels-grid reveal" id="youth-reels-grid"></div>
+
+        <div class="reels-footer-bar reveal">
+          <span>ชมวิดีโอสั้นวัฒนธรรมทั้งหมดกว่า 50+ ผลงานจากทีมเยาวชนได้ที่</span>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+            <a class="btn btn-glass btn-sm" href="https://www.instagram.com/seed_storiesth/" target="_blank" rel="noopener noreferrer">Instagram • SEED Stories ↗</a>
+            <a class="btn btn-glass btn-sm" href="https://www.facebook.com/profile.php?id=61574645172747" target="_blank" rel="noopener noreferrer">Facebook • SEED Stories ↗</a>
+          </div>
+        </div>
       </div>
     </section>
 
