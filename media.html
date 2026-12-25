@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
+  <a class="skip-link" href="#main-content" data-i18n="skipLink">ข้ามไปยังเนื้อหาหลัก</a>
 
   <!-- Sticky Apple Frosted Header -->
   <header class="site-header" id="site-header">
@@ -24,22 +24,28 @@
           <img src="assets/images/logo-phanatvibes.png" alt="โลโก้โครงการ PhanatVibes พนัสนิคม" width="42" height="42" />
         </span>
         <span class="brand-text">
-          <span class="brand-title">พนัสนิคม</span>
-          <span class="brand-sub">คลังภาพ/วิดีโอ • Media Archive</span>
+          <span class="brand-title" data-i18n="brandTitle">พนัสนิคม</span>
+          <span class="brand-sub" data-i18n="brandSubMedia">คลังภาพ/วิดีโอ • Media Archive</span>
         </span>
       </a>
 
       <nav aria-label="เมนูคลังสื่อ">
         <ul class="nav-links" id="primary-nav">
-          <li><a href="#all-videos">วิดีโอสั้นทั้งหมด (16)</a></li>
-          <li><a href="#all-photos">ภาพรวมพนัสนิคม (115+)</a></li>
-          <li><a href="#free-credit-info">เงื่อนไขใช้ภาพฟรี</a></li>
-          <li><a href="index.html">← กลับหน้าหลัก</a></li>
+          <li><a href="#all-videos" data-i18n="mediaNavVideos">วิดีโอสั้นทั้งหมด (16)</a></li>
+          <li><a href="#all-photos" data-i18n="mediaNavPhotos">ภาพรวมพนัสนิคม (115+)</a></li>
+          <li><a href="#free-credit-info" data-i18n="mediaNavCredit">เงื่อนไขใช้ภาพฟรี</a></li>
+          <li><a href="index.html" data-i18n="mediaNavBack">← กลับหน้าหลัก</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <a class="btn btn-navy btn-sm" href="index.html">← หน้าหลัก</a>
+        <div class="lang-switcher" role="group" aria-label="เลือกภาษา / Language / 语言">
+          <button type="button" class="lang-btn active" data-lang-switch="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang-switch="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-btn" data-lang-switch="zh" aria-pressed="false">中文</button>
+        </div>
+
+        <a class="btn btn-navy btn-sm" href="index.html" data-i18n="mediaBackBtn">← หน้าหลัก</a>
         <a class="nav-social-icon" href="https://www.instagram.com/seed_storiesth/" target="_blank" rel="noopener noreferrer" aria-label="ติดตาม Instagram SEED Stories" title="IG: SEED Stories">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
@@ -70,37 +76,37 @@
         <div>
           <div class="hero-kicker" style="margin-bottom:0.85rem;">
             <img src="assets/images/logo-phanatvibes.png" alt="" width="20" height="20" style="border-radius:4px;object-fit:contain;" aria-hidden="true" />
-            <span>PHANATVIBES OPEN MEDIA LIBRARY • ครบทั้ง 4 ย่านวัฒนธรรม</span>
+            <span data-i18n="mediaHeroKicker">PHANATVIBES OPEN MEDIA LIBRARY • ครบทั้ง 4 ย่านวัฒนธรรม</span>
           </div>
-          <h1>
+          <h1 data-i18n-html="mediaHeroTitleHtml">
             คลังภาพ/วิดีโอ<br />
             <span class="hero-gradient-text">เรื่องเล่าเมืองพนัสนิคม</span>
           </h1>
-          <p class="hero-lead" style="text-align:left;margin-bottom:1.1rem;">
+          <p class="hero-lead" style="text-align:left;margin-bottom:1.1rem;" data-i18n-html="mediaHeroLeadHtml">
             รวบรวมผลงาน<strong>วิดีโอสั้นวัฒนธรรมทั้งหมด</strong>ที่ผลิตโดยเครือข่ายเยาวชนไว้ด้านบน
             ตามด้วย<strong>ภาพถ่ายพนัสนิคมกว่า 115 ภาพ</strong> (ย่านละ 25+ ภาพ) ครบทั้งย่านเมืองเก่าสร้างสรรค์
             ย่านวัฒนธรรมถนนเอ็งกอ ย่านตลาดจักสาน และย่านพนัสชวนชิม
           </p>
           <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
-            <a class="btn btn-navy btn-sm" href="#all-videos">▶ ชมวิดีโอทั้งหมด (16 คลิป)</a>
-            <a class="btn btn-apple-outline btn-sm" href="#all-photos">📸 ดูคลังภาพ 4 ย่าน (115+ ภาพ)</a>
+            <a class="btn btn-navy btn-sm" href="#all-videos" data-i18n="mediaCtaVideos">▶ ชมวิดีโอทั้งหมด (16 คลิป)</a>
+            <a class="btn btn-apple-outline btn-sm" href="#all-photos" data-i18n="mediaCtaPhotos">📸 ดูคลังภาพ 4 ย่าน (115+ ภาพ)</a>
           </div>
         </div>
 
         <aside class="credit-callout-card" aria-label="เงื่อนไขการนำภาพไปใช้งานฟรี">
-          <span class="credit-callout-badge">✓ เปิดให้นำภาพไปใช้ได้ฟรี (Free to Use)</span>
-          <h2 style="margin:0;font-family:var(--font-serif);font-size:1.18rem;color:var(--ink-navy);">
+          <span class="credit-callout-badge" data-i18n="mediaCreditBadge">✓ เปิดให้นำภาพไปใช้ได้ฟรี (Free to Use)</span>
+          <h2 style="margin:0;font-family:var(--font-serif);font-size:1.18rem;color:var(--ink-navy);" data-i18n="mediaCreditHeading">
             สามารถนำภาพไปใช้ได้ฟรี โดยกรุณาระบุเครดิต
           </h2>
-          <p style="margin:0;font-size:0.86rem;color:var(--ink-muted);line-height:1.55;">
+          <p style="margin:0;font-size:0.86rem;color:var(--ink-muted);line-height:1.55;" data-i18n="mediaCreditBody">
             ยินดีให้นักเรียน นักศึกษา สื่อมวลชน ชุมชน และผู้สนใจนำภาพถ่ายในคลังนี้ไปใช้เพื่อการศึกษา การประชาสัมพันธ์ และการท่องเที่ยวเชิงวัฒนธรรมได้ฟรี เพียงระบุข้อความเครดิตด้านล่าง:
           </p>
-          <div class="credit-quote-box" id="credit-quote-text">
+          <div class="credit-quote-box" id="credit-quote-text" data-i18n="mediaCreditQuote">
             ภาพจากเครือข่ายเยาวชน SEED Thailand และเพจบ้านสานใจ
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center;">
-            <button type="button" class="btn btn-primary btn-sm" id="copy-credit-btn">📋 คัดลอกข้อความเครดิต</button>
-            <span style="font-size:0.76rem;color:var(--ink-muted);">คลิกที่ภาพใดก็ได้เพื่อดูภาพใหญ่และดาวน์โหลด</span>
+            <button type="button" class="btn btn-primary btn-sm" id="copy-credit-btn" data-i18n="mediaCopyCreditBtn">📋 คัดลอกข้อความเครดิต</button>
+            <span style="font-size:0.76rem;color:var(--ink-muted);" data-i18n="mediaClickHint">คลิกที่ภาพใดก็ได้เพื่อดูภาพใหญ่และดาวน์โหลด</span>
           </div>
         </aside>
       </div>
@@ -112,9 +118,9 @@
     <section class="media-videos-section" id="all-videos" aria-label="รวมวิดีโอสั้นวัฒนธรรมที่ผลิตทั้งหมด">
       <div class="container">
         <div class="section-header" style="margin-bottom:1.65rem;">
-          <div class="eyebrow" style="color:var(--gold-light);">● ALL PRODUCED SHORT-FORM VIDEOS</div>
-          <h2 class="section-title" style="color:#ffffff;">รวมวิดีโอสั้นวัฒนธรรมที่ผลิตทั้งหมด</h2>
-          <p class="section-desc" style="color:rgba(245,245,247,0.78);max-width:66ch;">
+          <div class="eyebrow" style="color:var(--gold-light);" data-i18n="mediaVideosEyebrow">● ALL PRODUCED SHORT-FORM VIDEOS</div>
+          <h2 class="section-title" style="color:#ffffff;" data-i18n="mediaVideosTitle">รวมวิดีโอสั้นวัฒนธรรมที่ผลิตทั้งหมด</h2>
+          <p class="section-desc" style="color:rgba(245,245,247,0.78);max-width:66ch;" data-i18n="mediaVideosDesc">
             รวมทุกคลิปสั้นที่ผลิตจริงโดยทีมเยาวชนนักสื่อสารวัฒนธรรมพนัสนิคม พร้อมแถบกำกับย่านวัฒนธรรมไว้บนหัววิดีโอทุกคลิป
             กดเล่นรับชมและเปิดเสียงได้ทันที
           </p>
@@ -133,9 +139,9 @@
     <section class="section section-sand" id="all-photos" aria-label="คลังภาพถ่ายพนัสนิคมครบทั้ง 4 ย่าน">
       <div class="container">
         <div class="section-header" style="margin-bottom:1.5rem;">
-          <div class="eyebrow">✦ PHANAT NIKHOM PHOTO ARCHIVE • อย่างน้อยย่านละ 20+ ภาพ</div>
-          <h2 class="section-title">ภาพรวมพนัสนิคม ครบทั้ง 4 ย่านวัฒนธรรม</h2>
-          <p class="section-desc">
+          <div class="eyebrow" data-i18n="mediaPhotosEyebrow">✦ PHANAT NIKHOM PHOTO ARCHIVE • อย่างน้อยย่านละ 20+ ภาพ</div>
+          <h2 class="section-title" data-i18n="mediaPhotosTitle">ภาพรวมพนัสนิคม ครบทั้ง 4 ย่านวัฒนธรรม</h2>
+          <p class="section-desc" data-i18n-html="mediaPhotosDescHtml">
             คลังภาพถ่ายความละเอียดสูงจากการลงพื้นที่จริง แยกหมวดหมู่ครบทั้ง 4 ย่านวัฒนธรรมและภาพรวมเยาวชน
             กดที่ภาพเพื่อขยายเต็มจอ ดาวน์โหลดฟรี และคัดลอกเครดิต <strong>“ภาพจากเครือข่ายเยาวชน SEED Thailand และเพจบ้านสานใจ”</strong>
           </p>
@@ -157,38 +163,38 @@
               <img src="assets/images/logo-phanatvibes.png" alt="โลโก้โครงการ PhanatVibes พนัสนิคม" width="42" height="42" />
             </span>
             <span class="brand-text">
-              <span class="brand-title" style="color:#ffffff;">พนัสนิคม • PhanatVibes</span>
-              <span class="brand-sub" style="color:var(--gold-light);">คลังภาพ/วิดีโอสาธารณะ</span>
+              <span class="brand-title" style="color:#ffffff;" data-i18n="footerBrandTitle">พนัสนิคม • PhanatVibes</span>
+              <span class="brand-sub" style="color:var(--gold-light);" data-i18n="mediaFooterSub">คลังภาพ/วิดีโอสาธารณะ</span>
             </span>
           </a>
-          <p style="margin:0;font-size:0.9rem;color:rgba(255,255,255,0.75);max-width:48ch;">
+          <p style="margin:0;font-size:0.9rem;color:rgba(255,255,255,0.75);max-width:48ch;" data-i18n-html="mediaFooterDescHtml">
             สามารถนำภาพถ่ายในคลังนี้ไปใช้ได้ฟรี โดยกรุณาระบุเครดิตว่า
             <strong style="color:#ffffff;">“ภาพจากเครือข่ายเยาวชน SEED Thailand และเพจบ้านสานใจ”</strong>
           </p>
         </div>
 
         <div>
-          <h4 class="footer-title">นำทางในคลังสื่อ</h4>
+          <h4 class="footer-title" data-i18n="mediaFooterNavTitle">นำทางในคลังสื่อ</h4>
           <ul class="footer-links">
-            <li><a href="#all-videos">วิดีโอสั้นที่ผลิตทั้งหมด</a></li>
-            <li><a href="#all-photos">คลังภาพถ่าย 4 ย่าน (115+ ภาพ)</a></li>
-            <li><a href="index.html">กลับสู่หน้าหลัก พนัสนิคม</a></li>
+            <li><a href="#all-videos" data-i18n="mediaNavVideos">วิดีโอสั้นที่ผลิตทั้งหมด</a></li>
+            <li><a href="#all-photos" data-i18n="mediaNavPhotos">คลังภาพถ่าย 4 ย่าน (115+ ภาพ)</a></li>
+            <li><a href="index.html" data-i18n="mediaNavBack">กลับสู่หน้าหลัก พนัสนิคม</a></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="footer-title">ติดตามคณะทำงาน SEED Stories</h4>
+          <h4 class="footer-title" data-i18n="mediaFooterFollowTitle">ติดตามคณะทำงาน SEED Stories</h4>
           <ul class="footer-links">
             <li><a href="https://www.instagram.com/seed_storiesth/" target="_blank" rel="noopener noreferrer">Instagram: SEED Stories (@seed_storiesth)</a></li>
             <li><a href="https://www.facebook.com/profile.php?id=61574645172747" target="_blank" rel="noopener noreferrer">Facebook: SEED Stories</a></li>
-            <li><a href="https://seed-thailand.com" target="_blank" rel="noopener noreferrer">เว็บไซต์เครือข่าย SEED Thailand</a></li>
+            <li><a href="https://seed-thailand.com" target="_blank" rel="noopener noreferrer" data-i18n="footerSeedWeb">เว็บไซต์เครือข่าย SEED Thailand</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>© 2569 พนัสนิคม — เมืองเศรษฐกิจวัฒนธรรม | ข้อมูลเปิดสำหรับผู้ใช้ทั่วไป</span>
-        <span>เครดิตภาพ: ภาพจากเครือข่ายเยาวชน SEED Thailand และเพจบ้านสานใจ</span>
+        <span data-i18n="footerCopyLeft">© 2569 พนัสนิคม — เมืองเศรษฐกิจวัฒนธรรม | ข้อมูลเปิดสำหรับผู้ใช้ทั่วไป</span>
+        <span data-i18n="mediaFooterCopyRight">เครดิตภาพ: ภาพจากเครือข่ายเยาวชน SEED Thailand และเพจบ้านสานใจ</span>
       </div>
     </div>
   </footer>
@@ -208,20 +214,21 @@
         <div id="media-lb-caption" style="font-size:0.93rem;color:#fff;"></div>
       </div>
       <div class="lightbox-nav">
-        <a class="btn btn-primary btn-sm" id="media-lb-download" href="#" download>⬇ ดาวน์โหลดภาพฟรี</a>
-        <button type="button" class="btn btn-glass btn-sm" id="media-lb-prev" aria-label="ภาพก่อนหน้า">← ก่อนหน้า</button>
-        <button type="button" class="btn btn-glass btn-sm" id="media-lb-next" aria-label="ภาพถัดไป">ถัดไป →</button>
+        <a class="btn btn-primary btn-sm" id="media-lb-download" href="#" download data-i18n="mediaLbDownload">⬇ ดาวน์โหลดภาพฟรี</a>
+        <button type="button" class="btn btn-glass btn-sm" id="media-lb-prev" aria-label="ภาพก่อนหน้า" data-i18n="lightboxPrev">← ก่อนหน้า</button>
+        <button type="button" class="btn btn-glass btn-sm" id="media-lb-next" aria-label="ภาพถัดไป" data-i18n="lightboxNext">ถัดไป →</button>
       </div>
     </div>
     <div class="lightbox-credit-row">
-      <span>📌 ใช้ภาพฟรีโดยระบุเครดิต: <strong>ภาพจากเครือข่ายเยาวชน SEED Thailand และเพจบ้านสานใจ</strong></span>
-      <button type="button" class="btn btn-glass btn-sm" id="media-lb-copy-credit">📋 คัดลอกเครดิต</button>
+      <span data-i18n-html="mediaLbCreditHtml">📌 ใช้ภาพฟรีโดยระบุเครดิต: <strong>ภาพจากเครือข่ายเยาวชน SEED Thailand และเพจบ้านสานใจ</strong></span>
+      <button type="button" class="btn btn-glass btn-sm" id="media-lb-copy-credit" data-i18n="mediaLbCopyBtn">📋 คัดลอกเครดิต</button>
     </div>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="media-data.js"></script>
+  <script src="i18n.js"></script>
   <script src="media.js"></script>
 </body>
 </html>

@@ -8,6 +8,21 @@
   const BASE_DATA = window.PHANAT_DATA;
   if (!BASE_DATA) return;
 
+  const I18N = window.PHANAT_I18N;
+  const t = (key) => (I18N ? I18N.t(key) : key);
+  const currentLang = () => (I18N ? I18N.getLang() : "th");
+  const pickLang = (th, en, zh) => (currentLang() === "zh" ? zh : currentLang() === "en" ? en : th);
+  const locDistrict = (d) => (I18N && d ? I18N.localizeDistrict(d) : d);
+  const locSpot = (s) => (I18N && s ? I18N.localizeSpot(s) : s);
+  const locCulinary = (item, idx) => (I18N && item ? I18N.localizeCulinary(item, idx) : item);
+  const locReport = (rep) => (I18N && rep ? I18N.localizeReport(rep) : rep);
+  const locQuiz = (q, idx) => (I18N && q ? I18N.localizeQuiz(q, idx) : q);
+  const locReel = (r) => (I18N && r ? I18N.localizeReel(r) : r);
+  const locSocial = (item, idx) => (I18N && item ? I18N.localizeSocial(item, idx) : item);
+  const locPhoto = (p) => (I18N && p ? I18N.localizeMediaPhoto(p) : p);
+  let refreshMapBoardLocalization = null;
+  let refreshNewsletterLocalization = null;
+
   const ADMIN_PASSCODE = "3018";
   const GAS_API_URL = String(window.PHANAT_CONFIG?.GAS_API_URL || "").trim();
   const HAS_API = Boolean(GAS_API_URL);
@@ -323,8 +338,8 @@
   function updateHeroStats() {
     const dStat = document.getElementById("hero-stat-districts");
     const sStat = document.getElementById("hero-stat-spots");
-    if (dStat) dStat.textContent = `${DATA.districts.length} ย่าน`;
-    if (sStat) sStat.textContent = `${DATA.spots.length}+ หมุดหมาย`;
+    if (dStat) dStat.textContent = `${DATA.districts.length} ${t("unitDistricts")}`;
+    if (sStat) sStat.textContent = `${DATA.spots.length}+ ${t("unitSpots")}`;
   }
 
   /* ------------------------------------------------------------------------
@@ -393,14 +408,14 @@
     const host = document.getElementById("footer-district-links");
     if (!host) return;
     if (DATA.districts.length === 0) {
-      host.innerHTML = `<li style="font-size:0.86rem;opacity:0.65;">ยังไม่มีข้อมูลย่านวัฒนธรรม</li>`;
+      host.innerHTML = `<li style="font-size:0.86rem;opacity:0.65;">${escapeHtml(pickLang("ยังไม่มีข้อมูลย่านวัฒนธรรม", "No districts available yet", "暂无文化街区信息"))}</li>`;
       return;
     }
     host.innerHTML = DATA.districts
-      .map(
-        (d) =>
-          `<li><a href="#districts-explorer" data-jump-district="${escapeHtml(d.id)}">${escapeHtml(d.code)} ${escapeHtml(d.name)}</a></li>`
-      )
+      .map((d) => {
+        const ld = locDistrict(d);
+        return `<li><a href="#districts-explorer" data-jump-district="${escapeHtml(d.id)}">${escapeHtml(ld.code)} ${escapeHtml(ld.name)}</a></li>`;
+      })
       .join("");
 
     host.querySelectorAll("[data-jump-district]").forEach((el) => {
@@ -418,18 +433,20 @@
     const host = document.getElementById("hero-districts-bar");
     if (!host) return;
     host.innerHTML = DATA.districts
-      .map(
-        (d) => `
+      .map((d) => {
+        const ld = locDistrict(d);
+        const subText = currentLang() === "en" ? ld.badge : ld.enName;
+        return `
         <button type="button" class="hero-district-card" data-hero-district="${escapeHtml(d.id)}">
-          <img class="hero-district-thumb" src="${escapeHtml(d.heroImage)}" alt="${escapeHtml(d.name)}" width="54" height="54" />
+          <img class="hero-district-thumb" src="${escapeHtml(ld.heroImage)}" alt="${escapeHtml(ld.name)}" width="54" height="54" />
           <span class="hero-district-meta">
-            <span class="hero-district-num">ย่านที่ ${escapeHtml(d.code)}</span>
-            <span class="hero-district-name" style="display:block">${escapeHtml(d.name)}</span>
-            <span class="hero-district-sub" style="display:block">${escapeHtml(d.enName)}</span>
+            <span class="hero-district-num">${escapeHtml(t("districtPrefix"))} ${escapeHtml(ld.code)}</span>
+            <span class="hero-district-name" style="display:block">${escapeHtml(ld.name)}</span>
+            <span class="hero-district-sub" style="display:block">${escapeHtml(subText)}</span>
           </span>
         </button>
-      `
-      )
+      `;
+      })
       .join("");
 
     host.querySelectorAll("[data-hero-district]").forEach((btn) => {
@@ -461,11 +478,11 @@
 
     if (playBtn) {
       playBtn.setAttribute("aria-pressed", String(reelsCtrl.autoPlay));
-      playBtn.textContent = reelsCtrl.autoPlay ? "⏸ หยุดเล่นอัตโนมัติ" : "▶ เล่นต่อเนื่องอัตโนมัติ";
+      playBtn.textContent = reelsCtrl.autoPlay ? t("reelsPauseAuto") : t("reelsResumeAuto");
     }
     if (soundBtn) {
       soundBtn.setAttribute("aria-pressed", String(reelsCtrl.unmuted));
-      soundBtn.textContent = reelsCtrl.unmuted ? "🔇 ปิดเสียงคลิป" : "🔊 เปิดเสียงคลิปนี้";
+      soundBtn.textContent = reelsCtrl.unmuted ? t("reelsSoundOff") : t("reelsSoundOn");
     }
 
     reelsCtrl.cards.forEach((card, i) => {
@@ -477,19 +494,19 @@
 
       const statusText = card.querySelector("[data-reel-status]");
       if (statusText) {
-        statusText.textContent = isPlaying ? "กำลังเล่น" : isActive ? "พร้อมเล่น" : "คลิกเพื่อเล่น";
+        statusText.textContent = isPlaying ? t("reelsStatusPlaying") : isActive ? t("reelsStatusReady") : t("reelsStatusClick");
       }
 
       const watchLabel = card.querySelector("[data-reel-watch]");
       if (watchLabel) {
-        watchLabel.textContent = isPlaying ? "● กำลังเล่นต่อเนื่อง" : "▶ กดเล่นคลิปนี้";
+        watchLabel.textContent = isPlaying ? t("reelsWatchPlaying") : t("reelsWatchClick");
       }
 
       const cardSoundBtn = card.querySelector("[data-reel-sound]");
       if (cardSoundBtn) {
         const soundOnHere = isActive && reelsCtrl.unmuted;
         cardSoundBtn.textContent = soundOnHere ? "🔊" : "🔇";
-        cardSoundBtn.setAttribute("aria-label", soundOnHere ? "ปิดเสียงคลิปนี้" : "เปิดเสียงคลิปนี้");
+        cardSoundBtn.setAttribute("aria-label", soundOnHere ? t("reelsSoundOff") : t("reelsSoundOn"));
       }
     });
   }
@@ -597,11 +614,13 @@
     if (!grid || !reels.length) return;
 
     bindReelsMasterControls();
+    const resumeIdx = Math.min(Math.max(reelsCtrl.activeIndex, 0), reels.length - 1);
 
     grid.innerHTML = reels
-      .map(
-        (reel, idx) => `
-        <article class="reel-card ${idx === 0 ? "is-active" : ""}" data-reel-index="${idx}" tabindex="0" aria-label="${escapeHtml(reel.title)}">
+      .map((rawReel, idx) => {
+        const reel = locReel(rawReel);
+        return `
+        <article class="reel-card ${idx === resumeIdx ? "is-active" : ""}" data-reel-index="${idx}" tabindex="0" aria-label="${escapeHtml(reel.title)}">
           <div class="reel-media">
             <video
               class="reel-video"
@@ -609,14 +628,14 @@
               poster="${escapeHtml(reel.poster)}"
               muted
               playsinline
-              preload="${idx === 0 ? "auto" : "metadata"}"
+              preload="${idx === resumeIdx ? "auto" : "metadata"}"
             ></video>
 
             <div class="reel-top-overlay">
-              <span class="reel-badge">${escapeHtml(reel.badge || "วิดีโอสั้นเยาวชน")}</span>
+              <span class="reel-badge">${escapeHtml(reel.badge || t("navReels"))}</span>
               <span class="reel-status-pill">
                 <span class="reel-live-dot" aria-hidden="true"></span>
-                <span data-reel-status>${idx === 0 ? "พร้อมเล่น" : "คลิกเพื่อเล่น"}</span>
+                <span data-reel-status>${idx === resumeIdx ? escapeHtml(t("reelsStatusReady")) : escapeHtml(t("reelsStatusClick"))}</span>
               </span>
             </div>
 
@@ -631,7 +650,7 @@
             <div class="reel-media-bottom">
               <div class="reel-controls-row">
                 <span class="reel-ep-overlay">${escapeHtml(reel.ep || `REEL 0${idx + 1}`)}</span>
-                <button type="button" class="reel-sound-btn" data-reel-sound="${idx}" aria-label="เปิดเสียงคลิปนี้" title="เปิด/ปิดเสียง">🔇</button>
+                <button type="button" class="reel-sound-btn" data-reel-sound="${idx}" aria-label="${escapeHtml(t("reelsSoundOn"))}" title="${escapeHtml(t("reelsSoundOn"))}">🔇</button>
               </div>
               <div class="reel-progress-track">
                 <div class="reel-progress-bar"></div>
@@ -643,18 +662,18 @@
             <h3>${escapeHtml(reel.title)}</h3>
             <p>${escapeHtml(reel.desc)}</p>
             <div class="reel-card-footer">
-              <span class="reel-watch-label" data-reel-watch>${idx === 0 ? "● เล่นอัตโนมัติ" : "▶ กดเล่นคลิปนี้"}</span>
-              <a class="reel-ext-link" href="${escapeHtml(reel.externalUrl || "https://www.instagram.com/seed_storiesth/")}" target="_blank" rel="noopener noreferrer">ชมบน IG ↗</a>
+              <span class="reel-watch-label" data-reel-watch>${idx === resumeIdx ? escapeHtml(t("reelsWatchPlaying")) : escapeHtml(t("reelsWatchClick"))}</span>
+              <a class="reel-ext-link" href="${escapeHtml(reel.externalUrl || "https://www.instagram.com/seed_storiesth/")}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("reelsOpenIg"))}</a>
             </div>
           </div>
         </article>
-      `
-      )
+      `;
+      })
       .join("");
 
     reelsCtrl.cards = Array.from(grid.querySelectorAll(".reel-card"));
     reelsCtrl.videos = reelsCtrl.cards.map((c) => c.querySelector("video"));
-    reelsCtrl.activeIndex = 0;
+    reelsCtrl.activeIndex = resumeIdx;
 
     reelsCtrl.cards.forEach((card, idx) => {
       const video = reelsCtrl.videos[idx];
@@ -721,7 +740,7 @@
     });
 
     if (reelsCtrl.autoPlay) {
-      playReelAt(0, { restart: true });
+      playReelAt(resumeIdx, { restart: true });
     } else {
       updateReelsMasterUI();
     }
@@ -736,17 +755,18 @@
 
     bar.innerHTML = `
       <button type="button" class="filter-chip ${state.activeMapFilter === "all" ? "active" : ""}" data-map-filter="all">
-        <span>ทั้งหมด (${DATA.spots.length} หมุดหมาย)</span>
+        <span>${escapeHtml(t("mapAllFilter"))} (${DATA.spots.length} ${escapeHtml(t("unitSpots"))})</span>
       </button>
       ${DATA.districts
-        .map(
-          (d) => `
+        .map((d) => {
+          const ld = locDistrict(d);
+          return `
           <button type="button" class="filter-chip ${state.activeMapFilter === d.id ? "active" : ""}" data-map-filter="${escapeHtml(d.id)}">
             <span class="chip-dot" style="background:${escapeHtml(d.color)}"></span>
-            <span>${escapeHtml(d.name)}</span>
+            <span>${escapeHtml(ld.name)}</span>
           </button>
-        `
-        )
+        `;
+        })
         .join("")}
     `;
 
@@ -777,7 +797,9 @@
     layer.innerHTML = "";
 
     DATA.spots.forEach((spot, idx) => {
+      const ls = locSpot(spot);
       const district = DISTRICT_MAP[spot.districtId];
+      const ld = locDistrict(district);
       const pinColor = district?.color || "#C68B3C";
       const isSelected = spot.id === state.selectedSpotId;
       const isDimmed = state.activeMapFilter !== "all" && spot.districtId !== state.activeMapFilter;
@@ -787,7 +809,7 @@
       g.setAttribute("data-spot-id", spot.id);
       g.setAttribute("tabindex", isDimmed ? "-1" : "0");
       g.setAttribute("role", "button");
-      g.setAttribute("aria-label", `${spot.name} — ${spot.districtName}`);
+      g.setAttribute("aria-label", `${ls.name} — ${ld?.name || ls.districtName}`);
 
       const pulse = document.createElementNS(svgNS, "circle");
       pulse.setAttribute("class", "map-pin-pulse");
@@ -827,7 +849,8 @@
       label.setAttribute("x", spot.mapX);
       label.setAttribute("y", spot.mapY + 38);
       label.setAttribute("text-anchor", "middle");
-      const shortTitle = spot.name.length > 20 ? `${spot.name.slice(0, 19)}…` : spot.name;
+      const maxLen = currentLang() === "zh" ? 11 : 20;
+      const shortTitle = ls.name.length > maxLen ? `${ls.name.slice(0, maxLen - 1)}…` : ls.name;
       label.textContent = shortTitle;
       g.appendChild(label);
 
@@ -882,21 +905,23 @@
     detailBtn.disabled = false;
     tripBtn.disabled = false;
 
+    const ls = locSpot(spot);
     const district = DISTRICT_MAP[spot.districtId];
+    const ld = locDistrict(district);
     const inTrip = state.tripSpotIds.includes(spot.id);
 
-    img.src = spot.image;
-    img.alt = spot.name;
-    badge.textContent = district?.name || spot.districtName;
+    img.src = ls.image;
+    img.alt = ls.name;
+    badge.textContent = ld?.name || ls.districtName;
     badge.style.background = district?.color || "#C68B3C";
-    cat.textContent = spot.category;
-    title.textContent = spot.name;
-    desc.textContent = spot.shortDesc;
-    hl.innerHTML = (spot.highlights || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-    time.textContent = `🕒 ช่วงเวลาแนะนำ: ${spot.time}`;
-    mapsLink.href = spot.mapsUrl || "#";
+    cat.textContent = ls.category;
+    title.textContent = ls.name;
+    desc.textContent = ls.shortDesc;
+    hl.innerHTML = (ls.highlights || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+    time.textContent = `${t("inspectorTimePrefix")} ${ls.time}`;
+    mapsLink.href = ls.mapsUrl || "#";
 
-    tripBtn.textContent = inTrip ? "✓ อยู่ในทริปของฉันแล้ว" : "+ เพิ่มลงทริปของฉัน";
+    tripBtn.textContent = inTrip ? t("inspectorInTrip") : t("inspectorAddTrip");
     tripBtn.className = inTrip ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
 
     detailBtn.onclick = () => openSpotDialog(spot.id);
@@ -920,7 +945,9 @@
 
     tabsHost.innerHTML = DATA.districts
       .map((d) => {
+        const ld = locDistrict(d);
         const selected = d.id === state.activeDistrictId;
+        const subText = currentLang() === "en" ? ld.badge : ld.enName;
         return `
           <button
             type="button"
@@ -934,10 +961,10 @@
           >
             <span class="district-tab-code">
               <span class="chip-dot" style="background:${escapeHtml(d.color)}"></span>
-              ย่านที่ ${escapeHtml(d.code)}
+              ${escapeHtml(t("districtPrefix"))} ${escapeHtml(ld.code)}
             </span>
-            <span class="district-tab-title">${escapeHtml(d.name)}</span>
-            <span class="district-tab-en">${escapeHtml(d.enName)}</span>
+            <span class="district-tab-title">${escapeHtml(ld.name)}</span>
+            <span class="district-tab-en">${escapeHtml(subText)}</span>
           </button>
         `;
       })
@@ -970,18 +997,19 @@
   function renderActiveDistrictPanel() {
     const host = document.getElementById("district-panel-host");
     if (!host) return;
-    const d = DISTRICT_MAP[state.activeDistrictId];
+    const dRaw = DISTRICT_MAP[state.activeDistrictId];
 
-    if (!d) {
+    if (!dRaw) {
       host.innerHTML = `
         <div class="district-panel" style="padding:2.5rem;text-align:center;">
-          <h3 style="margin:0 0 0.5rem;font-family:var(--font-serif);color:var(--ink-navy);">ยังไม่มีข้อมูลย่านวัฒนธรรม</h3>
-          <p style="margin:0;color:var(--ink-muted);">เข้าสู่ระบบแอดมินเพื่อเพิ่มย่านวัฒนธรรมใหม่หรือคืนค่าข้อมูลเริ่มต้น</p>
+          <h3 style="margin:0 0 0.5rem;font-family:var(--font-serif);color:var(--ink-navy);">${escapeHtml(pickLang("ยังไม่มีข้อมูลย่านวัฒนธรรม", "No cultural districts available yet", "暂无文化街区信息"))}</h3>
+          <p style="margin:0;color:var(--ink-muted);">${escapeHtml(pickLang("เข้าสู่ระบบแอดมินเพื่อเพิ่มย่านวัฒนธรรมใหม่หรือคืนค่าข้อมูลเริ่มต้น", "Sign in to Admin CMS to add a district or restore defaults.", "请登录管理员后台添加街区或恢复默认数据。"))}</p>
         </div>
       `;
       return;
     }
 
+    const d = locDistrict(dRaw);
     const districtSpots = DATA.spots.filter((s) => s.districtId === d.id);
 
     const culinarySection =
@@ -989,12 +1017,12 @@
         ? `
         <div class="food-directory-box">
           <div class="subgrid-header">
-            <h4>ลายแทงร้านตำนานและสำรับ 3 สายเลือดจากการลงพื้นที่ (${DATA.culinaryDirectory.length} รายการ)</h4>
-            <div class="food-filter-row" id="food-filter-row" role="group" aria-label="กรองประเภทร้านอาหาร">
-              <button type="button" class="filter-chip ${state.activeFoodFilter === "all" ? "active" : ""}" data-food-filter="all">ทั้งหมด</button>
-              <button type="button" class="filter-chip ${state.activeFoodFilter === "legend" ? "active" : ""}" data-food-filter="legend">ร้านตำนาน</button>
-              <button type="button" class="filter-chip ${state.activeFoodFilter === "coffee" ? "active" : ""}" data-food-filter="coffee">กาแฟโบราณ</button>
-              <button type="button" class="filter-chip ${state.activeFoodFilter === "heritage" ? "active" : ""}" data-food-filter="heritage">อาหาร 3 สายเลือด</button>
+            <h4>${escapeHtml(t("foodDirTitle"))} (${DATA.culinaryDirectory.length} ${escapeHtml(t("foodUnit"))})</h4>
+            <div class="food-filter-row" id="food-filter-row" role="group" aria-label="${escapeHtml(t("foodDirTitle"))}">
+              <button type="button" class="filter-chip ${state.activeFoodFilter === "all" ? "active" : ""}" data-food-filter="all">${escapeHtml(t("foodFilterAll"))}</button>
+              <button type="button" class="filter-chip ${state.activeFoodFilter === "legend" ? "active" : ""}" data-food-filter="legend">${escapeHtml(t("foodFilterLegend"))}</button>
+              <button type="button" class="filter-chip ${state.activeFoodFilter === "coffee" ? "active" : ""}" data-food-filter="coffee">${escapeHtml(t("foodFilterCoffee"))}</button>
+              <button type="button" class="filter-chip ${state.activeFoodFilter === "heritage" ? "active" : ""}" data-food-filter="heritage">${escapeHtml(t("foodFilterHeritage"))}</button>
             </div>
           </div>
           <div class="food-cards-grid" id="food-cards-grid">
@@ -1012,22 +1040,22 @@
             <img src="${escapeHtml(d.heroImage)}" alt="${escapeHtml(d.name)}" />
             <div class="district-hero-photo-caption">
               <span>${escapeHtml(d.badge)}</span>
-              <span>รากเหง้า: ${escapeHtml(d.roots)}</span>
+              <span>${escapeHtml(t("districtRootsPrefix"))} ${escapeHtml(d.roots)}</span>
             </div>
           </div>
 
           <div class="district-hero-copy">
-            <span class="district-pill" style="background:${escapeHtml(d.color)}">ย่านที่ ${escapeHtml(d.code)} • ${escapeHtml(d.enName)}</span>
+            <span class="district-pill" style="background:${escapeHtml(d.color)}">${escapeHtml(t("districtPrefix"))} ${escapeHtml(d.code)} • ${escapeHtml(currentLang() === "en" ? d.badge : d.enName)}</span>
             <h3>${escapeHtml(d.name)}</h3>
             <p class="district-tagline">${escapeHtml(d.tagline)}</p>
             <div class="district-meta-chips">
               <span class="meta-chip">🌿 ${escapeHtml(d.roots)}</span>
-              <span class="meta-chip">🕒 แนะนำ: ${escapeHtml(d.bestTime)}</span>
+              <span class="meta-chip">🕒 ${escapeHtml(t("districtBestTimePrefix"))} ${escapeHtml(d.bestTime)}</span>
             </div>
             <p style="margin:0 0 1.2rem;font-size:0.95rem;color:var(--ink-muted);">${escapeHtml(d.summary)}</p>
             <div>
               <button type="button" class="btn btn-navy btn-sm" data-focus-map="${escapeHtml(d.id)}">
-                ดูพิกัดย่านนี้บนแผนที่
+                ${escapeHtml(t("districtFocusMapBtn"))}
               </button>
             </div>
           </div>
@@ -1036,7 +1064,7 @@
         <div class="district-story-body">
           <div class="story-paragraphs">
             <h4 style="margin:0 0 0.85rem;font-family:var(--font-serif);font-size:1.22rem;color:var(--ink-navy);">
-              เรื่องเล่าและจิตวิญญาณของ${escapeHtml(d.name)}
+              ${escapeHtml(t("districtStoryPrefix"))}${escapeHtml(d.name)}
             </h4>
             ${(d.storyParagraphs || []).map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
           </div>
@@ -1068,17 +1096,18 @@
 
         <div class="district-subgrid-section">
           <div class="subgrid-header">
-            <h4>จุดเช็กอินและแหล่งเรียนรู้สำคัญใน${escapeHtml(d.name)} (${districtSpots.length} จุด)</h4>
-            <span style="font-size:0.84rem;color:var(--ink-muted);">คลิกเพื่ออ่านเรื่องเต็มหรือเพิ่มลงทริป</span>
+            <h4>${escapeHtml(t("districtSpotsHeading"))} • ${escapeHtml(d.name)} (${districtSpots.length} ${escapeHtml(t("spotUnit"))})</h4>
+            <span style="font-size:0.84rem;color:var(--ink-muted);">${escapeHtml(t("districtSpotsSub"))}</span>
           </div>
 
           ${
             districtSpots.length === 0
-              ? `<p style="color:var(--ink-muted);font-size:0.92rem;">ยังไม่มีหมุดเช็กอินในย่านนี้ — แอดมินสามารถเพิ่มหมุดใหม่ได้ที่ศูนย์จัดการข้อมูล</p>`
+              ? `<p style="color:var(--ink-muted);font-size:0.92rem;">${escapeHtml(pickLang("ยังไม่มีหมุดเช็กอินในย่านนี้", "No landmarks in this district yet.", "该街区暂无打卡地标。"))}</p>`
               : `
               <div class="spots-grid">
                 ${districtSpots
-                  .map((spot) => {
+                  .map((rawSpot) => {
+                    const spot = locSpot(rawSpot);
                     const inTrip = state.tripSpotIds.includes(spot.id);
                     return `
                       <article class="spot-card">
@@ -1090,9 +1119,9 @@
                           <h5>${escapeHtml(spot.name)}</h5>
                           <p>${escapeHtml(spot.shortDesc)}</p>
                           <div class="spot-card-actions">
-                            <button type="button" class="btn btn-navy btn-sm" data-open-spot="${escapeHtml(spot.id)}">อ่านเรื่องเต็ม</button>
+                            <button type="button" class="btn btn-navy btn-sm" data-open-spot="${escapeHtml(spot.id)}">${escapeHtml(t("spotReadMore"))}</button>
                             <button type="button" class="btn ${inTrip ? "btn-primary" : "btn-outline"} btn-sm" data-toggle-trip="${escapeHtml(spot.id)}">
-                              ${inTrip ? "✓ ในทริปแล้ว" : "+ ลงทริป"}
+                              ${inTrip ? escapeHtml(t("spotInTripShort")) : escapeHtml(t("spotAddTripShort"))}
                             </button>
                           </div>
                         </div>
@@ -1144,16 +1173,17 @@
   }
 
   function renderFoodDirectoryCards(filter) {
-    const items =
-      filter === "all" ? DATA.culinaryDirectory : DATA.culinaryDirectory.filter((item) => item.filter === filter);
+    const indexed = DATA.culinaryDirectory.map((item, idx) => ({ item, idx }));
+    const items = filter === "all" ? indexed : indexed.filter((entry) => entry.item.filter === filter);
 
     if (items.length === 0) {
-      return `<p style="color:var(--ink-muted);font-size:0.9rem;">ยังไม่มีรายการอาหารในหมวดหมู่นี้</p>`;
+      return `<p style="color:var(--ink-muted);font-size:0.9rem;">${escapeHtml(pickLang("ยังไม่มีรายการอาหารในหมวดหมู่นี้", "No eateries in this category yet.", "该分类下暂无美食记录。"))}</p>`;
     }
 
     return items
-      .map(
-        (item) => `
+      .map(({ item: rawItem, idx }) => {
+        const item = locCulinary(rawItem, idx);
+        return `
         <article class="food-card">
           <div class="food-card-thumb">
             <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" />
@@ -1167,15 +1197,15 @@
               item.spotId && SPOT_MAP[item.spotId]
                 ? `
                 <div style="margin-top:auto;padding-top:0.55rem;">
-                  <button type="button" class="btn btn-outline btn-sm" data-food-spot="${escapeHtml(item.spotId)}">ดูพิกัดและเรื่องเล่า</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-food-spot="${escapeHtml(item.spotId)}">${escapeHtml(t("foodSpotBtn"))}</button>
                 </div>
               `
                 : ""
             }
           </div>
         </article>
-      `
-      )
+      `;
+      })
       .join("");
   }
 
@@ -1198,8 +1228,9 @@
     }
 
     grid.innerHTML = DATA.fieldReports
-      .map(
-        (rep) => `
+      .map((rawRep) => {
+        const rep = locReport(rawRep);
+        return `
         <article class="report-card">
           <div class="report-card-media">
             <img src="${escapeHtml(rep.coverImage)}" alt="${escapeHtml(rep.title)}" loading="lazy" />
@@ -1212,7 +1243,7 @@
             <div class="report-meta-line">👥 ${escapeHtml(rep.participants)}</div>
             <div>
               <button type="button" class="btn btn-navy btn-sm" data-open-report="${escapeHtml(rep.id)}">
-                <span>อ่านรายงานฉบับสาธารณะ</span>
+                <span>${escapeHtml(t("reportOpenBtn"))}</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                   <path d="M5 12h14M13 5l7 7-7 7" />
                 </svg>
@@ -1220,8 +1251,8 @@
             </div>
           </div>
         </article>
-      `
-      )
+      `;
+      })
       .join("");
 
     grid.querySelectorAll("[data-open-report]").forEach((btn) => {
@@ -1230,18 +1261,19 @@
   }
 
   function openReportDialog(reportId) {
-    const rep = DATA.fieldReports.find((r) => r.id === reportId);
+    const rawRep = DATA.fieldReports.find((r) => r.id === reportId);
     const dialog = document.getElementById("report-dialog");
     const title = document.getElementById("report-dialog-title");
     const body = document.getElementById("report-dialog-body");
-    if (!rep || !dialog) return;
+    if (!rawRep || !dialog) return;
 
-    title.textContent = `${rep.badge} — รายงานฉบับสาธารณะ`;
+    const rep = locReport(rawRep);
+    title.textContent = `${rep.badge} ${t("reportModalSuffix")}`;
     body.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
         <span class="meta-chip">📅 ${escapeHtml(rep.date)}</span>
         ${rep.timeRange ? `<span class="meta-chip">🕒 ${escapeHtml(rep.timeRange)}</span>` : ""}
-        <span class="meta-chip" style="background:var(--jade-soft);color:var(--jade);">✓ ฉบับเผยแพร่สาธารณะ</span>
+        <span class="meta-chip" style="background:var(--jade-soft);color:var(--jade);">${escapeHtml(t("reportPublicBadge"))}</span>
       </div>
 
       <h4 style="margin:0 0 0.45rem;font-family:var(--font-serif);font-size:1.35rem;color:var(--ink-navy);">
@@ -1263,8 +1295,8 @@
       </div>
 
       <div class="report-section-block">
-        <h4>📍 พื้นที่ปฏิบัติงานและผู้มีส่วนร่วม</h4>
-        <p style="margin:0 0 0.6rem;font-size:0.9rem;"><strong>เครือข่ายผู้ร่วมลงพื้นที่:</strong> ${escapeHtml(rep.participants)}</p>
+        <h4>${escapeHtml(t("reportLocHeading"))}</h4>
+        <p style="margin:0 0 0.6rem;font-size:0.9rem;"><strong>${escapeHtml(t("reportNetworkLabel"))}</strong> ${escapeHtml(rep.participants)}</p>
         <ul style="margin:0;padding-left:1.2rem;font-size:0.9rem;display:grid;gap:0.3rem;">
           ${(rep.locations || []).map((loc) => `<li>${escapeHtml(loc)}</li>`).join("")}
         </ul>
@@ -1274,7 +1306,7 @@
         rep.objectives && rep.objectives.length
           ? `
           <div class="report-section-block">
-            <h4>🎯 วัตถุประสงค์ของการลงพื้นที่</h4>
+            <h4>${escapeHtml(t("reportObjHeading"))}</h4>
             <ul style="margin:0;padding-left:1.2rem;font-size:0.9rem;display:grid;gap:0.3rem;">
               ${rep.objectives.map((obj) => `<li>${escapeHtml(obj)}</li>`).join("")}
             </ul>
@@ -1287,7 +1319,7 @@
         rep.keyFindings && rep.keyFindings.length
           ? `
           <div class="report-section-block">
-            <h4>🔎 ข้อค้นพบทางวัฒนธรรมและบริบทชุมชน</h4>
+            <h4>${escapeHtml(t("reportFindingsHeading"))}</h4>
             ${rep.keyFindings
               .map(
                 (f) => `
@@ -1307,7 +1339,7 @@
         rep.outcomes && rep.outcomes.length
           ? `
           <div class="report-section-block" style="margin-bottom:0;">
-            <h4>✨ ผลลัพธ์และแนวทางต่อยอด</h4>
+            <h4>${escapeHtml(t("reportOutcomesHeading"))}</h4>
             <ul style="margin:0;padding-left:1.2rem;font-size:0.9rem;display:grid;gap:0.35rem;">
               ${rep.outcomes.map((o) => `<li>${escapeHtml(o)}</li>`).join("")}
             </ul>
@@ -1324,13 +1356,15 @@
      6. Spot Detail Dialog
      ------------------------------------------------------------------------ */
   function openSpotDialog(spotId) {
-    const spot = SPOT_MAP[spotId];
+    const rawSpot = SPOT_MAP[spotId];
     const dialog = document.getElementById("spot-dialog");
     const title = document.getElementById("spot-dialog-title");
     const body = document.getElementById("spot-dialog-body");
-    if (!spot || !dialog) return;
+    if (!rawSpot || !dialog) return;
 
+    const spot = locSpot(rawSpot);
     const district = DISTRICT_MAP[spot.districtId];
+    const ld = locDistrict(district);
     const inTrip = state.tripSpotIds.includes(spot.id);
 
     title.textContent = spot.name;
@@ -1360,7 +1394,7 @@
       ${mediaHtml}
 
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.9rem;">
-        <span class="district-pill" style="background:${escapeHtml(district?.color || "#C68B3C")};margin:0;">${escapeHtml(district?.name || spot.districtName)}</span>
+        <span class="district-pill" style="background:${escapeHtml(district?.color || "#C68B3C")};margin:0;">${escapeHtml(ld?.name || spot.districtName)}</span>
         <span class="meta-chip">${escapeHtml(spot.category)}</span>
         <span class="meta-chip">🕒 ${escapeHtml(spot.time)}</span>
       </div>
@@ -1374,7 +1408,7 @@
         spot.highlights && spot.highlights.length
           ? `
           <div style="background:var(--bg-cream);padding:1rem 1.15rem;border-radius:14px;border:1px solid var(--border-subtle);margin-bottom:1.3rem;">
-            <strong style="display:block;color:var(--ink-navy);margin-bottom:0.45rem;">ไฮไลต์ที่ไม่ควรพลาด</strong>
+            <strong style="display:block;color:var(--ink-navy);margin-bottom:0.45rem;">${escapeHtml(t("spotModalHighlights"))}</strong>
             <ul class="inspector-highlights" style="margin:0;">
               ${spot.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
             </ul>
@@ -1385,11 +1419,11 @@
 
       <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
         <button type="button" class="btn ${inTrip ? "btn-primary" : "btn-navy"} btn-sm" id="modal-trip-toggle">
-          ${inTrip ? "✓ อยู่ในทริปพนัสนิคมของฉันแล้ว" : "+ เพิ่มลงทริปพนัสนิคมของฉัน"}
+          ${inTrip ? escapeHtml(t("spotModalInTrip")) : escapeHtml(t("spotModalAddTrip"))}
         </button>
         ${
           spot.mapsUrl
-            ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(spot.mapsUrl)}" target="_blank" rel="noopener noreferrer">เปิดพิกัดบน Google Maps ↗</a>`
+            ? `<a class="btn btn-outline btn-sm" href="${escapeHtml(spot.mapsUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("spotModalMaps"))}</a>`
             : ""
         }
       </div>
@@ -1399,7 +1433,7 @@
     tripToggle?.addEventListener("click", () => {
       toggleTripSpot(spot.id);
       const nowIn = state.tripSpotIds.includes(spot.id);
-      tripToggle.textContent = nowIn ? "✓ อยู่ในทริปพนัสนิคมของฉันแล้ว" : "+ เพิ่มลงทริปพนัสนิคมของฉัน";
+      tripToggle.textContent = nowIn ? t("spotModalInTrip") : t("spotModalAddTrip");
       tripToggle.className = `btn ${nowIn ? "btn-primary" : "btn-navy"} btn-sm`;
     });
 
@@ -1415,22 +1449,23 @@
   }
 
   function toggleTripSpot(spotId) {
-    const spot = SPOT_MAP[spotId];
-    if (!spot) return;
+    const rawSpot = SPOT_MAP[spotId];
+    if (!rawSpot) return;
+    const spot = locSpot(rawSpot);
 
     const idx = state.tripSpotIds.indexOf(spotId);
     if (idx === -1) {
       state.tripSpotIds.push(spotId);
-      showToast(`เพิ่ม “${spot.name}” ลงในทริปของคุณแล้ว`);
+      showToast(pickLang(`เพิ่ม “${spot.name}” ลงในทริปของคุณแล้ว`, `Added “${spot.name}” to your trip`, `已将“${spot.name}”加入您的行程`));
     } else {
       state.tripSpotIds.splice(idx, 1);
-      showToast(`นำ “${spot.name}” ออกจากทริปแล้ว`);
+      showToast(pickLang(`นำ “${spot.name}” ออกจากทริปแล้ว`, `Removed “${spot.name}” from your trip`, `已将“${spot.name}”移出行程`));
     }
 
     saveStorage(STORAGE_KEYS.trip, state.tripSpotIds);
     updateTripCounter();
     if (state.selectedSpotId === spotId) {
-      renderMapInspector(spot);
+      renderMapInspector(rawSpot);
     }
   }
 
@@ -1443,12 +1478,12 @@
       body.innerHTML = `
         <div style="text-align:center;padding:1.8rem 1rem;">
           <p style="font-size:2rem;margin:0 0 0.5rem;">🗺️</p>
-          <h4 style="margin:0 0 0.45rem;font-family:var(--font-serif);color:var(--ink-navy);">ยังไม่มีจุดเช็กอินในทริปของคุณ</h4>
+          <h4 style="margin:0 0 0.45rem;font-family:var(--font-serif);color:var(--ink-navy);">${escapeHtml(t("tripEmptyTitle"))}</h4>
           <p style="margin:0 0 1.2rem;color:var(--ink-muted);font-size:0.93rem;">
-            ลองเลือกหมุดบนแผนที่ 4 ย่าน หรือกดปุ่ม <strong>“+ เพิ่มลงทริป”</strong> ในแต่ละย่าน เพื่อจัดเส้นทางเที่ยวพนัสนิคม 1 วันในแบบของคุณ
+            ${t("tripEmptyDescHtml")}
           </p>
           <button type="button" class="btn btn-primary btn-sm" id="add-recommended-trip">
-            ✨ โหลดทริปแนะนำครบ 4 ย่าน
+            ${escapeHtml(t("tripLoadRec"))}
           </button>
         </div>
       `;
@@ -1464,38 +1499,44 @@
         renderTripDialog();
         renderActiveDistrictPanel();
         renderMapInspector(SPOT_MAP[state.selectedSpotId] || null);
-        showToast("เพิ่มเส้นทางแนะนำครบทุกย่านเรียบร้อยแล้ว!");
+        showToast(pickLang("เพิ่มเส้นทางแนะนำครบทุกย่านเรียบร้อยแล้ว!", "Loaded recommended 4-district route!", "已加载四大街区推荐漫步路线！"));
       });
       return;
     }
 
     body.innerHTML = `
       <p style="margin:0 0 1rem;font-size:0.92rem;color:var(--ink-muted);">
-        คุณเลือกไว้ทั้งหมด <strong>${spots.length} จุดเช็กอิน</strong> สามารถกดเปิดแผนที่นำทางของแต่ละจุด หรือจัดปรับรายการได้ตามต้องการ
+        ${pickLang(
+          `คุณเลือกไว้ทั้งหมด <strong>${spots.length} จุดเช็กอิน</strong> สามารถกดเปิดแผนที่นำทางของแต่ละจุด หรือจัดปรับรายการได้ตามต้องการ`,
+          `You have selected <strong>${spots.length} landmarks</strong>. Open Google Maps navigation for any stop or customize your route below.`,
+          `您已精选 <strong>${spots.length} 处打卡地标</strong>，可一键打开 Google 地图导航或自由调整行程。`
+        )}
       </p>
       <div class="trip-list">
         ${spots
-          .map(
-            (s, i) => `
+          .map((rawS, i) => {
+            const s = locSpot(rawS);
+            const ld = locDistrict(DISTRICT_MAP[rawS.districtId]);
+            return `
             <div class="trip-item">
               <span style="font-weight:700;color:var(--gold);min-width:22px;">${i + 1}.</span>
               <img src="${escapeHtml(s.image)}" alt="${escapeHtml(s.name)}" />
               <div class="trip-item-info">
                 <strong>${escapeHtml(s.name)}</strong>
-                <span>${escapeHtml(DISTRICT_MAP[s.districtId]?.name || s.districtName)} • ${escapeHtml(s.time)}</span>
+                <span>${escapeHtml(ld?.name || s.districtName)} • ${escapeHtml(s.time)}</span>
               </div>
               <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-                <a class="btn btn-outline btn-sm" href="${escapeHtml(s.mapsUrl || "#")}" target="_blank" rel="noopener noreferrer">แผนที่ ↗</a>
-                <button type="button" class="btn btn-outline btn-sm" data-remove-trip="${escapeHtml(s.id)}" aria-label="ลบ ${escapeHtml(s.name)}">ลบ</button>
+                <a class="btn btn-outline btn-sm" href="${escapeHtml(s.mapsUrl || "#")}" target="_blank" rel="noopener noreferrer">${escapeHtml(pickLang("แผนที่ ↗", "Map ↗", "地图 ↗"))}</a>
+                <button type="button" class="btn btn-outline btn-sm" data-remove-trip="${escapeHtml(s.id)}" aria-label="${escapeHtml(t("tripRemove"))} ${escapeHtml(s.name)}">${escapeHtml(t("tripRemove"))}</button>
               </div>
             </div>
-          `
-          )
+          `;
+          })
           .join("")}
       </div>
       <div style="margin-top:1.25rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.65rem;">
-        <button type="button" class="btn btn-outline btn-sm" id="clear-trip-btn">ล้างรายการทริปทั้งหมด</button>
-        <button type="button" class="btn btn-navy btn-sm" data-close-dialog>บันทึกและสำรวจต่อ</button>
+        <button type="button" class="btn btn-outline btn-sm" id="clear-trip-btn">${escapeHtml(t("tripClear"))}</button>
+        <button type="button" class="btn btn-navy btn-sm" data-close-dialog>${escapeHtml(pickLang("บันทึกและสำรวจต่อ", "Done & Continue", "保存并继续探索"))}</button>
       </div>
     `;
 
@@ -1514,7 +1555,7 @@
       renderTripDialog();
       renderActiveDistrictPanel();
       renderMapInspector(SPOT_MAP[state.selectedSpotId] || null);
-      showToast("ล้างรายการทริปทั้งหมดแล้ว");
+      showToast(pickLang("ล้างรายการทริปทั้งหมดแล้ว", "Cleared all trip items", "已清空行程单"));
     });
 
     body.querySelectorAll("[data-close-dialog]").forEach((b) => {
@@ -1531,21 +1572,18 @@
 
     const total = DATA.quizQuestions.length;
     if (total === 0) {
-      host.innerHTML = `<p style="margin:0;color:rgba(255,255,255,0.8);">ยังไม่มีคำถามในเกมทายคำ — แอดมินสามารถเพิ่มคำถามใหม่ได้ในศูนย์จัดการข้อมูล</p>`;
+      host.innerHTML = `<p style="margin:0;color:rgba(255,255,255,0.8);">${escapeHtml(pickLang("ยังไม่มีคำถามในเกมทายคำ", "No quiz questions available yet.", "暂无趣味问答题目。"))}</p>`;
       return;
     }
 
     if (state.quiz.index >= total) {
       const score = state.quiz.score;
       const ratio = score / total;
-      let badgeTitle = "นักสำรวจพนัสนิคมมือใหม่";
-      let badgeMsg = "ลองเดินสำรวจทั้ง 4 ย่านด้านบนอีกนิด แล้วคุณจะหลงรักเมืองพนัสมากกว่าเดิม!";
+      let badgeTitle = t("quizRankStart");
       if (ratio >= 0.8) {
-        badgeTitle = "คนพนัสตัวจริงระดับตำนาน!";
-        badgeMsg = "สุดยอด! คุณรู้จักทั้งเมืองเก่า เอ็งกอ จักสาน และของอร่อยพนัสนิคมอย่างลึกซึ้ง";
+        badgeTitle = t("quizRankTop");
       } else if (ratio >= 0.4) {
-        badgeTitle = "นักเดินทางสายวัฒนธรรมพนัส";
-        badgeMsg = "ยอดเยี่ยมมาก! คุณเข้าใจเสน่ห์ของพนัสนิคมดีทีเดียว เตรียมปักหมุดมาเดินเที่ยวของจริงได้เลย";
+        badgeTitle = t("quizRankMid");
       }
 
       host.innerHTML = `
@@ -1555,14 +1593,14 @@
             PHANAT EXPLORER BADGE
           </div>
           <h3 style="margin:0.3rem 0 0.55rem;font-family:var(--font-serif);font-size:1.5rem;color:#fff;">
-            ${badgeTitle}
+            ${escapeHtml(badgeTitle)}
           </h3>
           <p style="margin:0 auto 1.35rem;max-width:44ch;color:rgba(255,255,255,0.84);font-size:0.95rem;">
-            ${badgeMsg}
+            ${escapeHtml(t("quizResultDesc"))}
           </p>
           <div style="display:flex;gap:0.7rem;justify-content:center;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-sm" id="quiz-restart">เล่นใหม่อีกครั้ง</button>
-            <a class="btn btn-glass btn-sm" href="#newsletter-connect">ติดตามคลิปเกมเพิ่มเติมที่ SEED Stories</a>
+            <button type="button" class="btn btn-primary btn-sm" id="quiz-restart">${escapeHtml(t("quizReplay"))}</button>
+            <a class="btn btn-glass btn-sm" href="#newsletter-connect">${escapeHtml(pickLang("ติดตามคลิปเกมเพิ่มเติมที่ SEED Stories", "Follow SEED Stories for More", "关注 SEED Stories 观看更多短片"))}</a>
           </div>
         </div>
       `;
@@ -1574,13 +1612,13 @@
       return;
     }
 
-    const q = DATA.quizQuestions[state.quiz.index];
+    const q = locQuiz(DATA.quizQuestions[state.quiz.index], state.quiz.index);
     const progressPct = Math.round(((state.quiz.index + (state.quiz.answered ? 1 : 0)) / total) * 100);
 
     host.innerHTML = `
       <div class="quiz-progress-row">
-        <span>คำถามข้อที่ ${state.quiz.index + 1} / ${total} • ${escapeHtml(q.district)}</span>
-        <span id="quiz-score-val">คะแนนสะสม: ${state.quiz.score}</span>
+        <span>${escapeHtml(t("quizQuestionPrefix"))} ${state.quiz.index + 1} / ${total} • ${escapeHtml(q.district)}</span>
+        <span id="quiz-score-val">${escapeHtml(t("quizScorePrefix"))} ${state.quiz.score}</span>
       </div>
       <div class="quiz-bar-track" aria-hidden="true">
         <div class="quiz-bar-fill" id="quiz-bar-fill" style="width:${progressPct}%"></div>
@@ -1609,7 +1647,7 @@
         if (isCorrect) state.quiz.score += 1;
 
         const scoreEl = document.getElementById("quiz-score-val");
-        if (scoreEl) scoreEl.textContent = `คะแนนสะสม: ${state.quiz.score}`;
+        if (scoreEl) scoreEl.textContent = `${t("quizScorePrefix")} ${state.quiz.score}`;
         const fillEl = document.getElementById("quiz-bar-fill");
         if (fillEl) fillEl.style.width = `${Math.round(((state.quiz.index + 1) / total) * 100)}%`;
 
@@ -1624,11 +1662,11 @@
         fb.hidden = false;
         fb.innerHTML = `
           <strong style="display:block;color:${isCorrect ? "#7cf0b0" : "#ffaaa4"};margin-bottom:0.28rem;">
-            ${isCorrect ? "✓ ตอบถูก!" : "✕ ยังไม่ถูก แต่ได้เกร็ดความรู้ใหม่!"}
+            ${isCorrect ? escapeHtml(t("quizCorrect")) : escapeHtml(t("quizWrong"))}
           </strong>
           <p style="margin:0 0 0.85rem;">${escapeHtml(q.explain)}</p>
           <button type="button" class="btn btn-primary btn-sm" id="quiz-next-btn">
-            ${state.quiz.index + 1 < total ? "คำถามข้อถัดไป →" : "ดูผลคะแนนและเหรียญตรา →"}
+            ${state.quiz.index + 1 < total ? escapeHtml(t("quizNext")) : escapeHtml(t("quizSeeScore"))}
           </button>
         `;
 
@@ -1649,9 +1687,9 @@
     if (!bar) return;
 
     const cats = [
-      { id: "all", label: `ทั้งหมด (${DATA.gallery.length})` },
-      ...DATA.districts.map((d) => ({ id: d.id, label: d.name })),
-      { id: "field", label: "เบื้องหลังการลงพื้นที่" }
+      { id: "all", label: `${t("mapAllFilter")} (${DATA.gallery.length})` },
+      ...DATA.districts.map((d) => ({ id: d.id, label: locDistrict(d).name })),
+      { id: "field", label: t("galleryFilterField") }
     ];
 
     if (!cats.some((c) => c.id === state.activeGalleryFilter)) {
@@ -1684,22 +1722,23 @@
         : DATA.gallery.filter((item) => item.category === state.activeGalleryFilter);
 
     if (state.filteredGallery.length === 0) {
-      grid.innerHTML = `<p style="color:var(--ink-muted);">ยังไม่มีภาพถ่ายในหมวดหมู่นี้</p>`;
+      grid.innerHTML = `<p style="color:var(--ink-muted);">${escapeHtml(pickLang("ยังไม่มีภาพถ่ายในหมวดหมู่นี้", "No photos in this category yet.", "该分类下暂无照片。"))}</p>`;
       return;
     }
 
     grid.innerHTML = state.filteredGallery
-      .map(
-        (item, idx) => `
-        <button type="button" class="gallery-item" data-lightbox-idx="${idx}" aria-label="ขยายภาพ: ${escapeHtml(item.caption)}">
+      .map((rawItem, idx) => {
+        const item = locPhoto(rawItem);
+        return `
+        <button type="button" class="gallery-item" data-lightbox-idx="${idx}" aria-label="${escapeHtml(item.caption)}">
           <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.caption)}" loading="lazy" />
           <span class="gallery-overlay">
             <span class="gallery-tag">${escapeHtml(item.label)}</span>
             <span class="gallery-caption">${escapeHtml(item.caption)}</span>
           </span>
         </button>
-      `
-      )
+      `;
+      })
       .join("");
 
     grid.querySelectorAll("[data-lightbox-idx]").forEach((btn) => {
@@ -1714,9 +1753,9 @@
     if (!dialog || state.filteredGallery.length === 0) return;
 
     state.lightboxIndex = (index + state.filteredGallery.length) % state.filteredGallery.length;
-    const item = state.filteredGallery[state.lightboxIndex];
+    const item = locPhoto(state.filteredGallery[state.lightboxIndex]);
 
-    document.getElementById("lightbox-title").textContent = `คลังภาพพนัสนิคม (${state.lightboxIndex + 1} / ${state.filteredGallery.length})`;
+    document.getElementById("lightbox-title").textContent = `${t("lightboxTitlePrefix")} (${state.lightboxIndex + 1} / ${state.filteredGallery.length})`;
     const img = document.getElementById("lightbox-img");
     img.src = item.src;
     img.alt = item.caption;
@@ -1745,13 +1784,14 @@
     if (!host) return;
 
     if (DATA.socialHighlights.length === 0) {
-      host.innerHTML = `<p style="font-size:0.84rem;color:rgba(255,255,255,0.72);margin:0;">ยังไม่มีผลงานเด่นที่ปักหมุดไว้</p>`;
+      host.innerHTML = `<p style="font-size:0.84rem;color:rgba(255,255,255,0.72);margin:0;">${escapeHtml(pickLang("ยังไม่มีผลงานเด่นที่ปักหมุดไว้", "No pinned highlights yet.", "暂无精选动态。"))}</p>`;
       return;
     }
 
     host.innerHTML = DATA.socialHighlights
-      .map(
-        (item) => `
+      .map((rawItem, idx) => {
+        const item = locSocial(rawItem, idx);
+        return `
         <a class="reel-mini-card" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
           <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" />
           <span class="reel-mini-info">
@@ -1759,8 +1799,8 @@
             <span>${escapeHtml(item.platform)} • ${escapeHtml(item.views)} ↗</span>
           </span>
         </a>
-      `
-      )
+      `;
+      })
       .join("");
   }
 
@@ -1775,17 +1815,21 @@
     const renderSavedSubscription = (sub) => {
       form.hidden = true;
       successBox.hidden = false;
-      const topics = sub.interests?.length ? sub.interests.join(" • ") : "ข่าวสารวัฒนธรรมพนัสนิคมทั้งหมด";
+      const topics = sub.interests?.length
+        ? sub.interests.join(" • ")
+        : pickLang("ข่าวสารวัฒนธรรมพนัสนิคมทั้งหมด", "All Phanat Nikhom cultural updates", "帕那尼空全部文化动态");
       successBox.innerHTML = `
-        <h4>🎉 ลงทะเบียนรับข่าวสารจากพนัสนิคมเรียบร้อยแล้ว!</h4>
+        <h4>${escapeHtml(pickLang("🎉 ลงทะเบียนรับข่าวสารจากพนัสนิคมเรียบร้อยแล้ว!", "🎉 You’re subscribed to Phanat Nikhom updates!", "🎉 您已成功订阅帕那尼空文化资讯！"))}</h4>
         <p>
-          ขอบคุณ${sub.name ? `คุณ <strong>${escapeHtml(sub.name)}</strong>` : ""} ที่ร่วมติดตามเรื่องราวของพนัสนิคม<br />
-          อีเมลที่ลงทะเบียน: <strong>${escapeHtml(sub.email)}</strong><br />
-          หัวข้อที่เลือก: ${escapeHtml(topics)}
+          ${pickLang(
+            `ขอบคุณ${sub.name ? `คุณ <strong>${escapeHtml(sub.name)}</strong>` : ""} ที่ร่วมติดตามเรื่องราวของพนัสนิคม<br />อีเมลที่ลงทะเบียน: <strong>${escapeHtml(sub.email)}</strong><br />หัวข้อที่เลือก: ${escapeHtml(topics)}`,
+            `Thank you${sub.name ? `, <strong>${escapeHtml(sub.name)}</strong>,` : ""} for following Phanat Nikhom!<br />Registered email: <strong>${escapeHtml(sub.email)}</strong><br />Topics: ${escapeHtml(topics)}`,
+            `感谢${sub.name ? ` <strong>${escapeHtml(sub.name)}</strong> ` : ""}关注帕那尼空文化故事！<br />订阅邮箱：<strong>${escapeHtml(sub.email)}</strong><br />关注主题：${escapeHtml(topics)}`
+          )}
         </p>
         <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline btn-sm" id="newsletter-edit-btn">แก้ไขข้อมูลหรือลงทะเบียนอีเมลอื่น</button>
-          <a class="btn btn-navy btn-sm" href="${DATA.socialLinks.igSeedStories}" target="_blank" rel="noopener noreferrer">ติดตาม IG SEED Stories ↗</a>
+          <button type="button" class="btn btn-outline btn-sm" id="newsletter-edit-btn">${escapeHtml(pickLang("แก้ไขข้อมูลหรือลงทะเบียนอีเมลอื่น", "Edit / Use Another Email", "修改或更换订阅邮箱"))}</button>
+          <a class="btn btn-navy btn-sm" href="${DATA.socialLinks.igSeedStories}" target="_blank" rel="noopener noreferrer">${escapeHtml(pickLang("ติดตาม IG SEED Stories ↗", "Follow IG SEED Stories ↗", "关注 IG SEED Stories ↗"))}</a>
         </div>
       `;
 
@@ -1796,6 +1840,13 @@
         nameInput.value = sub.name || "";
         emailInput.focus();
       });
+    };
+
+    refreshNewsletterLocalization = () => {
+      const saved = loadStorage(STORAGE_KEYS.newsletter, null);
+      if (saved && saved.email && !successBox.hidden) {
+        renderSavedSubscription(saved);
+      }
     };
 
     const existing = loadStorage(STORAGE_KEYS.newsletter, null);
@@ -1816,14 +1867,14 @@
 
       if (!email) {
         emailInput.setAttribute("aria-invalid", "true");
-        errorEl.textContent = "กรุณากรอกอีเมลของคุณเพื่อรับข่าวสารจากพนัสนิคม";
+        errorEl.textContent = pickLang("กรุณากรอกอีเมลของคุณเพื่อรับข่าวสารจากพนัสนิคม", "Please enter your email address to subscribe.", "请输入您的电子邮箱地址以完成订阅。");
         emailInput.focus();
         return;
       }
 
       if (!emailPattern.test(email)) {
         emailInput.setAttribute("aria-invalid", "true");
-        errorEl.textContent = "รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง (เช่น name@example.com)";
+        errorEl.textContent = pickLang("รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง (เช่น name@example.com)", "Please enter a valid email address (e.g. name@example.com).", "电子邮箱格式不正确，请重新检查（例如 name@example.com）。");
         emailInput.focus();
         return;
       }
@@ -1845,11 +1896,13 @@
       if (HAS_API) {
         apiPost({ action: "registerNewsletter", record })
           .then((res) => {
-            showToast(res && res.ok ? "บันทึกอีเมลรับข่าวสารลง Google Sheets เรียบร้อยแล้ว!" : "ลงทะเบียนรับข่าวสารเรียบร้อยแล้ว!");
+            showToast(res && res.ok
+              ? pickLang("บันทึกอีเมลรับข่าวสารลง Google Sheets เรียบร้อยแล้ว!", "Subscribed and saved to Google Sheets!", "已成功订阅并保存至云端！")
+              : pickLang("ลงทะเบียนรับข่าวสารเรียบร้อยแล้ว!", "Subscribed to Phanat Nikhom updates!", "已成功订阅帕那尼空资讯！"));
           })
-          .catch(() => showToast("ลงทะเบียนรับข่าวสารเรียบร้อยแล้ว!"));
+          .catch(() => showToast(pickLang("ลงทะเบียนรับข่าวสารเรียบร้อยแล้ว!", "Subscribed to Phanat Nikhom updates!", "已成功订阅帕那尼空资讯！")));
       } else {
-        showToast("ลงทะเบียนรับข่าวสารพนัสนิคมเรียบร้อยแล้ว!");
+        showToast(pickLang("ลงทะเบียนรับข่าวสารพนัสนิคมเรียบร้อยแล้ว!", "Subscribed to Phanat Nikhom updates!", "已成功订阅帕那尼空资讯！"));
       }
 
       renderSavedSubscription(record);
@@ -1950,7 +2003,7 @@
     if (triggerBtn) {
       triggerBtn.classList.toggle("is-unlocked", state.isAdmin);
       const lbl = triggerBtn.querySelector(".admin-btn-label");
-      if (lbl) lbl.textContent = state.isAdmin ? "แอดมิน ✓" : "แอดมิน";
+      if (lbl) lbl.textContent = state.isAdmin ? `${t("navAdmin")} ✓` : t("navAdmin");
     }
     if (floatingBar) {
       floatingBar.hidden = !state.isAdmin;
@@ -3490,6 +3543,13 @@
 
     let currentBoardKey = "interactive";
 
+    function getLocalizedBoard(key) {
+      const base = BOARDS[key];
+      if (!base) return null;
+      const ov = I18N?.getBoardMeta(key);
+      return ov ? { ...base, label: ov.label || base.label, caption: ov.caption || base.caption } : base;
+    }
+
     function openMapInLightbox(src, label, caption) {
       const dialog = document.getElementById("lightbox-dialog");
       if (!dialog) return;
@@ -3497,7 +3557,7 @@
       const img = document.getElementById("lightbox-img");
       img.src = src;
       img.alt = caption;
-      document.getElementById("lightbox-tag").textContent = "เอกสารในพื้นที่ บ้าน • สาน • ใจ";
+      document.getElementById("lightbox-tag").textContent = I18N?.getBoardMeta("tag") || "เอกสารในพื้นที่ บ้าน • สาน • ใจ";
       document.getElementById("lightbox-caption").textContent = caption;
       if (!dialog.open) dialog.showModal();
     }
@@ -3514,7 +3574,7 @@
         interactiveStage.hidden = false;
         boardViewer.hidden = true;
       } else {
-        const b = BOARDS[key];
+        const b = getLocalizedBoard(key);
         interactiveStage.hidden = true;
         boardViewer.hidden = false;
         if (boardImg) {
@@ -3525,6 +3585,10 @@
       }
     }
 
+    refreshMapBoardLocalization = () => {
+      if (currentBoardKey !== "interactive") setBoard(currentBoardKey);
+    };
+
     tabsHost.querySelectorAll("[data-map-board]").forEach((btn) => {
       btn.addEventListener("click", () => setBoard(btn.getAttribute("data-map-board")));
     });
@@ -3532,24 +3596,25 @@
     backBtn?.addEventListener("click", () => setBoard("interactive"));
 
     zoomBtn?.addEventListener("click", () => {
-      const b = BOARDS[currentBoardKey];
+      const b = getLocalizedBoard(currentBoardKey);
       if (b) openMapInLightbox(b.src, b.label, b.caption);
     });
 
     boardImg?.addEventListener("click", () => {
-      const b = BOARDS[currentBoardKey];
+      const b = getLocalizedBoard(currentBoardKey);
       if (b) openMapInLightbox(b.src, b.label, b.caption);
     });
 
     overviewZoomBtn?.addEventListener("click", () => {
       if (currentBoardKey !== "interactive" && BOARDS[currentBoardKey]) {
-        const b = BOARDS[currentBoardKey];
+        const b = getLocalizedBoard(currentBoardKey);
         openMapInLightbox(b.src, b.label, b.caption);
       } else {
+        const ov = I18N?.getBoardMeta("overview");
         openMapInLightbox(
           "assets/images/map-baansanjai-4districts.jpg",
-          "แผนที่ย่านวัฒนธรรม เทศบาลเมืองพนัสนิคม (4 ย่าน)",
-          "แผนที่เดินเมืองพนัสนิคม 4 ย่านวัฒนธรรม — อ้างอิงเอกสารในพื้นที่ โครงการบ้าน • สาน • ใจ พนัสนิคม (คุณเบียร์)"
+          ov?.label || "แผนที่ย่านวัฒนธรรม เทศบาลเมืองพนัสนิคม (4 ย่าน)",
+          ov?.caption || "แผนที่เดินเมืองพนัสนิคม 4 ย่านวัฒนธรรม — อ้างอิงเอกสารในพื้นที่ โครงการบ้าน • สาน • ใจ พนัสนิคม (คุณเบียร์)"
         );
       }
     });
@@ -3558,6 +3623,7 @@
   /* ------------------------------------------------------------------------
      Boot
      ------------------------------------------------------------------------ */
+  I18N?.init();
   initNavigation();
   syncAllViews();
   initMapBoardSwitcher();
@@ -3565,5 +3631,11 @@
   initNewsletterForm();
   initAdminSystem();
   initDialogs();
+  I18N?.onChange(() => {
+    syncAllViews();
+    updateAdminChrome();
+    if (typeof refreshMapBoardLocalization === "function") refreshMapBoardLocalization();
+    if (typeof refreshNewsletterLocalization === "function") refreshNewsletterLocalization();
+  });
   loadInitialCloudData();
 })();

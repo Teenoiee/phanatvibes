@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
+  <a class="skip-link" href="#main-content" data-i18n="skipLink">ข้ามไปยังเนื้อหาหลัก</a>
 
   <!-- ====================================================================
        Sticky Glass Header
@@ -27,30 +27,36 @@
           <img src="assets/images/logo-phanatvibes.png" alt="โลโก้โครงการ PhanatVibes พนัสนิคม" width="42" height="42" />
         </span>
         <span class="brand-text">
-          <span class="brand-title">พนัสนิคม</span>
-          <span class="brand-sub">PhanatVibes • 4 Districts</span>
+          <span class="brand-title" data-i18n="brandTitle">พนัสนิคม</span>
+          <span class="brand-sub" data-i18n="brandSub">PhanatVibes • 4 Districts</span>
         </span>
       </a>
 
       <nav aria-label="เมนูหลัก">
         <ul class="nav-links" id="primary-nav">
-          <li><a href="#youth-reels">คลิปเยาวชน</a></li>
-          <li><a href="#interactive-map">แผนที่ 4 ย่าน</a></li>
-          <li><a href="#districts-explorer">4 ย่านวัฒนธรรม</a></li>
-          <li><a href="#field-reports">รายงานลงพื้นที่</a></li>
-          <li><a href="#cultural-quiz">ทายคำคนพนัส</a></li>
-          <li><a href="media.html" target="_blank" rel="noopener noreferrer">คลังภาพ/วิดีโอ ↗</a></li>
-          <li><a href="#newsletter-connect">รับข่าวสาร</a></li>
+          <li><a href="#youth-reels" data-i18n="navReels">คลิปเยาวชน</a></li>
+          <li><a href="#interactive-map" data-i18n="navMap">แผนที่ 4 ย่าน</a></li>
+          <li><a href="#districts-explorer" data-i18n="navDistricts">4 ย่านวัฒนธรรม</a></li>
+          <li><a href="#field-reports" data-i18n="navReports">รายงานลงพื้นที่</a></li>
+          <li><a href="#cultural-quiz" data-i18n="navQuiz">ทายคำคนพนัส</a></li>
+          <li><a href="media.html" target="_blank" rel="noopener noreferrer" data-i18n="navMedia">คลังภาพ/วิดีโอ ↗</a></li>
+          <li><a href="#newsletter-connect" data-i18n="navSubscribe">รับข่าวสาร</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
+        <div class="lang-switcher" role="group" aria-label="เลือกภาษา / Language / 语言">
+          <button type="button" class="lang-btn active" data-lang-switch="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang-switch="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-btn" data-lang-switch="zh" aria-pressed="false">中文</button>
+        </div>
+
         <button type="button" class="trip-pill-btn" id="open-trip-btn" aria-label="เปิดรายการทริปพนัสนิคมของฉัน">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M12 21s-6.5-5.2-6.5-11a6.5 6.5 0 1 1 13 0c0 5.8-6.5 11-6.5 11Z" />
             <circle cx="12" cy="10" r="2.3" />
           </svg>
-          <span class="trip-label-text">ทริปของฉัน</span>
+          <span class="trip-label-text" data-i18n="navTrip">ทริปของฉัน</span>
           <span class="trip-count" id="trip-count">0</span>
         </button>
 
@@ -73,7 +79,7 @@
             <rect x="4" y="11" width="16" height="10" rx="2" />
             <path d="M8 11V7a4 4 0 0 1 8 0v4" />
           </svg>
-          <span class="admin-btn-label">แอดมิน</span>
+          <span class="admin-btn-label" data-i18n="navAdmin">แอดมิน</span>
         </button>
 
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="เปิดเมนูนำทาง">
@@ -96,29 +102,29 @@
         <div class="hero-apple-header">
           <div class="hero-kicker">
             <img src="assets/images/logo-phanatvibes.png" alt="" width="20" height="20" style="border-radius:4px;object-fit:contain;" aria-hidden="true" />
-            <span>SEED Thailand × PhanatVibes • อำเภอพนัสนิคม จังหวัดชลบุรี</span>
+            <span data-i18n="heroKicker">SEED Thailand × PhanatVibes • อำเภอพนัสนิคม จังหวัดชลบุรี</span>
           </div>
-          <h1>
+          <h1 data-i18n-html="heroTitleHtml">
             พนัสนิคม<br />
             <span class="hero-gradient-text">พลังเยาวชนเล่าเรื่อง 4 ย่านวัฒนธรรม</span>
           </h1>
-          <p class="hero-lead">
+          <p class="hero-lead" data-i18n="heroLead">
             พื้นที่รวมพลังเด็กและเยาวชนพนัสนิคมร่วมกับเครือข่าย SEED Stories
             ถ่ายทอดเรื่องราว 3 สายเลือด ไทย–จีน–ลาวเวียง ผ่านวิดีโอสั้นวัฒนธรรม แผนที่ Interactive
             และรายงานการลงพื้นที่ภาคสนามฉบับสาธารณะสำหรับทุกคน
           </p>
           <div class="hero-cta-row">
             <a class="btn btn-primary" href="#youth-reels">
-              <span>ชมคลิปสั้นเยาวชนพนัส</span>
+              <span data-i18n="heroCtaReels">ชมคลิปสั้นเยาวชนพนัส</span>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M8 5v14l11-7z" />
               </svg>
             </a>
             <a class="btn btn-apple-outline" href="#interactive-map">
-              <span>สำรวจแผนที่ 4 ย่าน</span>
+              <span data-i18n="heroCtaMap">สำรวจแผนที่ 4 ย่าน</span>
             </a>
             <a class="btn btn-apple-outline" href="#field-reports">
-              <span>รายงานลงพื้นที่</span>
+              <span data-i18n="heroCtaReports">รายงานลงพื้นที่</span>
             </a>
           </div>
         </div>
@@ -132,8 +138,8 @@
               fetchpriority="high"
             />
             <figcaption class="hero-stage-caption">
-              <span class="stage-live-badge">● กิจกรรมลงพื้นที่ &amp; ห้องประชุมเยาวชนพนัสนิคม</span>
-              <span>น้อง ๆ เยาวชนโรงเรียนบุญญวิทยาคาร โรงเรียนหัวถนนวิทยา คณะครู และทีม SEED Thailand ร่วมสร้างสรรค์สื่อวัฒนธรรมบ้านเกิด</span>
+              <span class="stage-live-badge" data-i18n="heroStageBadge">● กิจกรรมลงพื้นที่ &amp; ห้องประชุมเยาวชนพนัสนิคม</span>
+              <span data-i18n="heroStageCaption">น้อง ๆ เยาวชนโรงเรียนบุญญวิทยาคาร โรงเรียนหัวถนนวิทยา คณะครู และทีม SEED Thailand ร่วมสร้างสรรค์สื่อวัฒนธรรมบ้านเกิด</span>
             </figcaption>
           </figure>
 
@@ -144,19 +150,19 @@
             <div class="hero-stats-grid">
               <div class="hero-stat">
                 <strong id="hero-stat-districts">4 ย่าน</strong>
-                <span>ย่านวัฒนธรรมอัตลักษณ์ครบเมือง</span>
+                <span data-i18n="statDistrictsSub">ย่านวัฒนธรรมอัตลักษณ์ครบเมือง</span>
               </div>
               <div class="hero-stat">
                 <strong id="hero-stat-spots">12+ หมุดหมาย</strong>
-                <span>จุดเช็กอิน ปราชญ์ และร้านตำนาน</span>
+                <span data-i18n="statSpotsSub">จุดเช็กอิน ปราชญ์ และร้านตำนาน</span>
               </div>
               <div class="hero-stat">
-                <strong>30+ เยาวชน</strong>
-                <span>นักสื่อสารวัฒนธรรมลงพื้นที่จริง</span>
+                <strong data-i18n="statYouthNum">30+ เยาวชน</strong>
+                <span data-i18n="statYouthSub">นักสื่อสารวัฒนธรรมลงพื้นที่จริง</span>
               </div>
               <div class="hero-stat">
                 <strong>166,900+</strong>
-                <span>ยอดรับชมวิดีโอสั้นบนโซเชียล</span>
+                <span data-i18n="statViewsSub">ยอดรับชมวิดีโอสั้นบนโซเชียล</span>
               </div>
             </div>
           </aside>
@@ -174,11 +180,11 @@
       <div class="container">
         <div class="reels-top-row reveal">
           <div class="section-header" style="margin-bottom:0;">
-            <div class="eyebrow" style="color:var(--gold-light);">● SHORT-FORM CULTURAL VIDEO</div>
-            <h2 class="section-title" style="color:#fff;">
+            <div class="eyebrow" style="color:var(--gold-light);" data-i18n="reelsEyebrow">● SHORT-FORM CULTURAL VIDEO</div>
+            <h2 class="section-title" style="color:#fff;" data-i18n="reelsTitle">
               สื่อวิดีโอสั้นวัฒนธรรม โดยเยาวชนพนัสนิคม
             </h2>
-            <p class="section-desc" style="color:rgba(245,245,247,0.78);max-width:62ch;">
+            <p class="section-desc" style="color:rgba(245,245,247,0.78);max-width:62ch;" data-i18n-html="reelsDescHtml">
               เราสื่อสารเรื่องเล่าเมืองพนัสผ่าน <strong>วิดีโอสั้นแนวตั้ง</strong> ที่ถ่ายทำและรีวิวโดยเยาวชนในพื้นที่เป็นหลัก
               เพื่อให้เข้าถึงคนรุ่นใหม่ได้ง่าย สนุก และชวนตามรอยมาเที่ยวพนัสนิคมจริง — คลิปจะเล่นต่อเนื่องอัตโนมัติ หรือกดเลือกเปิดเสียงแต่ละคลิปได้ทันที
             </p>
@@ -197,7 +203,7 @@
         <div class="reels-grid reveal" id="youth-reels-grid"></div>
 
         <div class="reels-footer-bar reveal">
-          <span>ชมวิดีโอสั้นวัฒนธรรมทั้งหมดกว่า 50+ ผลงานจากทีมเยาวชนได้ที่</span>
+          <span data-i18n="reelsFooterText">ชมวิดีโอสั้นวัฒนธรรมทั้งหมดกว่า 50+ ผลงานจากทีมเยาวชนได้ที่</span>
           <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
             <a class="btn btn-glass btn-sm" href="https://www.instagram.com/seed_storiesth/" target="_blank" rel="noopener noreferrer">Instagram • SEED Stories ↗</a>
             <a class="btn btn-glass btn-sm" href="https://www.facebook.com/profile.php?id=61574645172747" target="_blank" rel="noopener noreferrer">Facebook • SEED Stories ↗</a>
@@ -214,9 +220,9 @@
     <section class="section" id="interactive-map">
       <div class="container">
         <div class="section-header reveal">
-          <div class="eyebrow">✦ INTERACTIVE CULTURAL MAP • อ้างอิงแผนที่บ้าน สาน ใจ</div>
-          <h2 class="section-title">แผนที่เดินเมืองพนัสนิคม ครบทั้ง 4 ย่าน</h2>
-          <p class="section-desc">
+          <div class="eyebrow" data-i18n="mapEyebrow">✦ INTERACTIVE CULTURAL MAP • อ้างอิงแผนที่บ้าน สาน ใจ</div>
+          <h2 class="section-title" data-i18n="mapTitle">แผนที่เดินเมืองพนัสนิคม ครบทั้ง 4 ย่าน</h2>
+          <p class="section-desc" data-i18n-html="mapDescHtml">
             ออกแบบอ้างอิงจากแผนที่ย่านวัฒนธรรมเทศบาลเมืองพนัสนิคมของโครงการ <strong>บ้าน • สาน • ใจ (คุณเบียร์)</strong>
             กดกรองตามย่าน คลิกหมุดบนแผนที่เพื่อชมภาพประกอบและเรื่องเล่า หรือสลับดูผังเจาะลึกทั้ง 4 ย่านได้ทันที
           </p>
@@ -254,18 +260,18 @@
                   <line x1="8" y1="2" x2="8" y2="18" />
                   <line x1="16" y1="6" x2="16" y2="22" />
                 </svg>
-                แผนที่ย่านวัฒนธรรม เทศบาลเมืองพนัสนิคม (อ้างอิง บ้าน • สาน • ใจ)
+                <span data-i18n="mapCanvasTitle">แผนที่ย่านวัฒนธรรม เทศบาลเมืองพนัสนิคม (อ้างอิง บ้าน • สาน • ใจ)</span>
               </span>
-              <span style="color:var(--gold-light);font-size:0.78rem;">คลิกหมุด หรือสลับดูผังรายย่าน</span>
+              <span style="color:var(--gold-light);font-size:0.78rem;" data-i18n="mapCanvasHint">คลิกหมุด หรือสลับดูผังรายย่าน</span>
             </div>
 
             <!-- Baan San Jai Board View Switcher -->
             <div class="map-board-tabs" id="map-board-tabs" role="tablist" aria-label="เลือกมุมมองแผนที่บ้านสานใจ">
-              <button type="button" class="map-board-tab active" data-map-board="interactive" role="tab" aria-selected="true">🗺️ Interactive 4 ย่าน</button>
-              <button type="button" class="map-board-tab" data-map-board="oldtown" role="tab" aria-selected="false">ผังเมืองเก่าฯ (47 จุด)</button>
-              <button type="button" class="map-board-tab" data-map-board="engkor" role="tab" aria-selected="false">ผังเอ็งกอ (11 จุด)</button>
-              <button type="button" class="map-board-tab" data-map-board="basketry" role="tab" aria-selected="false">ผังจักสาน (13 จุด)</button>
-              <button type="button" class="map-board-tab" data-map-board="food" role="tab" aria-selected="false">ผังพนัสชวนชิม (104 ร้าน)</button>
+              <button type="button" class="map-board-tab active" data-map-board="interactive" role="tab" aria-selected="true" data-i18n="mapTabInteractive">🗺️ Interactive 4 ย่าน</button>
+              <button type="button" class="map-board-tab" data-map-board="oldtown" role="tab" aria-selected="false" data-i18n="mapTabOldtown">ผังเมืองเก่าฯ (47 จุด)</button>
+              <button type="button" class="map-board-tab" data-map-board="engkor" role="tab" aria-selected="false" data-i18n="mapTabEngkor">ผังเอ็งกอ (11 จุด)</button>
+              <button type="button" class="map-board-tab" data-map-board="basketry" role="tab" aria-selected="false" data-i18n="mapTabBasketry">ผังจักสาน (13 จุด)</button>
+              <button type="button" class="map-board-tab" data-map-board="food" role="tab" aria-selected="false" data-i18n="mapTabFood">ผังพนัสชวนชิม (104 ร้าน)</button>
             </div>
 
             <!-- Mode 1: Interactive Pin Map layered directly on Baan San Jai 4-District Map -->
@@ -309,15 +315,15 @@
               <div class="map-board-viewer-bar">
                 <span id="map-board-caption">ผังเจาะลึกย่านเมืองเก่าสร้างสรรค์ (47 หมุดหมาย) — เอกสารโครงการบ้าน • สาน • ใจ</span>
                 <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-                  <button type="button" class="btn btn-navy btn-sm" id="map-board-zoom-btn">🔍 ขยายเต็มจอ</button>
-                  <button type="button" class="btn btn-outline btn-sm" id="map-board-back-btn">กลับสู่แผนที่หมุด Interactive</button>
+                  <button type="button" class="btn btn-navy btn-sm" id="map-board-zoom-btn" data-i18n="mapZoomBtn">🔍 ขยายเต็มจอ</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="map-board-back-btn" data-i18n="mapBackBtn">กลับสู่แผนที่หมุด Interactive</button>
                 </div>
               </div>
             </div>
 
             <div class="map-credit-strip">
-              <span>📍 แผนที่เดินเมืองอ้างอิงจากเอกสารในพื้นที่ โครงการ <strong>บ้าน • สาน • ใจ พนัสนิคม (คุณเบียร์)</strong></span>
-              <button type="button" class="map-zoom-link" id="map-open-full-overview">ดูแผนที่เต็มจอ ↗</button>
+              <span data-i18n-html="mapCreditHtml">📍 แผนที่เดินเมืองอ้างอิงจากเอกสารในพื้นที่ โครงการ <strong>บ้าน • สาน • ใจ พนัสนิคม (คุณเบียร์)</strong></span>
+              <button type="button" class="map-zoom-link" id="map-open-full-overview" data-i18n="mapFullOverview">ดูแผนที่เต็มจอ ↗</button>
             </div>
           </div>
 
@@ -334,9 +340,9 @@
               <ul class="inspector-highlights" id="inspector-highlights"></ul>
               <div class="inspector-time" id="inspector-time"></div>
               <div class="inspector-actions">
-                <button type="button" class="btn btn-navy btn-sm" id="inspector-detail-btn">อ่านเรื่องเล่าเจาะลึก</button>
+                <button type="button" class="btn btn-navy btn-sm" id="inspector-detail-btn" data-i18n="inspectorDetailBtn">อ่านเรื่องเล่าเจาะลึก</button>
                 <button type="button" class="btn btn-outline btn-sm" id="inspector-trip-btn">+ เพิ่มลงทริปของฉัน</button>
-                <a class="btn btn-outline btn-sm" id="inspector-maps-link" href="#" target="_blank" rel="noopener noreferrer">เปิดแผนที่นำทาง</a>
+                <a class="btn btn-outline btn-sm" id="inspector-maps-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="inspectorMapsBtn">เปิดแผนที่นำทาง</a>
               </div>
             </div>
           </article>
@@ -352,9 +358,9 @@
     <section class="section section-sand" id="districts-explorer">
       <div class="container">
         <div class="section-header reveal">
-          <div class="eyebrow">✦ 4 CULTURAL DISTRICTS OF PHANAT NIKHOM</div>
-          <h2 class="section-title">เจาะลึกเรื่องเล่าครบทั้ง 4 ย่านอัตลักษณ์</h2>
-          <p class="section-desc">
+          <div class="eyebrow" data-i18n="districtsEyebrow">✦ 4 CULTURAL DISTRICTS OF PHANAT NIKHOM</div>
+          <h2 class="section-title" data-i18n="districtsTitle">เจาะลึกเรื่องเล่าครบทั้ง 4 ย่านอัตลักษณ์</h2>
+          <p class="section-desc" data-i18n="districtsDesc">
             เลือกย่านที่ต้องการสำรวจเพื่ออ่านประวัติศาสตร์ ภูมิปัญญาท้องถิ่น ภาพประกอบจากการลงพื้นที่
             แนวคิดผลิตภัณฑ์สร้างสรรค์ และจุดเช็กอินห้ามพลาดของแต่ละย่าน
           </p>
@@ -376,9 +382,9 @@
     <section class="section" id="field-reports">
       <div class="container">
         <div class="section-header reveal">
-          <div class="eyebrow">✦ PUBLIC FIELDWORK REPORTS</div>
-          <h2 class="section-title">รายงานการลงพื้นที่ภาคสนาม (ฉบับสาธารณะ)</h2>
-          <p class="section-desc">
+          <div class="eyebrow" data-i18n="reportsEyebrow">✦ PUBLIC FIELDWORK REPORTS</div>
+          <h2 class="section-title" data-i18n="reportsTitle">รายงานการลงพื้นที่ภาคสนาม (ฉบับสาธารณะ)</h2>
+          <p class="section-desc" data-i18n="reportsDesc">
             บันทึกการทำงานจริงของเยาวชนนักสื่อสารวัฒนธรรม SEED Thailand ร่วมกับปราชญ์ชาวบ้าน
             ครูแกนนำ และผู้ประกอบการในอำเภอพนัสนิคม เพื่อถ่ายทอดข้อค้นพบทางวัฒนธรรมและบทเรียนชุมชนอย่างโปร่งใส
           </p>
@@ -387,7 +393,7 @@
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
               <path d="m9 12 2 2 4-4" />
             </svg>
-            <span>เนื้อหาเปิดเผยเพื่อสาธารณะ — คัดเฉพาะข้อมูลวัฒนธรรม การลงพื้นที่ และบทเรียนชุมชน</span>
+            <span data-i18n="reportsNotice">เนื้อหาเปิดเผยเพื่อสาธารณะ — คัดเฉพาะข้อมูลวัฒนธรรม การลงพื้นที่ และบทเรียนชุมชน</span>
           </div>
         </div>
 
@@ -404,16 +410,16 @@
       <div class="container">
         <div class="quiz-shell reveal">
           <div>
-            <div class="eyebrow">✦ INTERACTIVE CHALLENGE</div>
-            <h2 class="section-title">เกมทายเรื่องน่ารู้ “คนพนัสตัวจริง!”</h2>
-            <p class="section-desc" style="margin-bottom:1.35rem;">
+            <div class="eyebrow" data-i18n="quizEyebrow">✦ INTERACTIVE CHALLENGE</div>
+            <h2 class="section-title" data-i18n="quizTitle">เกมทายเรื่องน่ารู้ “คนพนัสตัวจริง!”</h2>
+            <p class="section-desc" style="margin-bottom:1.35rem;" data-i18n-html="quizDescHtml">
               ได้รับแรงบันดาลใจจากคลิปไวรัลยอดนิยมของทีม PhanatVibes อย่าง
               <em>“คนพนัสตัวจริง ต้องรู้จักคำเหล่านี้”</em> และ <em>“ร้านนี้เปิดมาแล้วกี่ปีกันนะ?”</em>
               มาลองทดสอบความรู้ทั้ง 4 ย่านของพนัสนิคมใน 5 คำถามสนุก ๆ พร้อมเกร็ดความรู้จริงจากการลงพื้นที่!
             </p>
             <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
-              <span class="meta-chip" style="background:rgba(255,255,255,0.12);color:#fff;">5 คำถามครบ 4 ย่าน</span>
-              <span class="meta-chip" style="background:rgba(255,255,255,0.12);color:var(--gold-light);">เฉลยเกร็ดวัฒนธรรมทันที</span>
+              <span class="meta-chip" style="background:rgba(255,255,255,0.12);color:#fff;" data-i18n="quizChip1">5 คำถามครบ 4 ย่าน</span>
+              <span class="meta-chip" style="background:rgba(255,255,255,0.12);color:var(--gold-light);" data-i18n="quizChip2">เฉลยเกร็ดวัฒนธรรมทันที</span>
             </div>
           </div>
 
@@ -431,16 +437,16 @@
       <div class="container">
         <div class="media-teaser-header reveal">
           <div class="section-header" style="margin-bottom:0;">
-            <div class="eyebrow">✦ MEDIA ARCHIVE • คลังภาพ/วิดีโอพนัสนิคม</div>
-            <h2 class="section-title">คลังภาพ/วิดีโอ เล่าเรื่องพนัสนิคมครบทั้ง 4 ย่าน</h2>
-            <p class="section-desc">
+            <div class="eyebrow" data-i18n="galleryEyebrow">✦ MEDIA ARCHIVE • คลังภาพ/วิดีโอพนัสนิคม</div>
+            <h2 class="section-title" data-i18n="galleryTitle">คลังภาพ/วิดีโอ เล่าเรื่องพนัสนิคมครบทั้ง 4 ย่าน</h2>
+            <p class="section-desc" data-i18n-html="galleryDescHtml">
               รวมผลงานวิดีโอสั้นวัฒนธรรมทั้งหมดและภาพถ่ายกว่า <strong>100+ ภาพ (ย่านละ 25+ ภาพ)</strong>
               สามารถนำภาพไปใช้ได้ฟรี โดยระบุเครดิตว่า <strong>“ภาพจากเครือข่ายเยาวชน SEED Thailand และเพจบ้านสานใจ”</strong>
             </p>
           </div>
           <div class="media-teaser-cta">
             <a class="btn btn-navy" href="media.html" target="_blank" rel="noopener noreferrer">
-              <span>เปิดคลังภาพ/วิดีโอทั้งหมด (แถบใหม่)</span>
+              <span data-i18n="galleryOpenFullBtn">เปิดคลังภาพ/วิดีโอทั้งหมด (แถบใหม่)</span>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path d="M7 17 17 7M7 7h10v10" />
               </svg>
@@ -448,23 +454,16 @@
           </div>
         </div>
 
-        <div class="gallery-filters reveal" id="gallery-filters" role="group" aria-label="กรองภาพตามย่าน">
-          <button type="button" class="filter-chip active" data-gallery-filter="all">ทั้งหมด</button>
-          <button type="button" class="filter-chip" data-gallery-filter="oldtown">ย่านเมืองเก่าสร้างสรรค์</button>
-          <button type="button" class="filter-chip" data-gallery-filter="engkor">ย่านวัฒนธรรมถนนเอ็งกอ</button>
-          <button type="button" class="filter-chip" data-gallery-filter="basketry">ย่านตลาดจักสาน</button>
-          <button type="button" class="filter-chip" data-gallery-filter="food">ย่านพนัสชวนชิม</button>
-          <button type="button" class="filter-chip" data-gallery-filter="field">เบื้องหลังการลงพื้นที่</button>
-        </div>
+        <div class="gallery-filters reveal" id="gallery-filters" role="group" aria-label="กรองภาพตามย่าน"></div>
 
         <div class="gallery-grid reveal" id="gallery-grid"></div>
 
         <div class="media-credit-banner reveal">
           <div>
-            <strong>📸 เปิดให้ดาวน์โหลดและนำภาพไปใช้ได้ฟรี</strong>
-            <p>ชมวิดีโอสั้นที่ผลิตทั้งหมดครบทุกคลิป พร้อมภาพถ่ายพนัสนิคมมากกว่า 100 ภาพแยกตาม 4 ย่าน — กรุณาระบุเครดิต: <strong>ภาพจากเครือข่ายเยาวชน SEED Thailand และเพจบ้านสานใจ</strong></p>
+            <strong data-i18n="galleryCreditTitle">📸 เปิดให้ดาวน์โหลดและนำภาพไปใช้ได้ฟรี</strong>
+            <p data-i18n-html="galleryCreditDescHtml">ชมวิดีโอสั้นที่ผลิตทั้งหมดครบทุกคลิป พร้อมภาพถ่ายพนัสนิคมมากกว่า 100 ภาพแยกตาม 4 ย่าน — กรุณาระบุเครดิต: <strong>ภาพจากเครือข่ายเยาวชน SEED Thailand และเพจบ้านสานใจ</strong></p>
           </div>
-          <a class="btn btn-primary" href="media.html" target="_blank" rel="noopener noreferrer">เข้าสู่คลังภาพ/วิดีโอฉบับเต็ม ↗</a>
+          <a class="btn btn-primary" href="media.html" target="_blank" rel="noopener noreferrer" data-i18n="galleryCreditBtn">เข้าสู่คลังภาพ/วิดีโอฉบับเต็ม ↗</a>
         </div>
       </div>
     </section>
@@ -477,9 +476,9 @@
     <section class="section" id="newsletter-connect">
       <div class="container">
         <div class="section-header centered reveal">
-          <div class="eyebrow">✦ STAY CONNECTED WITH PHANAT NIKHOM</div>
-          <h2 class="section-title">ลงทะเบียนรับข่าวสารจากพนัสนิคม &amp; ติดตามคณะทำงาน</h2>
-          <p class="section-desc">
+          <div class="eyebrow" data-i18n="connectEyebrow">✦ STAY CONNECTED WITH PHANAT NIKHOM</div>
+          <h2 class="section-title" data-i18n="connectTitle">ลงทะเบียนรับข่าวสารจากพนัสนิคม &amp; ติดตามคณะทำงาน</h2>
+          <p class="section-desc" data-i18n-html="connectDescHtml">
             ไม่พลาดปฏิทินเทศกาลเอ็งกอ งานไหว้พระจันทร์ ลายแทงร้านเด็ด และเรื่องราวใหม่ ๆ จากการลงพื้นที่
             พร้อมติดตามคอนเทนต์อัปเดตสดใหม่จากคณะทำงานได้ที่ IG และ FB <strong>SEED Stories</strong>
           </p>
@@ -489,16 +488,16 @@
           <!-- Left: Email Newsletter Subscription Form -->
           <div class="newsletter-card">
             <div class="eyebrow" style="margin-bottom:0.35rem;">✉ NEWSLETTER</div>
-            <h3 style="margin:0 0 0.45rem;font-family:var(--font-serif);font-size:1.45rem;color:var(--ink-navy);">
+            <h3 style="margin:0 0 0.45rem;font-family:var(--font-serif);font-size:1.45rem;color:var(--ink-navy);" data-i18n="newsHeading">
               ลงทะเบียนรับข่าวสารจากพนัสนิคม
             </h3>
-            <p style="margin:0;font-size:0.93rem;color:var(--ink-muted);">
+            <p style="margin:0;font-size:0.93rem;color:var(--ink-muted);" data-i18n="newsDesc">
               กรอกอีเมลของคุณเพื่อรับจดหมายข่าววัฒนธรรม เส้นทางเดินเมือง และประกาศกิจกรรมสาธารณะในอำเภอพนัสนิคม
             </p>
 
             <form class="newsletter-form" id="newsletter-form" novalidate>
               <div class="form-field">
-                <label for="newsletter-email">อีเมลของคุณ (Email) <span style="color:var(--vermilion)">*</span></label>
+                <label for="newsletter-email"><span data-i18n="newsEmailLabel">อีเมลของคุณ (Email)</span> <span style="color:var(--vermilion)">*</span></label>
                 <input
                   class="form-input"
                   id="newsletter-email"
@@ -514,7 +513,7 @@
               </div>
 
               <div class="form-field">
-                <label for="newsletter-name">ชื่อเล่นหรือชื่อเรียก (ไม่บังคับ)</label>
+                <label for="newsletter-name" data-i18n="newsNameLabel">ชื่อเล่นหรือชื่อเรียก (ไม่บังคับ)</label>
                 <input
                   class="form-input"
                   id="newsletter-name"
@@ -522,43 +521,44 @@
                   type="text"
                   autocomplete="name"
                   placeholder="เช่น คุณพลอย / นักเดินทางสายวัฒนธรรม"
+                  data-i18n-placeholder="newsNamePlaceholder"
                 />
               </div>
 
               <fieldset style="border:0;padding:0;margin:0;">
-                <legend class="interest-legend">เลือกหัวข้อข่าวสารที่สนใจ (เลือกได้มากกว่า 1 ข้อ)</legend>
+                <legend class="interest-legend" data-i18n="newsInterestLegend">เลือกหัวข้อข่าวสารที่สนใจ (เลือกได้มากกว่า 1 ข้อ)</legend>
                 <div class="interest-chips">
                   <label class="interest-checkbox">
                     <input type="checkbox" name="interest" value="ย่านเมืองเก่าสร้างสรรค์" checked />
-                    <span>🏛️ ย่านเมืองเก่าสร้างสรรค์</span>
+                    <span data-i18n="newsInt1">🏛️ ย่านเมืองเก่าสร้างสรรค์</span>
                   </label>
                   <label class="interest-checkbox">
                     <input type="checkbox" name="interest" value="ย่านวัฒนธรรมถนนเอ็งกอ" checked />
-                    <span>🎭 ถนนเอ็งกอ &amp; เทศกาล</span>
+                    <span data-i18n="newsInt2">🎭 ถนนเอ็งกอ &amp; เทศกาล</span>
                   </label>
                   <label class="interest-checkbox">
                     <input type="checkbox" name="interest" value="ย่านตลาดจักสาน" checked />
-                    <span>🧺 ตลาดจักสาน &amp; เวิร์กชอป</span>
+                    <span data-i18n="newsInt3">🧺 ตลาดจักสาน &amp; เวิร์กชอป</span>
                   </label>
                   <label class="interest-checkbox">
                     <input type="checkbox" name="interest" value="ย่านพนัสชวนชิม" checked />
-                    <span>🍜 พนัสชวนชิม &amp; ร้านตำนาน</span>
+                    <span data-i18n="newsInt4">🍜 พนัสชวนชิม &amp; ร้านตำนาน</span>
                   </label>
                   <label class="interest-checkbox">
                     <input type="checkbox" name="interest" value="รายงานการลงพื้นที่เยาวชน" />
-                    <span>📝 รายงานลงพื้นที่ภาคสนาม</span>
+                    <span data-i18n="newsInt5">📝 รายงานลงพื้นที่ภาคสนาม</span>
                   </label>
                 </div>
               </fieldset>
 
               <button type="submit" class="btn btn-primary" style="width:100%;">
-                <span>ลงทะเบียนรับข่าวสารพนัสนิคม</span>
+                <span data-i18n="newsSubmitBtn">ลงทะเบียนรับข่าวสารพนัสนิคม</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                   <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" />
                 </svg>
               </button>
 
-              <p style="margin:0;font-size:0.78rem;color:var(--ink-muted);">
+              <p style="margin:0;font-size:0.78rem;color:var(--ink-muted);" data-i18n="newsPrivacyNote">
                 * ระบบจะบันทึกข้อมูลการสมัครรับข่าวสารของคุณไว้ในเบราว์เซอร์เพื่อยืนยันสิทธิ์การรับข่าวสารสาธารณะ และจะไม่เปิดเผยอีเมลของคุณแก่บุคคลภายนอก
               </p>
             </form>
@@ -576,12 +576,12 @@
                 </div>
                 <div>
                   <div class="eyebrow" style="color:var(--gold-light);margin-bottom:0.2rem;">FOLLOW THE TEAM</div>
-                  <h3 style="margin:0;font-family:var(--font-serif);font-size:1.4rem;color:#fff;">
+                  <h3 style="margin:0;font-family:var(--font-serif);font-size:1.4rem;color:#fff;" data-i18n="socialHeading">
                     ติดตามคณะทำงาน SEED Stories
                   </h3>
                 </div>
               </div>
-              <p style="margin:0.85rem 0 0;font-size:0.92rem;color:rgba(255,255,255,0.82);">
+              <p style="margin:0.85rem 0 0;font-size:0.92rem;color:rgba(255,255,255,0.82);" data-i18n-html="socialDescHtml">
                 รับชมคลิปสั้น บทสัมภาษณ์ปราชญ์ชุมชน ภาพบรรยากาศการลงพื้นที่ และโปรเจกต์
                 <strong>PhanatVibes</strong> จากทีมเยาวชนนักสื่อสารวัฒนธรรมได้ที่ช่องทางทางการด้านล่าง
               </p>
@@ -600,7 +600,7 @@
                   </span>
                   <div>
                     <div class="social-cta-title">Instagram • SEED Stories</div>
-                    <div class="social-cta-handle">@seed_storiesth — Reels &amp; ภาพเล่าเรื่องพนัสนิคม</div>
+                    <div class="social-cta-handle" data-i18n="socialIgSub">@seed_storiesth — Reels &amp; ภาพเล่าเรื่องพนัสนิคม</div>
                   </div>
                 </div>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -618,7 +618,7 @@
                   </span>
                   <div>
                     <div class="social-cta-title">Facebook • SEED Stories</div>
-                    <div class="social-cta-handle">ข่าวสารกิจกรรม รายงานลงพื้นที่ และภาพชุดฉบับเต็ม</div>
+                    <div class="social-cta-handle" data-i18n="socialFbSub">ข่าวสารกิจกรรม รายงานลงพื้นที่ และภาพชุดฉบับเต็ม</div>
                   </div>
                 </div>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -628,7 +628,7 @@
             </div>
 
             <div>
-              <div style="font-size:0.8rem;font-weight:700;letter-spacing:0.06em;color:var(--gold-light);margin-bottom:0.65rem;text-transform:uppercase;">
+              <div style="font-size:0.8rem;font-weight:700;letter-spacing:0.06em;color:var(--gold-light);margin-bottom:0.65rem;text-transform:uppercase;" data-i18n="socialTopHeading">
                 ผลงานยอดนิยมบน IG &amp; FB ของคณะทำงาน
               </div>
               <div class="social-reels-grid" id="social-reels-grid"></div>
@@ -651,18 +651,18 @@
               <img src="assets/images/logo-phanatvibes.png" alt="โลโก้โครงการ PhanatVibes พนัสนิคม" width="42" height="42" />
             </span>
             <span class="brand-text">
-              <span class="brand-title">พนัสนิคม • PhanatVibes</span>
-              <span class="brand-sub">Living Cultural Heritage Portal</span>
+              <span class="brand-title" style="color:#ffffff;" data-i18n="footerBrandTitle">พนัสนิคม • PhanatVibes</span>
+              <span class="brand-sub" style="color:var(--gold-light);">Living Cultural Heritage Portal</span>
             </span>
           </a>
-          <p style="margin:0;font-size:0.9rem;color:rgba(255,255,255,0.72);max-width:46ch;">
+          <p style="margin:0;font-size:0.9rem;color:rgba(255,255,255,0.72);max-width:46ch;" data-i18n="footerDesc">
             พื้นที่เล่าเรื่องทุนวัฒนธรรมอำเภอพนัสนิคม จังหวัดชลบุรี สำหรับประชาชนทั่วไป นักท่องเที่ยว
             และคนรุ่นใหม่ ดำเนินงานโดยมูลนิธินักศึกษาสถาบันพระปกเกล้าเพื่อสังคม ร่วมกับเครือข่ายเยาวชน SEED Thailand และ SEED Stories
           </p>
         </div>
 
         <div>
-          <h4 class="footer-title">4 ย่านวัฒนธรรมพนัสนิคม</h4>
+          <h4 class="footer-title" data-i18n="footerCol1Title">4 ย่านวัฒนธรรมพนัสนิคม</h4>
           <ul class="footer-links" id="footer-district-links">
             <li><a href="#districts-explorer" data-jump-district="oldtown">01 ย่านเมืองเก่าสร้างสรรค์</a></li>
             <li><a href="#districts-explorer" data-jump-district="engkor">02 ย่านวัฒนธรรมถนนเอ็งกอ</a></li>
@@ -672,27 +672,27 @@
         </div>
 
         <div>
-          <h4 class="footer-title">ติดตามคณะทำงาน &amp; ข้อมูลสาธารณะ</h4>
+          <h4 class="footer-title" data-i18n="footerCol2Title">ติดตามคณะทำงาน &amp; ข้อมูลสาธารณะ</h4>
           <ul class="footer-links">
             <li><a href="https://www.instagram.com/seed_storiesth/" target="_blank" rel="noopener noreferrer">Instagram: SEED Stories (@seed_storiesth)</a></li>
             <li><a href="https://www.facebook.com/profile.php?id=61574645172747" target="_blank" rel="noopener noreferrer">Facebook: SEED Stories</a></li>
-            <li><a href="https://seed-thailand.com" target="_blank" rel="noopener noreferrer">เว็บไซต์เครือข่าย SEED Thailand</a></li>
-            <li><a href="media.html" target="_blank" rel="noopener noreferrer">คลังภาพ/วิดีโอพนัสนิคม (100+ ภาพ &amp; วิดีโอทั้งหมด ↗)</a></li>
-            <li><a href="#field-reports">รายงานการลงพื้นที่ภาคสนาม (ฉบับสาธารณะ)</a></li>
-            <li><a href="#newsletter-connect">ลงทะเบียนรับข่าวสารทาง Email</a></li>
-            <li><button type="button" class="footer-admin-link" id="footer-admin-btn">🔒 ระบบจัดการข้อมูล (แอดมิน)</button></li>
+            <li><a href="https://seed-thailand.com" target="_blank" rel="noopener noreferrer" data-i18n="footerSeedWeb">เว็บไซต์เครือข่าย SEED Thailand</a></li>
+            <li><a href="media.html" target="_blank" rel="noopener noreferrer" data-i18n="footerMediaLink">คลังภาพ/วิดีโอพนัสนิคม (115+ ภาพ &amp; วิดีโอทั้งหมด ↗)</a></li>
+            <li><a href="#field-reports" data-i18n="footerReportsLink">รายงานการลงพื้นที่ภาคสนาม (ฉบับสาธารณะ)</a></li>
+            <li><a href="#newsletter-connect" data-i18n="footerNewsLink">ลงทะเบียนรับข่าวสารทาง Email</a></li>
+            <li><button type="button" class="footer-admin-link" id="footer-admin-btn" data-i18n="footerAdminBtn">🔒 ระบบจัดการข้อมูล (แอดมิน)</button></li>
           </ul>
         </div>
       </div>
 
       <div class="partners-strip">
-        <small>ภาคีเครือข่ายสนับสนุนและดำเนินงาน โครงการพัฒนาเครือข่ายเยาวชนนักสื่อสารวัฒนธรรม อำเภอพนัสนิคม จังหวัดชลบุรี</small>
+        <small data-i18n="footerPartners">ภาคีเครือข่ายสนับสนุนและดำเนินงาน โครงการพัฒนาเครือข่ายเยาวชนนักสื่อสารวัฒนธรรม อำเภอพนัสนิคม จังหวัดชลบุรี</small>
         <img src="assets/images/logo-partners.png" alt="ตราสัญลักษณ์ภาคีเครือข่าย อว. ววน. สกสว. รวพ. บพท. มูลนิธินักศึกษาสถาบันพระปกเกล้าเพื่อสังคม และ SEED Thailand" loading="lazy" />
       </div>
 
       <div class="footer-bottom">
-        <span>© 2569 พนัสนิคม — เมืองเศรษฐกิจวัฒนธรรม | ข้อมูลเปิดสำหรับผู้ใช้ทั่วไป</span>
-        <span>จัดทำเพื่อเผยแพร่มรดกวัฒนธรรมทั้ง 4 ย่านแห่งอำเภอพนัสนิคม จ.ชลบุรี</span>
+        <span data-i18n="footerCopyLeft">© 2569 พนัสนิคม — เมืองเศรษฐกิจวัฒนธรรม | ข้อมูลเปิดสำหรับผู้ใช้ทั่วไป</span>
+        <span data-i18n="footerCopyRight">จัดทำเพื่อเผยแพร่มรดกวัฒนธรรมทั้ง 4 ย่านแห่งอำเภอพนัสนิคม จ.ชลบุรี</span>
       </div>
     </div>
   </footer>
@@ -721,7 +721,7 @@
   <!-- 3. My Trip Planner Modal -->
   <dialog class="app-dialog" id="trip-dialog" aria-labelledby="trip-dialog-title">
     <div class="dialog-head">
-      <h3 id="trip-dialog-title">ทริปเดินเมืองพนัสนิคมของฉัน</h3>
+      <h3 id="trip-dialog-title" data-i18n="tripModalTitle">ทริปเดินเมืองพนัสนิคมของฉัน</h3>
       <button type="button" class="dialog-close" data-close-dialog aria-label="ปิดหน้าต่าง">&times;</button>
     </div>
     <div class="dialog-body" id="trip-dialog-body"></div>
@@ -742,8 +742,8 @@
         <div id="lightbox-caption" style="font-size:0.94rem;"></div>
       </div>
       <div class="lightbox-nav">
-        <button type="button" class="btn btn-glass btn-sm" id="lightbox-prev" aria-label="ภาพก่อนหน้า">← ก่อนหน้า</button>
-        <button type="button" class="btn btn-glass btn-sm" id="lightbox-next" aria-label="ภาพถัดไป">ถัดไป →</button>
+        <button type="button" class="btn btn-glass btn-sm" id="lightbox-prev" aria-label="ภาพก่อนหน้า" data-i18n="lightboxPrev">← ก่อนหน้า</button>
+        <button type="button" class="btn btn-glass btn-sm" id="lightbox-next" aria-label="ภาพถัดไป" data-i18n="lightboxNext">ถัดไป →</button>
       </div>
     </div>
   </dialog>
@@ -818,6 +818,7 @@
 
   <script src="config.js"></script>
   <script src="data.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
