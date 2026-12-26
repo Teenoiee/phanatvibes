@@ -28,7 +28,7 @@ jobs:
           CLOUD_API_URL: ${{ secrets.GAS_API_URL }}
         run: |
           python3 - << 'PY'
-          import datetime, hashlib, json, os, pathlib, re, urllib.parse, urllib.request
+          import datetime, email.utils, hashlib, html, json, os, pathlib, re, urllib.parse, urllib.request
           import xml.etree.ElementTree as ET
 
           ROOT = pathlib.Path(".")
@@ -62,8 +62,32 @@ jobs:
                   by_id[item["id"]] = item
 
           def clean_html(text):
-              t = re.sub(r"<[^>]+>", " ", str(text or ""))
-              return re.sub(r"\s+", " ", t).strip()
+              t = html.unescape(str(text or ""))
+              t = re.sub(r"<br\s*/?>", "\n", t, flags=re.I)
+              t = re.sub(r"</p\s*>", "\n", t, flags=re.I)
+              t = re.sub(r"<[^>]+>", " ", t)
+              t = html.unescape(t)
+              lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in t.splitlines()]
+              return "\n".join(ln for ln in lines if ln).strip()
+
+          def normalize_date(raw_date):
+              val = str(raw_date or "").strip()
+              if not val:
+                  return now_iso
+              try:
+                  dt = datetime.datetime.fromisoformat(val.replace("Z", "+00:00"))
+                  if dt.tzinfo is None:
+                      dt = dt.replace(tzinfo=tz_th)
+                  return dt.astimezone(tz_th).isoformat(timespec="seconds")
+              except Exception:
+                  pass
+              try:
+                  dt = email.utils.parsedate_to_datetime(val)
+                  if dt.tzinfo is None:
+                      dt = dt.replace(tzinfo=datetime.timezone.utc)
+                  return dt.astimezone(tz_th).isoformat(timespec="seconds")
+              except Exception:
+                  return now_iso
 
           def classify_category(text, media_type=""):
               low = str(text or "").lower()
@@ -184,52 +208,105 @@ jobs:
                   print(f"Instagram Graph sync warning: {exc}")
 
           # 3) Sync Official RSS / Atom / JSON Feed Bridges (e.g., RSS.app / FetchRSS / Make)
+          def extract_xml_image(node, raw_html_fields):
+              for child in node.iter():
+                  tag_low = child.tag.lower()
+                  if tag_low.endswith("enclosure") or tag_low.endswith("content") or tag_low.endswith("thumbnail"):
+                      u = (child.attrib.get("url") or "").strip()
+                      if u and (u.startswith("http://") or u.startswith("https://")):
+                          mtype = (child.attrib.get("type") or "").lower()
+                          if not mtype or mtype.startswith("image/") or tag_low.endswith("thumbnail") or any(ext in u.lower() for ext in (".jpg", ".jpeg", ".png", ".webp")):
+                              return html.unescape(u)
+              for raw_h in raw_html_fields:
+                  if not raw_h:
+                      continue
+                  m_img = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', raw_h, flags=re.I)
+                  if m_img:
+                      return html.unescape(m_img.group(1).strip())
+              return ""
+
+          def find_child_text(node, local_names):
+              for child in list(node):
+                  local = child.tag.split("}", 1)[-1].lower()
+                  if local in local_names and child.text:
+                      return child.text
+              return ""
+
           def sync_rss_feed(rss_url, platform):
-              nonlocal added_or_updated
+              global added_or_updated
               if not rss_url:
+                  print(f"RSS feed URL not configured for {platform}; skipping.")
                   return
               try:
-                  req = urllib.request.Request(rss_url, headers={"User-Agent": "PhanatVibes-NewsSync/1.0"})
+                  req = urllib.request.Request(
+                      rss_url,
+                      headers={
+                          "User-Agent": "Mozilla/5.0 (compatible; PhanatVibes-NewsSync/1.0; +https://phanatvibes.com)",
+                          "Accept": "application/rss+xml, application/atom+xml, application/feed+json, application/xml, application/json, text/xml;q=0.9, */*;q=0.8",
+                      },
+                  )
                   with urllib.request.urlopen(req, timeout=25) as r:
+                      content_type = (r.headers.get("Content-Type") or "").lower()
                       raw = r.read().decode("utf-8", "replace")
-                  if raw.lstrip().startswith("{"):
+
+                  stripped = raw.lstrip()
+                  count_pf = 0
+
+                  if stripped.startswith("{"):
                       data = json.loads(raw)
-                      for it in data.get("items") or []:
-                          link = it.get("url") or it.get("id") or ""
-                          txt = clean_html(it.get("content_text") or it.get("content_html") or it.get("title") or "")
+                      for it in (data.get("items") or [])[:30]:
+                          link = (it.get("url") or it.get("external_url") or it.get("id") or "").strip()
+                          raw_title = clean_html(it.get("title") or "")
+                          txt = clean_html(it.get("content_text") or it.get("content_html") or it.get("summary") or raw_title)
                           if not txt:
                               continue
+                          img = (it.get("image") or it.get("banner_image") or "").strip()
+                          if not img:
+                              for att in it.get("attachments") or []:
+                                  if isinstance(att, dict) and att.get("url") and str(att.get("mime_type", "")).startswith("image/"):
+                                      img = att["url"]
+                                      break
                           pid = f"{platform}-rss-{hashlib.sha1((link or txt).encode()).hexdigest()[:12]}"
                           by_id[pid] = {
                               "id": pid,
-                              "title": make_title(it.get("title") or txt, f"SEED Stories • {platform.title()}"),
-                              "excerpt": txt[:240],
+                              "title": make_title(raw_title or txt, f"SEED Stories • {platform.title()}"),
+                              "excerpt": re.sub(r"\s+", " ", txt)[:240],
                               "content": txt,
-                              "category": classify_category(txt),
+                              "category": classify_category(f"{raw_title} {txt}"),
                               "platform": platform,
-                              "districtId": detect_district(txt),
-                              "coverImage": it.get("image") or "assets/images/hero-youth-meeting.jpg",
+                              "districtId": detect_district(f"{raw_title} {txt}"),
+                              "coverImage": img or "assets/images/hero-youth-meeting.jpg",
                               "sourceUrl": link or feed["sources"].get(platform),
                               "author": f"SEED Stories • {platform.title()}",
-                              "publishedAt": it.get("date_published") or now_iso,
+                              "publishedAt": normalize_date(it.get("date_published") or it.get("date_modified")),
                               "featured": False,
                           }
                           added_or_updated += 1
-                  else:
-                      root_xml = ET.fromstring(raw)
-                      for item in root_xml.findall(".//item")[:25]:
-                          title = clean_html(item.findtext("title") or "")
-                          desc = clean_html(item.findtext("description") or "")
-                          link = (item.findtext("link") or "").strip()
-                          pub = (item.findtext("pubDate") or "").strip()
-                          img = ""
-                          enc = item.find("enclosure")
-                          if enc is not None and enc.attrib.get("url"):
-                              img = enc.attrib["url"]
-                          if not img:
-                              m_img = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', item.findtext("description") or "")
-                              if m_img:
-                                  img = m_img.group(1)
+                          count_pf += 1
+                      print(f"Synced {count_pf} item(s) from JSON feed for {platform}")
+                      return
+
+                  if stripped.lower().startswith("<!doctype html") or stripped.lower().startswith("<html"):
+                      print(
+                          f"RSS sync warning ({platform}): URL returned HTML webpage ({content_type}) instead of an RSS/Atom/JSON feed. "
+                          "Please make sure the GitHub Secret contains the RSS/JSON feed URL (e.g., https://rss.app/feeds/....xml or .json) rather than the instagram.com / facebook.com profile URL."
+                      )
+                      return
+
+                  root_xml = ET.fromstring(raw)
+                  rss_items = root_xml.findall(".//item")
+                  atom_entries = [el for el in root_xml.iter() if el.tag.split("}", 1)[-1].lower() == "entry"]
+
+                  if rss_items:
+                      for item in rss_items[:30]:
+                          raw_title = find_child_text(item, {"title"})
+                          raw_desc = find_child_text(item, {"description"})
+                          raw_encoded = find_child_text(item, {"encoded", "content"})
+                          title = clean_html(raw_title)
+                          desc = clean_html(raw_encoded or raw_desc)
+                          link = find_child_text(item, {"link"}).strip()
+                          pub = find_child_text(item, {"pubdate", "date", "published", "updated"}).strip()
+                          img = extract_xml_image(item, [raw_encoded, raw_desc])
                           txt = desc or title
                           if not txt:
                               continue
@@ -237,19 +314,57 @@ jobs:
                           by_id[pid] = {
                               "id": pid,
                               "title": make_title(title or txt, f"SEED Stories • {platform.title()}"),
-                              "excerpt": txt[:240],
+                              "excerpt": re.sub(r"\s+", " ", txt)[:240],
                               "content": txt,
-                              "category": classify_category(txt),
+                              "category": classify_category(f"{title} {txt}"),
                               "platform": platform,
-                              "districtId": detect_district(txt),
+                              "districtId": detect_district(f"{title} {txt}"),
                               "coverImage": img or "assets/images/hero-youth-meeting.jpg",
                               "sourceUrl": link or feed["sources"].get(platform),
                               "author": f"SEED Stories • {platform.title()}",
-                              "publishedAt": pub or now_iso,
+                              "publishedAt": normalize_date(pub),
                               "featured": False,
                           }
                           added_or_updated += 1
-                  print(f"Synced RSS feed for {platform}")
+                          count_pf += 1
+                      print(f"Synced {count_pf} item(s) from RSS XML feed for {platform}")
+                  elif atom_entries:
+                      for entry in atom_entries[:30]:
+                          raw_title = find_child_text(entry, {"title"})
+                          raw_content = find_child_text(entry, {"content", "summary"})
+                          title = clean_html(raw_title)
+                          desc = clean_html(raw_content)
+                          link = ""
+                          for child in list(entry):
+                              if child.tag.split("}", 1)[-1].lower() == "link" and child.attrib.get("href"):
+                                  if child.attrib.get("rel", "alternate") in ("alternate", ""):
+                                      link = child.attrib["href"].strip()
+                                      break
+                          pub = find_child_text(entry, {"published", "updated"}).strip()
+                          img = extract_xml_image(entry, [raw_content])
+                          txt = desc or title
+                          if not txt:
+                              continue
+                          pid = f"{platform}-rss-{hashlib.sha1((link or txt).encode()).hexdigest()[:12]}"
+                          by_id[pid] = {
+                              "id": pid,
+                              "title": make_title(title or txt, f"SEED Stories • {platform.title()}"),
+                              "excerpt": re.sub(r"\s+", " ", txt)[:240],
+                              "content": txt,
+                              "category": classify_category(f"{title} {txt}"),
+                              "platform": platform,
+                              "districtId": detect_district(f"{title} {txt}"),
+                              "coverImage": img or "assets/images/hero-youth-meeting.jpg",
+                              "sourceUrl": link or feed["sources"].get(platform),
+                              "author": f"SEED Stories • {platform.title()}",
+                              "publishedAt": normalize_date(pub),
+                              "featured": False,
+                          }
+                          added_or_updated += 1
+                          count_pf += 1
+                      print(f"Synced {count_pf} item(s) from Atom XML feed for {platform}")
+                  else:
+                      print(f"RSS sync warning ({platform}): XML parsed cleanly but contained 0 <item>/<entry> nodes.")
               except Exception as exc:
                   print(f"RSS sync warning ({platform}): {exc}")
 

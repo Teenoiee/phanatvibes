@@ -224,7 +224,7 @@
     host.innerHTML = `
       <article class="news-featured-card">
         <div class="news-featured-media">
-          <img src="${escapeHtml(a.coverImage || "assets/images/hero-youth-meeting.jpg")}" alt="${escapeHtml(a.titleLoc)}" />
+          <img src="${escapeHtml(a.coverImage || "assets/images/hero-youth-meeting.jpg")}" alt="${escapeHtml(a.titleLoc)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/images/hero-youth-meeting.jpg';" />
           <span class="news-platform-badge is-${escapeHtml(a.platform || "instagram")}">${escapeHtml(platformLabel(a.platform))}</span>
         </div>
         <div class="news-featured-copy">
@@ -325,7 +325,7 @@
         return `
           <article class="news-card">
             <div class="news-card-media" data-read-article="${escapeHtml(a.id)}" role="button" tabindex="0">
-              <img src="${escapeHtml(a.coverImage || "assets/images/hero-youth-meeting.jpg")}" alt="${escapeHtml(a.titleLoc)}" loading="lazy" />
+              <img src="${escapeHtml(a.coverImage || "assets/images/hero-youth-meeting.jpg")}" alt="${escapeHtml(a.titleLoc)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/images/hero-youth-meeting.jpg';" />
               <span class="news-platform-badge is-${escapeHtml(a.platform || "instagram")}">${escapeHtml(a.platform === "facebook" ? "Facebook" : "Instagram")}</span>
             </div>
             <div class="news-card-body">
@@ -383,7 +383,7 @@
 
     bodyEl.innerHTML = `
       <figure style="margin:0 0 1.15rem;">
-        <img src="${escapeHtml(a.coverImage || "assets/images/hero-youth-meeting.jpg")}" alt="${escapeHtml(a.titleLoc)}" style="width:100%;max-height:360px;object-fit:cover;border-radius:16px;" />
+        <img src="${escapeHtml(a.coverImage || "assets/images/hero-youth-meeting.jpg")}" alt="${escapeHtml(a.titleLoc)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='assets/images/hero-youth-meeting.jpg';" style="width:100%;max-height:360px;object-fit:cover;border-radius:16px;" />
       </figure>
       <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.85rem;">
         <span class="news-cat-pill">${escapeHtml(categoryLabel(a.category))}</span>
