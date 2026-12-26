@@ -353,7 +353,10 @@
   function initNavigation() {
     const header = document.getElementById("site-header");
     const menuBtn = document.getElementById("menu-toggle");
+    const brandBtn = document.getElementById("brand-menu-trigger");
     const navList = document.getElementById("primary-nav");
+    const backdrop = document.getElementById("nav-backdrop");
+    const mobileMq = window.matchMedia("(max-width: 1080px)");
 
     const onScroll = () => {
       header.classList.toggle("scrolled", window.scrollY > 36);
@@ -361,16 +364,53 @@
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    menuBtn?.addEventListener("click", () => {
-      const open = navList.classList.toggle("is-open");
-      menuBtn.setAttribute("aria-expanded", String(open));
+    const setMenuOpen = (open) => {
+      if (!navList) return;
+      navList.classList.toggle("is-open", open);
+      brandBtn?.classList.toggle("is-menu-open", open);
+      menuBtn?.setAttribute("aria-expanded", String(open));
+      brandBtn?.setAttribute("aria-expanded", String(open));
+      if (backdrop) backdrop.hidden = !open;
+      document.body.classList.toggle("nav-drawer-open", open);
+    };
+
+    const toggleMenu = () => setMenuOpen(!navList?.classList.contains("is-open"));
+
+    menuBtn?.addEventListener("click", toggleMenu);
+
+    // On mobile/tablet (<= 1080px), tapping the top brand/logo opens the page selector drawer
+    brandBtn?.addEventListener("click", (e) => {
+      if (mobileMq.matches) {
+        e.preventDefault();
+        toggleMenu();
+      }
+    });
+
+    backdrop?.addEventListener("click", () => setMenuOpen(false));
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && navList?.classList.contains("is-open")) {
+        setMenuOpen(false);
+      }
     });
 
     navList?.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        navList.classList.remove("is-open");
-        menuBtn?.setAttribute("aria-expanded", "false");
-      });
+      link.addEventListener("click", () => setMenuOpen(false));
+    });
+
+    document.getElementById("mobile-trip-btn")?.addEventListener("click", () => {
+      setMenuOpen(false);
+      renderTripDialog();
+      document.getElementById("trip-dialog")?.showModal();
+    });
+
+    document.getElementById("mobile-admin-btn")?.addEventListener("click", () => {
+      setMenuOpen(false);
+      openAdminEntry();
+    });
+
+    mobileMq.addEventListener?.("change", (ev) => {
+      if (!ev.matches) setMenuOpen(false);
     });
 
     const sections = Array.from(document.querySelectorAll("main section[id]"));
@@ -1449,8 +1489,11 @@
      7. Personal 1-Day Trip Planner ("ทริปพนัสนิคมของฉัน")
      ------------------------------------------------------------------------ */
   function updateTripCounter() {
+    const count = String(state.tripSpotIds.length);
     const el = document.getElementById("trip-count");
-    if (el) el.textContent = String(state.tripSpotIds.length);
+    if (el) el.textContent = count;
+    const mobEl = document.getElementById("mobile-trip-count");
+    if (mobEl) mobEl.textContent = count;
   }
 
   function toggleTripSpot(spotId) {

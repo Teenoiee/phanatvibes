@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="icon" type="image/png" href="assets/images/logo-phanatvibes.png" />
-  <link rel="stylesheet" href="styles.css?v=20261226-d1" />
+  <link rel="stylesheet" href="styles.css?v=20261226-mob" />
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipLink">ข้ามไปยังเนื้อหาหลัก</a>
@@ -22,18 +22,25 @@
        ==================================================================== -->
   <header class="site-header" id="site-header">
     <div class="container nav-inner">
-      <a class="brand" href="#top" aria-label="พนัสนิคม หน้าแรก">
+      <a class="brand" id="brand-menu-trigger" href="#top" aria-label="พนัสนิคม — กดเพื่อเลือกหน้าต่างบนมือถือ" aria-expanded="false" aria-controls="primary-nav">
         <span class="brand-mark">
           <img src="assets/images/logo-phanatvibes.png" alt="โลโก้โครงการ PhanatVibes พนัสนิคม" width="42" height="42" />
         </span>
         <span class="brand-text">
-          <span class="brand-title" data-i18n="brandTitle">พนัสนิคม</span>
+          <span class="brand-title-row">
+            <span class="brand-title" data-i18n="brandTitle">พนัสนิคม</span>
+            <span class="brand-menu-cue" aria-hidden="true">▾</span>
+          </span>
           <span class="brand-sub" data-i18n="brandSub">PhanatVibes • 4 Districts</span>
         </span>
       </a>
 
       <nav aria-label="เมนูหลัก">
         <ul class="nav-links" id="primary-nav">
+          <li class="mobile-nav-only mobile-nav-header">
+            <span data-i18n="mobileMenuTitle">เลือกหน้าต่าง / เมนูนำทาง</span>
+          </li>
+          <li class="mobile-nav-only"><a href="#top" data-i18n="navHome">🏠 หน้าแรก • ภาพรวม</a></li>
           <li><a href="#youth-reels" data-i18n="navReels">คลิปเยาวชน</a></li>
           <li><a href="#interactive-map" data-i18n="navMap">แผนที่ 4 ย่าน</a></li>
           <li><a href="#districts-explorer" data-i18n="navDistricts">4 ย่านวัฒนธรรม</a></li>
@@ -41,6 +48,21 @@
           <li><a href="#cultural-quiz" data-i18n="navQuiz">ทายคำคนพนัส</a></li>
           <li><a href="media.html" target="_blank" rel="noopener noreferrer" data-i18n="navMedia">คลังภาพ/วิดีโอ ↗</a></li>
           <li><a href="#newsletter-connect" data-i18n="navSubscribe">รับข่าวสาร</a></li>
+          <li class="mobile-nav-only"><a href="#visitor-analytics" data-i18n="navAnalytics">📊 สถิติการเข้าชมเว็บไซต์</a></li>
+          <li class="mobile-nav-only mobile-nav-tools">
+            <div class="mobile-drawer-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="mobile-trip-btn">
+                📍 <span data-i18n="navTrip">ทริปของฉัน</span> (<span id="mobile-trip-count">0</span>)
+              </button>
+              <button type="button" class="btn btn-navy btn-sm" id="mobile-admin-btn">
+                🔒 <span data-i18n="navAdmin">แอดมิน</span>
+              </button>
+            </div>
+            <div class="mobile-drawer-socials">
+              <a href="https://www.instagram.com/seed_storiesth/" target="_blank" rel="noopener noreferrer">Instagram • SEED Stories ↗</a>
+              <a href="https://www.facebook.com/profile.php?id=61574645172747" target="_blank" rel="noopener noreferrer">Facebook • SEED Stories ↗</a>
+            </div>
+          </li>
         </ul>
       </nav>
 
@@ -92,6 +114,7 @@
       </div>
     </div>
   </header>
+  <div class="nav-backdrop" id="nav-backdrop" hidden></div>
 
   <main id="main-content">
     <!-- ==================================================================
@@ -705,6 +728,28 @@
         </div>
       </div>
 
+      <div class="research-credit-box" aria-label="คณะผู้จัดทำและหน่วยงานสนับสนุนโครงการวิจัย">
+        <div class="research-credit-content" data-i18n-html="footerResearchCreditHtml">
+          <p class="research-credit-lead">
+            <strong>เว็บไซต์นี้จัดทำโดย นายสิริราช ยานะ</strong> หัวหน้านักวิจัยในพื้นที่พนัสนิคม และคณะทำงานเด็กและเยาวชนในพื้นที่พนัสนิคม
+            และกิจกรรมดังกล่าวเป็นส่วนหนึ่งของโครงการวิจัย <strong>“การพัฒนาเครือข่ายเยาวชนนักสื่อสารวัฒนธรรมเพื่อยกระดับเมืองรองสู่เมืองเศรษฐกิจวัฒนธรรม”</strong>
+            ภายใต้แผนงานเป้าหมายสำคัญ เรื่อง <strong>“ยกระดับเมืองรองสู่เมืองเศรษฐกิจวัฒนธรรม”</strong>
+          </p>
+          <p>
+            <strong>นำทีมขับเคลื่อนโดย</strong> ดร.ธนภณ วัฒนกุล ประธานคณะกรรมการส่งเสริมแผนงานเป้าหมายสำคัญ (Promoting Committee : PC)
+            และ ดร.ถวิลวดี บุรีกุล ผู้อำนวยการแผนงานเชิงกลยุทธ์การนำงานวิจัยและนวัตกรรมไปใช้ประโยชน์และเป้าหมายสำคัญตามยุทธศาสตร์ ววน. (PD)
+            ภายใต้แผนงานเป้าหมายสำคัญเรื่อง “ยกระดับเมืองรองสู่เมืองเศรษฐกิจวัฒนธรรม”
+          </p>
+          <p>
+            <strong>สนับสนุนโดย</strong> กระทรวงการอุดมศึกษา วิทยาศาสตร์ วิจัยและนวัตกรรม (อว.) กองทุนส่งเสริมวิทยาศาสตร์ วิจัยและนวัตกรรม (กองทุน ววน.)
+            หรือ Thailand RISE Fund สำนักงานคณะกรรมการส่งเสริมวิทยาศาสตร์ วิจัยและนวัตกรรม (สกสว.) รวพ. และหน่วยบริหารและจัดการทุนด้านการพัฒนาระดับพื้นที่ (บพท.)
+          </p>
+          <p class="research-credit-org">
+            <strong>ดำเนินงานโดย</strong> มูลนิธินักศึกษาสถาบันพระปกเกล้าเพื่อสังคม และ SEED Thailand
+          </p>
+        </div>
+      </div>
+
       <div class="partners-strip">
         <small data-i18n="footerPartners">ภาคีเครือข่ายสนับสนุนและดำเนินงาน โครงการพัฒนาเครือข่ายเยาวชนนักสื่อสารวัฒนธรรม อำเภอพนัสนิคม จังหวัดชลบุรี</small>
         <img src="assets/images/logo-partners.png" alt="ตราสัญลักษณ์ภาคีเครือข่าย อว. ววน. สกสว. รวพ. บพท. มูลนิธินักศึกษาสถาบันพระปกเกล้าเพื่อสังคม และ SEED Thailand" loading="lazy" />
@@ -873,11 +918,11 @@
   <!-- Toast Live Region -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=20261226-d1"></script>
-  <script src="data.js?v=20261226-d1"></script>
-  <script src="backup-manager.js?v=20261226-d1"></script>
-  <script src="i18n.js?v=20261226-d1"></script>
-  <script src="security-analytics.js?v=20261226-d1"></script>
-  <script src="app.js?v=20261226-d1"></script>
+  <script src="config.js?v=20261226-mob"></script>
+  <script src="data.js?v=20261226-mob"></script>
+  <script src="backup-manager.js?v=20261226-mob"></script>
+  <script src="i18n.js?v=20261226-mob"></script>
+  <script src="security-analytics.js?v=20261226-mob"></script>
+  <script src="app.js?v=20261226-mob"></script>
 </body>
 </html>

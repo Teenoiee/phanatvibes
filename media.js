@@ -79,22 +79,50 @@
   function initHeader() {
     const header = document.getElementById("site-header");
     const menuBtn = document.getElementById("menu-toggle");
+    const brandBtn = document.getElementById("brand-menu-trigger");
     const navList = document.getElementById("primary-nav");
+    const backdrop = document.getElementById("nav-backdrop");
+    const mobileMq = window.matchMedia("(max-width: 1080px)");
 
     const onScroll = () => header?.classList.toggle("scrolled", window.scrollY > 24);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    menuBtn?.addEventListener("click", () => {
-      const open = navList.classList.toggle("is-open");
-      menuBtn.setAttribute("aria-expanded", String(open));
+    const setMenuOpen = (open) => {
+      if (!navList) return;
+      navList.classList.toggle("is-open", open);
+      brandBtn?.classList.toggle("is-menu-open", open);
+      menuBtn?.setAttribute("aria-expanded", String(open));
+      brandBtn?.setAttribute("aria-expanded", String(open));
+      if (backdrop) backdrop.hidden = !open;
+      document.body.classList.toggle("nav-drawer-open", open);
+    };
+
+    const toggleMenu = () => setMenuOpen(!navList?.classList.contains("is-open"));
+
+    menuBtn?.addEventListener("click", toggleMenu);
+
+    brandBtn?.addEventListener("click", (e) => {
+      if (mobileMq.matches) {
+        e.preventDefault();
+        toggleMenu();
+      }
+    });
+
+    backdrop?.addEventListener("click", () => setMenuOpen(false));
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && navList?.classList.contains("is-open")) {
+        setMenuOpen(false);
+      }
     });
 
     navList?.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => {
-        navList.classList.remove("is-open");
-        menuBtn?.setAttribute("aria-expanded", "false");
-      });
+      a.addEventListener("click", () => setMenuOpen(false));
+    });
+
+    mobileMq.addEventListener?.("change", (ev) => {
+      if (!ev.matches) setMenuOpen(false);
     });
 
     document.getElementById("copy-credit-btn")?.addEventListener("click", copyCredit);

@@ -44,6 +44,9 @@
       brandSub: "PhanatVibes • 4 Districts",
       brandSubMedia: "คลังภาพ/วิดีโอ • Media Archive",
       navReels: "คลิปเยาวชน",
+      mobileMenuTitle: "เลือกหน้าต่าง / เมนูนำทาง",
+      navHome: "🏠 หน้าแรก • ภาพรวม",
+      navAnalytics: "📊 สถิติการเข้าชมเว็บไซต์",
       navMap: "แผนที่ 4 ย่าน",
       navDistricts: "4 ย่านวัฒนธรรม",
       navReports: "รายงานลงพื้นที่",
@@ -216,6 +219,11 @@
       adminRecoveryPlaceholder: "กรอกรหัสสำรองเพื่อกู้คืนระบบ",
       adminRecoverBtn: "🔑 กู้คืนและเปิดระบบแอดมิน",
       footerPartners: "ภาคีเครือข่ายสนับสนุนและดำเนินงาน โครงการพัฒนาเครือข่ายเยาวชนนักสื่อสารวัฒนธรรม อำเภอพนัสนิคม จังหวัดชลบุรี",
+      footerResearchCreditHtml:
+        '<p class="research-credit-lead"><strong>เว็บไซต์นี้จัดทำโดย นายสิริราช ยานะ</strong> หัวหน้านักวิจัยในพื้นที่พนัสนิคม และคณะทำงานเด็กและเยาวชนในพื้นที่พนัสนิคม และกิจกรรมดังกล่าวเป็นส่วนหนึ่งของโครงการวิจัย <strong>“การพัฒนาเครือข่ายเยาวชนนักสื่อสารวัฒนธรรมเพื่อยกระดับเมืองรองสู่เมืองเศรษฐกิจวัฒนธรรม”</strong> ภายใต้แผนงานเป้าหมายสำคัญ เรื่อง <strong>“ยกระดับเมืองรองสู่เมืองเศรษฐกิจวัฒนธรรม”</strong></p>' +
+        '<p><strong>นำทีมขับเคลื่อนโดย</strong> ดร.ธนภณ วัฒนกุล ประธานคณะกรรมการส่งเสริมแผนงานเป้าหมายสำคัญ (Promoting Committee : PC) และ ดร.ถวิลวดี บุรีกุล ผู้อำนวยการแผนงานเชิงกลยุทธ์การนำงานวิจัยและนวัตกรรมไปใช้ประโยชน์และเป้าหมายสำคัญตามยุทธศาสตร์ ววน. (PD) ภายใต้แผนงานเป้าหมายสำคัญเรื่อง “ยกระดับเมืองรองสู่เมืองเศรษฐกิจวัฒนธรรม”</p>' +
+        '<p><strong>สนับสนุนโดย</strong> กระทรวงการอุดมศึกษา วิทยาศาสตร์ วิจัยและนวัตกรรม (อว.) กองทุนส่งเสริมวิทยาศาสตร์ วิจัยและนวัตกรรม (กองทุน ววน.) หรือ Thailand RISE Fund สำนักงานคณะกรรมการส่งเสริมวิทยาศาสตร์ วิจัยและนวัตกรรม (สกสว.) รวพ. และหน่วยบริหารและจัดการทุนด้านการพัฒนาระดับพื้นที่ (บพท.)</p>' +
+        '<p class="research-credit-org"><strong>ดำเนินงานโดย</strong> มูลนิธินักศึกษาสถาบันพระปกเกล้าเพื่อสังคม และ SEED Thailand</p>',
       footerCopyLeft: "© 2569 พนัสนิคม — เมืองเศรษฐกิจวัฒนธรรม | ข้อมูลเปิดสำหรับผู้ใช้ทั่วไป",
       footerCopyRight: "จัดทำเพื่อเผยแพร่มรดกวัฒนธรรมทั้ง 4 ย่านแห่งอำเภอพนัสนิคม จ.ชลบุรี",
       spotModalHighlights: "ไฮไลต์ที่ไม่ควรพลาด",
@@ -283,6 +291,9 @@
       brandSub: "PhanatVibes • 4 Districts",
       brandSubMedia: "Open Media Archive",
       navReels: "Youth Reels",
+      mobileMenuTitle: "Navigate Pages & Sections",
+      navHome: "🏠 Home • Overview",
+      navAnalytics: "📊 Live Website Analytics",
       navMap: "4-District Map",
       navDistricts: "4 Districts",
       navReports: "Field Reports",
@@ -455,6 +466,11 @@
       adminRecoveryPlaceholder: "Enter backup recovery key",
       adminRecoverBtn: "🔑 Restore & Unlock Admin",
       footerPartners: "Supporting Partners & Network — Phanat Nikhom Youth Cultural Communicators Project, Chonburi",
+      footerResearchCreditHtml:
+        '<p class="research-credit-lead"><strong>Created by Siriraj Yana</strong>, Lead Area Researcher in Phanat Nikhom, together with the Phanat Nikhom Children &amp; Youth Working Group. This initiative is part of the research project <strong>“Developing a Network of Youth Cultural Communicators to Elevate Secondary Cities into Cultural Economy Cities”</strong> under the Flagship Program <strong>“Elevating Secondary Cities into Cultural Economy Cities.”</strong></p>' +
+        '<p><strong>Program Leadership:</strong> Dr. Thanaphon Watthanakun, Chair of the Promoting Committee (PC), and Dr. Thawilwadee Bureekul, Program Director (PD) for Strategic Research &amp; Innovation Utilization under the SRI Flagship Program “Elevating Secondary Cities into Cultural Economy Cities.”</p>' +
+        '<p><strong>Supported by:</strong> Ministry of Higher Education, Science, Research and Innovation (MHESI), Science, Research and Innovation Promotion Fund (Thailand RISE Fund), Thailand Science Research and Innovation (TSRI), Research &amp; Innovation Utilization Plan (RU), and Program Management Unit on Area Based Development (PMUA).</p>' +
+        '<p class="research-credit-org"><strong>Implemented by:</strong> King Prajadhipok’s Institute Alumni Foundation for Society and SEED Thailand.</p>',
       footerCopyLeft: "© 2026 Phanat Nikhom — Cultural Economy Town | Open Public Information",
       footerCopyRight: "Dedicated to sharing the living heritage of all 4 districts in Phanat Nikhom, Chonburi",
       spotModalHighlights: "Must-See Highlights",
@@ -522,6 +538,9 @@
       brandSub: "PhanatVibes • 四大文化街区",
       brandSubMedia: "开放影像与图库",
       navReels: "青年短视频",
+      mobileMenuTitle: "页面与栏目导航",
+      navHome: "🏠 首页 • 全景概览",
+      navAnalytics: "📊 网站实时访问统计",
       navMap: "漫步地图",
       navDistricts: "四大街区",
       navReports: "调研报告",
@@ -694,6 +713,11 @@
       adminRecoveryPlaceholder: "请输入备用恢复密钥",
       adminRecoverBtn: "🔑 恢复并解锁管理员",
       footerPartners: "联合支持与共建单位 — 泰国春武里府帕那尼空青年文化传播者网络项目",
+      footerResearchCreditHtml:
+        '<p class="research-credit-lead"><strong>本网站由帕那尼空区域首席研究员 Siriraj Yana 先生</strong>及帕那尼空儿童与青年工作团队联合打造。本项目隶属于研究课题<strong>《培育青年文化传播者网络以推动泰国次级城市升级为文化经济名城》</strong>（国家重点战略专项<strong>“推动次级城市升级为文化经济名城”</strong>）。</p>' +
+        '<p><strong>项目领导团队：</strong>重点专项促进委员会主席（PC）Thanaphon Watthanakun 博士，以及国家科研与创新战略成果转化重点专项主任（PD）Thawilwadee Bureekul 博士。</p>' +
+        '<p><strong>支持单位：</strong>泰国高等教育、科学、研究与创新部（MHESI）、泰国科学与创新促进基金（Thailand RISE Fund）、泰国科学研究与创新署（TSRI）、科研成果转化专项（RU）及泰国区域发展项目管理处（PMUA）。</p>' +
+        '<p class="research-credit-org"><strong>执行单位：</strong>泰国国王巴差提朴学院学生社会公益基金会 与 SEED Thailand。</p>',
       footerCopyLeft: "© 2026 帕那尼空 — 文化经济名城 | 公众开放信息平台",
       footerCopyRight: "致力于传播泰国春武里府帕那尼空四大街区活态文化遗产",
       spotModalHighlights: "不可错过的亮点",
