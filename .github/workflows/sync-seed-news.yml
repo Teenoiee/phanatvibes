@@ -89,13 +89,16 @@ jobs:
               except Exception:
                   return now_iso
 
-          def classify_category(text, media_type=""):
+          def classify_category(text, media_type="", link=""):
               low = str(text or "").lower()
-              if any(w in low for w in ["ซานตง", "shandong", "นานาชาติ", "xiaohongshu", "rednote", "จีน", "pr", "แถลงข่าว"]):
+              low_link = str(link or "").lower()
+              if any(w in low for w in ["ซานตง", "shandong", "นานาชาติ", "xiaohongshu", "rednote", "เวทีโลก", "ต่างประเทศ", "แถลงข่าว"]):
                   return "global"
-              if media_type.upper() in ("VIDEO", "REELS") or any(w in low for w in ["reel", "คลิป", "รีวิว", "กี่ปี", "ไวรัล", "ep."]):
+              if media_type.upper() in ("VIDEO", "REELS") or "/reel/" in low_link or "/reels/" in low_link or any(w in low for w in ["คลิปนี้", "คลิป", "รีวิว", "กี่ปี", "ไวรัล", "ep.", "กินอะไรดี", "พามาแวะ", "ชวนชิม"]):
                   return "reel"
-              if any(w in low for w in ["บทความ", "ประวัติ", "ภูมิปัญญา", "สัมภาษณ์", "ปราชญ์", "วิถี", "เล่าเรื่อง"]):
+              if any(w in low for w in ["ประชาสัมพันธ์", "เปิดตัว", "ปิดการจราจร", "ประกาศ", "เชิญชวน"]):
+                  return "news"
+              if any(w in low for w in ["บทความ", "ประวัติ", "ภูมิปัญญา", "มรดกภูมิปัญญา", "สัมภาษณ์", "ปราชญ์", "วิถี", "เล่าเรื่อง", "จุดเริ่มต้น", "ทุนวัฒนธรรม"]):
                   return "article"
               return "news"
 
@@ -273,7 +276,7 @@ jobs:
                               "title": make_title(raw_title or txt, f"SEED Stories • {platform.title()}"),
                               "excerpt": re.sub(r"\s+", " ", txt)[:240],
                               "content": txt,
-                              "category": classify_category(f"{raw_title} {txt}"),
+                              "category": classify_category(f"{raw_title} {txt}", link=link),
                               "platform": platform,
                               "districtId": detect_district(f"{raw_title} {txt}"),
                               "coverImage": img or "assets/images/hero-youth-meeting.jpg",
@@ -317,7 +320,7 @@ jobs:
                               "title": make_title(title or txt, f"SEED Stories • {platform.title()}"),
                               "excerpt": re.sub(r"\s+", " ", txt)[:240],
                               "content": txt,
-                              "category": classify_category(f"{title} {txt}"),
+                              "category": classify_category(f"{title} {txt}", link=link),
                               "platform": platform,
                               "districtId": detect_district(f"{title} {txt}"),
                               "coverImage": img or "assets/images/hero-youth-meeting.jpg",
@@ -352,7 +355,7 @@ jobs:
                               "title": make_title(title or txt, f"SEED Stories • {platform.title()}"),
                               "excerpt": re.sub(r"\s+", " ", txt)[:240],
                               "content": txt,
-                              "category": classify_category(f"{title} {txt}"),
+                              "category": classify_category(f"{title} {txt}", link=link),
                               "platform": platform,
                               "districtId": detect_district(f"{title} {txt}"),
                               "coverImage": img or "assets/images/hero-youth-meeting.jpg",
