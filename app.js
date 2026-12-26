@@ -2285,6 +2285,7 @@
       { id: "quizQuestions", label: "คำถามทายคำ", count: DATA.quizQuestions.length },
       { id: "gallery", label: "คลังภาพ", count: DATA.gallery.length },
       { id: "socialHighlights", label: "ผลงานโซเชียล", count: DATA.socialHighlights.length },
+      { id: "newsArticles", label: "📰 ข่าว/บทความ", count: Array.isArray(window.__PHANAT_ADMIN_NEWS) ? window.__PHANAT_ADMIN_NEWS.length : "Live" },
       { id: "subscribers", label: "อีเมลรับข่าวสาร", count: SUBSCRIBERS.length },
       { id: "dailyBackups", label: "💾 สำรองข้อมูลรายวัน", count: backupInfo.websiteCount + backupInfo.localCount },
       { id: "securityLogs", label: "🛡️ ความปลอดภัย & สถิติ", count: secCount }
@@ -2343,6 +2344,9 @@
         break;
       case "socialHighlights":
         renderAdminSocial(bodyEl);
+        break;
+      case "newsArticles":
+        renderAdminNewsArticles(bodyEl);
         break;
       case "subscribers":
         renderAdminSubscribers(bodyEl);
@@ -2578,6 +2582,161 @@
           applyRestoredBundleToLiveState(restored, `ชุดสำรองบนเว็บไซต์วันที่ ${dateKey}`);
         } catch {
           showToast("⚠️ ไม่สามารถโหลดไฟล์สำรองจากเว็บไซต์ได้");
+        }
+      });
+    });
+  }
+
+  async function renderAdminNewsArticles(host) {
+    host.innerHTML = `<p style="color:var(--ink-muted);padding:1rem;">⏳ กำลังโหลดรายการข่าวและบทความจากฐานข้อมูลเรียลไทม์...</p>`;
+    let articles = [];
+    try {
+      const [feedRes, d1Res] = await Promise.allSettled([
+        fetch(`site-data/news-feed.json?t=${Date.now()}`, { cache: "no-store" }).then((r) => r.json()),
+        HAS_API ? apiGet("getNews") : Promise.resolve({ ok: false, articles: [] })
+      ]);
+      const byId = new Map();
+      if (feedRes.status === "fulfilled" && Array.isArray(feedRes.value?.articles)) {
+        feedRes.value.articles.forEach((a) => byId.set(a.id, { ...a, _source: "site-data" }));
+      }
+      if (d1Res.status === "fulfilled" && d1Res.value?.ok && Array.isArray(d1Res.value.articles)) {
+        d1Res.value.articles.forEach((a) => byId.set(a.id, { ...a, _source: "cloudflare-d1" }));
+      }
+      articles = Array.from(byId.values()).sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")));
+      window.__PHANAT_ADMIN_NEWS = articles;
+    } catch {
+      articles = window.__PHANAT_ADMIN_NEWS || [];
+    }
+
+    host.innerHTML = `
+      <div class="admin-grid-layout">
+        <div class="admin-card">
+          <h4>📰 เพิ่มข่าว / บทความใหม่ลงหน้า news.html (เรียลไทม์)</h4>
+          <p class="admin-helper" style="margin-bottom:0.75rem;">
+            ข่าวที่เพิ่มที่นี่จะขึ้นแสดงบนหน้า <a href="news.html" target="_blank">news.html</a> ทันทีทุกอุปกรณ์ผ่าน Cloudflare D1 และซิงก์เข้าชุดข่าวอัตโนมัติรอบ 09:00 / 16:00 น. ด้วย
+          </p>
+          <form class="admin-form" id="admin-add-news-form">
+            <div class="form-field">
+              <label>พาดหัวข่าว / ชื่อบทความ (ภาษาไทย) *</label>
+              <input class="form-input" name="title" required placeholder="เช่น SEED Stories พาตะลุยถนนเอ็งกอ..." />
+            </div>
+            <div class="admin-form-row">
+              <div class="form-field">
+                <label>ประเภทข่าว</label>
+                <select class="form-input" name="category">
+                  <option value="news">ข่าวสาร &amp; กิจกรรม</option>
+                  <option value="article">บทความวัฒนธรรม</option>
+                  <option value="reel">รีวิว &amp; วิดีโอสั้น</option>
+                  <option value="global">เวทีนานาชาติ &amp; ประชาสัมพันธ์</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label>แหล่งที่มา (IG / FB)</label>
+                <select class="form-input" name="platform">
+                  <option value="instagram">Instagram • SEED Stories</option>
+                  <option value="facebook">Facebook • SEED Stories</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label>คำโปรยสั้น (Excerpt) *</label>
+              <textarea class="form-input" name="excerpt" rows="2" required placeholder="สรุปเนื้อหาข่าวสั้น ๆ 1–2 ประโยค"></textarea>
+            </div>
+            <div class="form-field">
+              <label>เนื้อหาบทความฉบับเต็ม</label>
+              <textarea class="form-input" name="content" rows="4" placeholder="เนื้อหาข่าวหรือแคปชั่นฉบับเต็มจาก IG/FB SEED Stories"></textarea>
+            </div>
+            <div class="form-field">
+              <label>ลิงก์โพสต์ต้นฉบับ (IG / FB URL)</label>
+              <input class="form-input" name="sourceUrl" type="url" value="https://www.instagram.com/seed_storiesth/" />
+            </div>
+            <div class="form-field">
+              <label>ภาพปกข่าว</label>
+              ${renderImagePickerField("admin-news-img", "assets/images/hero-youth-meeting.jpg")}
+            </div>
+            <label style="display:flex;align-items:center;gap:0.45rem;font-size:0.86rem;font-weight:600;color:var(--ink-navy);">
+              <input type="checkbox" name="featured" /> ปักหมุดเป็นข่าวเด่นด้านบนสุด
+            </label>
+            <button type="submit" class="btn btn-primary btn-sm">เผยแพร่ข่าวขึ้นเว็บไซต์ทันที</button>
+          </form>
+        </div>
+
+        <div class="admin-card">
+          <h4>📋 รายการข่าว &amp; บทความทั้งหมด (${articles.length})</h4>
+          <div class="admin-list">
+            ${
+              articles.length === 0
+                ? `<p style="color:var(--ink-muted);font-size:0.88rem;">ยังไม่มีข่าวในระบบ</p>`
+                : articles
+                    .map(
+                      (a) => `
+                      <div class="admin-list-item">
+                        <img class="admin-item-thumb" src="${escapeHtml(a.coverImage || "assets/images/hero-youth-meeting.jpg")}" alt="" />
+                        <div class="admin-item-info">
+                          <strong>${escapeHtml(a.title)}</strong>
+                          <span>${escapeHtml(a.platform === "facebook" ? "FB" : "IG")} • ${escapeHtml(a.category)} • ${escapeHtml(String(a.publishedAt || "").slice(0, 10))} (${escapeHtml(a._source || "feed")})</span>
+                        </div>
+                        <div class="admin-item-actions">
+                          ${
+                            a._source === "cloudflare-d1"
+                              ? `<button type="button" class="btn btn-danger" data-del-news-id="${escapeHtml(a.id)}">ลบ</button>`
+                              : `<a class="btn btn-edit" href="news.html?article=${encodeURIComponent(a.id)}" target="_blank">ดู</a>`
+                          }
+                        </div>
+                      </div>
+                    `
+                    )
+                    .join("")
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    wireImagePicker("admin-news-img");
+
+    document.getElementById("admin-add-news-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const article = {
+        id: `d1-news-${Date.now().toString(36)}`,
+        title: String(fd.get("title") || "").trim(),
+        excerpt: String(fd.get("excerpt") || "").trim(),
+        content: String(fd.get("content") || "").trim() || String(fd.get("excerpt") || "").trim(),
+        category: String(fd.get("category") || "news"),
+        platform: String(fd.get("platform") || "instagram"),
+        coverImage: String(fd.get("image") || "assets/images/hero-youth-meeting.jpg").trim(),
+        sourceUrl: String(fd.get("sourceUrl") || "https://www.instagram.com/seed_storiesth/").trim(),
+        author: fd.get("platform") === "facebook" ? "SEED Stories • Facebook" : "SEED Stories • Instagram",
+        publishedAt: new Date().toISOString(),
+        featured: Boolean(fd.get("featured"))
+      };
+      if (!article.title) return;
+      try {
+        const res = await apiPost({ action: "saveNewsArticle", passcode: ACTIVE_ADMIN_PASSCODE, article });
+        if (res && res.ok) {
+          showToast("✅ เผยแพร่ข่าวลงหน้า news.html เรียบร้อยแล้ว!");
+          renderAdminNewsArticles(host);
+        } else {
+          showToast("⚠️ บันทึกข่าวไม่สำเร็จ: " + (res?.error || ""));
+        }
+      } catch {
+        showToast("⚠️ เชื่อมต่อ Cloudflare D1 ขัดข้อง");
+      }
+    });
+
+    host.querySelectorAll("[data-del-news-id]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-del-news-id");
+        if (!id) return;
+        try {
+          const res = await apiPost({ action: "deleteNewsArticle", passcode: ACTIVE_ADMIN_PASSCODE, id });
+          if (res && res.ok) {
+            showToast("ลบข่าวออกจากฐานข้อมูลแล้ว");
+            renderAdminNewsArticles(host);
+          }
+        } catch {
+          showToast("⚠️ ลบข่าวไม่สำเร็จ");
         }
       });
     });

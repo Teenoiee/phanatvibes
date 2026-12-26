@@ -664,6 +664,9 @@
     if (document.getElementById("media-video-grid") || /media\.html/i.test(window.location.pathname)) {
       return "media";
     }
+    if (document.getElementById("news-grid") || /news\.html/i.test(window.location.pathname)) {
+      return "news";
+    }
     return "index";
   }
 

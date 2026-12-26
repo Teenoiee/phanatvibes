@@ -39,11 +39,31 @@
     th: {
       pageTitleHome: "พนัสนิคม — เมืองมีชีวิตแห่ง 4 ย่านวัฒนธรรม | Interactive Cultural Portal",
       pageTitleMedia: "คลังภาพ/วิดีโอ พนัสนิคม — 4 ย่านวัฒนธรรม | PhanatVibes",
+      pageTitleNews: "ข่าวสาร & บทความ พนัสนิคม — อัปเดตจาก IG & FB SEED Stories | PhanatVibes",
       skipLink: "ข้ามไปยังเนื้อหาหลัก",
       brandTitle: "พนัสนิคม",
       brandSub: "PhanatVibes • 4 Districts",
       brandSubMedia: "คลังภาพ/วิดีโอ • Media Archive",
+      brandSubNews: "ข่าว & บทความ • SEED Stories",
       navReels: "คลิปเยาวชน",
+      navNews: "ข่าว/บทความ",
+      newsNavFeatured: "ข่าวเด่น",
+      newsNavAll: "ข่าว & บทความทั้งหมด",
+      newsHeroKicker: "SEED STORIES NEWSROOM • อัปเดตทุกวัน 09:00 & 16:00 น.",
+      newsHeroTitleHtml: 'ข่าวสาร &amp; บทความ<br /><span class="hero-gradient-text">SEED Stories พนัสนิคม</span>',
+      newsHeroLead:
+        "รวบรวมข่าวสาร กิจกรรมลงพื้นที่ บทความวัฒนธรรม และรีวิวทุกประเภทจากช่องทาง Instagram และ Facebook SEED Stories พร้อมระบบซิงก์ข่าวสารอัตโนมัติทุกวันเวลา 09:00 น. และ 16:00 น. เพื่อให้เรื่องราวเมืองพนัสสดใหม่อยู่เสมอ",
+      newsSyncBadge: "🔄 ระบบอัปเดตข่าวอัตโนมัติทุกวัน",
+      newsSyncTitle: "ซิงก์ข่าวจาก IG & FB SEED Stories วันละ 2 รอบ",
+      newsSyncDesc:
+        "ระบบดึงข่าวและบทความทุกประเภท (ข่าวกิจกรรม บทความวัฒนธรรม รีวิว และประชาสัมพันธ์) มาแสดงออนไลน์อัตโนมัติเวลา 09:00 น. และ 16:00 น. ของทุกวัน พร้อมเชื่อมฐานข้อมูลแอดมินเรียลไทม์",
+      newsSyncSchedule: "รอบอัปเดต: 09:00 น. และ 16:00 น. (เวลาไทย)",
+      newsSearchPlaceholder: "ค้นหาข่าว บทความ ย่านวัฒนธรรม หรือร้านตำนาน...",
+      newsLoadMore: "ดูข่าวและบทความเพิ่มเติม",
+      newsFooterDesc: "ศูนย์รวมข่าวสาร บทความ และเรื่องราววัฒนธรรมอำเภอพนัสนิคม อัปเดตจากช่องทาง IG และ FB SEED Stories ทุกวันเวลา 09:00 น. และ 16:00 น.",
+      newsFooterNavTitle: "หน้าต่างเว็บไซต์",
+      footerNewsPageLink: "📰 ข่าวสาร & บทความ SEED Stories (อัปเดต 09:00 & 16:00 น.)",
+      socialReadNewsBtn: "📰 อ่านข่าวและบทความทั้งหมดจาก IG & FB SEED Stories →",
       mobileMenuTitle: "เลือกหน้าต่าง / เมนูนำทาง",
       navHome: "🏠 หน้าแรก • ภาพรวม",
       navAnalytics: "📊 สถิติการเข้าชมเว็บไซต์",
@@ -286,11 +306,31 @@
     en: {
       pageTitleHome: "Phanat Nikhom — Living Heritage of 4 Cultural Districts | PhanatVibes",
       pageTitleMedia: "Photo & Video Archive — Phanat Nikhom 4 Districts | PhanatVibes",
+      pageTitleNews: "News & Articles — SEED Stories Phanat Nikhom | PhanatVibes",
       skipLink: "Skip to main content",
       brandTitle: "Phanat Nikhom",
       brandSub: "PhanatVibes • 4 Districts",
       brandSubMedia: "Open Media Archive",
+      brandSubNews: "News & Articles • SEED Stories",
       navReels: "Youth Reels",
+      navNews: "News",
+      newsNavFeatured: "Featured Story",
+      newsNavAll: "All News & Articles",
+      newsHeroKicker: "SEED STORIES NEWSROOM • AUTO-SYNCED DAILY AT 09:00 & 16:00 ICT",
+      newsHeroTitleHtml: 'News &amp; Articles<br /><span class="hero-gradient-text">SEED Stories Phanat Nikhom</span>',
+      newsHeroLead:
+        "All news updates, fieldwork dispatches, cultural features, and youth reviews from Instagram & Facebook SEED Stories—automatically synchronized every day at 09:00 and 16:00 Thailand time.",
+      newsSyncBadge: "🔄 Automated Daily News Sync",
+      newsSyncTitle: "Synced Twice Daily from IG & FB SEED Stories",
+      newsSyncDesc:
+        "Automatically brings in every category of updates (events, cultural articles, video reviews, and press highlights) at 09:00 and 16:00 ICT daily, combined with real-time admin publishing.",
+      newsSyncSchedule: "Sync Schedule: 09:00 & 16:00 (Thailand Time)",
+      newsSearchPlaceholder: "Search news, articles, districts, or heritage shops...",
+      newsLoadMore: "Load More Articles",
+      newsFooterDesc: "Official newsroom and cultural stories from Phanat Nikhom, automatically updated from IG & FB SEED Stories daily at 09:00 and 16:00 ICT.",
+      newsFooterNavTitle: "Portal Pages",
+      footerNewsPageLink: "📰 SEED Stories News & Articles (Daily 09:00 & 16:00)",
+      socialReadNewsBtn: "📰 Read All News & Articles from IG & FB SEED Stories →",
       mobileMenuTitle: "Navigate Pages & Sections",
       navHome: "🏠 Home • Overview",
       navAnalytics: "📊 Live Website Analytics",
@@ -533,11 +573,31 @@
     zh: {
       pageTitleHome: "帕那尼空 — 四大活态文化街区 | PhanatVibes 互动门户",
       pageTitleMedia: "帕那尼空影像与图库 — 四大文化街区 | PhanatVibes",
+      pageTitleNews: "帕那尼空新闻与文化专栏 — SEED Stories 每日同步 | PhanatVibes",
       skipLink: "跳转到主要内容",
       brandTitle: "帕那尼空",
       brandSub: "PhanatVibes • 四大文化街区",
       brandSubMedia: "开放影像与图库",
+      brandSubNews: "新闻与专栏 • SEED Stories",
       navReels: "青年短视频",
+      navNews: "新闻专栏",
+      newsNavFeatured: "头条精选",
+      newsNavAll: "全部新闻与文章",
+      newsHeroKicker: "SEED STORIES 资讯专栏 • 每日 09:00 与 16:00 自动同步",
+      newsHeroTitleHtml: '新闻与文化专栏<br /><span class="hero-gradient-text">SEED Stories 帕那尼空</span>',
+      newsHeroLead:
+        "汇聚 Instagram 与 Facebook SEED Stories 全类别资讯、实地采风报道、深度文化文章与美食探店动态，系统于每日泰国时间 09:00 及 16:00 自动同步更新。",
+      newsSyncBadge: "🔄 每日自动同步新闻系统",
+      newsSyncTitle: "每日两次自动同步 IG & FB SEED Stories 动态",
+      newsSyncDesc:
+        "自动收录活动新闻、非遗深度文章、短视频探店与国际交流报道，每天 09:00 与 16:00 定时更新，并实时同步管理员后台发布内容。",
+      newsSyncSchedule: "每日同步时间：09:00 与 16:00（泰国时间）",
+      newsSearchPlaceholder: "搜索新闻、文化文章、街区或老字号...",
+      newsLoadMore: "加载更多文章",
+      newsFooterDesc: "帕那尼空官方文化新闻与深度专栏，每日 09:00 与 16:00 自动同步 IG & FB SEED Stories 最新动态。",
+      newsFooterNavTitle: "网站导航",
+      footerNewsPageLink: "📰 SEED Stories 新闻与专栏（每日 09:00 / 16:00 更新）",
+      socialReadNewsBtn: "📰 浏览 IG & FB SEED Stories 全部新闻与文章 →",
       mobileMenuTitle: "页面与栏目导航",
       navHome: "🏠 首页 • 全景概览",
       navAnalytics: "📊 网站实时访问统计",
@@ -1869,13 +1929,18 @@
       if (k) el.setAttribute("aria-label", t(k));
     });
 
-    // Sync cross-page links (media.html <-> index.html) with ?lang=
-    document.querySelectorAll('a[href^="media.html"]').forEach((a) => {
-      a.setAttribute("href", currentLang === "th" ? "media.html" : `media.html?lang=${currentLang}`);
-    });
-    document.querySelectorAll('a[href^="index.html"]').forEach((a) => {
-      a.setAttribute("href", currentLang === "th" ? "index.html" : `index.html?lang=${currentLang}`);
-    });
+    // Sync cross-page links (media.html <-> news.html <-> index.html) with ?lang= while preserving #hash
+    const syncPageHref = (selector, baseFile) => {
+      document.querySelectorAll(selector).forEach((a) => {
+        const prev = a.getAttribute("href") || baseFile;
+        const hashIdx = prev.indexOf("#");
+        const hash = hashIdx >= 0 ? prev.slice(hashIdx) : "";
+        a.setAttribute("href", currentLang === "th" ? `${baseFile}${hash}` : `${baseFile}?lang=${currentLang}${hash}`);
+      });
+    };
+    syncPageHref('a[href^="media.html"]', "media.html");
+    syncPageHref('a[href^="news.html"]', "news.html");
+    syncPageHref('a[href^="index.html"]', "index.html");
 
     // Update switcher button active state
     document.querySelectorAll("[data-lang-switch]").forEach((btn) => {
@@ -1886,7 +1951,8 @@
 
     // Update page title
     const isMediaPage = Boolean(document.getElementById("media-video-grid"));
-    document.title = isMediaPage ? t("pageTitleMedia") : t("pageTitleHome");
+    const isNewsPage = Boolean(document.getElementById("news-grid"));
+    document.title = isMediaPage ? t("pageTitleMedia") : isNewsPage ? t("pageTitleNews") : t("pageTitleHome");
   }
 
   function setLang(lang) {

@@ -1,0 +1,287 @@
+name: Auto-Sync SEED Stories News (09:00 & 16:00 ICT)
+
+on:
+  schedule:
+    # Runs every day at 09:00 ICT (02:00 UTC) and 16:00 ICT (09:00 UTC)
+    - cron: "0 2,9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-news:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Sync IG & FB SEED Stories + Cloudflare D1 News into site-data/news-feed.json
+        env:
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          META_FB_PAGE_ID: ${{ secrets.META_FB_PAGE_ID }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+          SEED_IG_RSS_URL: ${{ secrets.SEED_IG_RSS_URL }}
+          SEED_FB_RSS_URL: ${{ secrets.SEED_FB_RSS_URL }}
+          CLOUD_API_URL: ${{ secrets.GAS_API_URL }}
+        run: |
+          python3 - << 'PY'
+          import datetime, hashlib, json, os, pathlib, re, urllib.parse, urllib.request
+          import xml.etree.ElementTree as ET
+
+          ROOT = pathlib.Path(".")
+          FEED_PATH = ROOT / "site-data" / "news-feed.json"
+          SITEMAP_PATH = ROOT / "sitemap.xml"
+
+          tz_th = datetime.timezone(datetime.timedelta(hours=7))
+          now_th = datetime.datetime.now(tz_th)
+          now_iso = now_th.isoformat(timespec="seconds")
+          today = now_th.strftime("%Y-%m-%d")
+
+          feed = {
+              "schemaVersion": 1,
+              "lastSyncedAt": now_iso,
+              "scheduleLabel": "09:00 & 16:00 ICT (Daily Auto-Sync)",
+              "sources": {
+                  "instagram": "https://www.instagram.com/seed_storiesth/",
+                  "facebook": "https://www.facebook.com/profile.php?id=61574645172747",
+              },
+              "articles": [],
+          }
+          if FEED_PATH.exists():
+              try:
+                  feed = json.loads(FEED_PATH.read_text(encoding="utf-8"))
+              except Exception:
+                  pass
+
+          by_id = {}
+          for item in feed.get("articles", []):
+              if isinstance(item, dict) and item.get("id"):
+                  by_id[item["id"]] = item
+
+          def clean_html(text):
+              t = re.sub(r"<[^>]+>", " ", str(text or ""))
+              return re.sub(r"\s+", " ", t).strip()
+
+          def classify_category(text, media_type=""):
+              low = str(text or "").lower()
+              if any(w in low for w in ["ซานตง", "shandong", "นานาชาติ", "xiaohongshu", "rednote", "จีน", "pr", "แถลงข่าว"]):
+                  return "global"
+              if media_type.upper() in ("VIDEO", "REELS") or any(w in low for w in ["reel", "คลิป", "รีวิว", "กี่ปี", "ไวรัล", "ep."]):
+                  return "reel"
+              if any(w in low for w in ["บทความ", "ประวัติ", "ภูมิปัญญา", "สัมภาษณ์", "ปราชญ์", "วิถี", "เล่าเรื่อง"]):
+                  return "article"
+              return "news"
+
+          def detect_district(text):
+              low = str(text or "").lower()
+              if any(w in low for w in ["เอ็งกอ", "engkor", "ไหว้พระจันทร์", "โคมแดง", "บุญญวิทยาคาร"]):
+                  return "engkor"
+              if any(w in low for w in ["จักสาน", "basketry", "ไม้ไผ่", "ลายพิกุล", "คมกฤช", "วิไลภัณฑ์"]):
+                  return "basketry"
+              if any(w in low for w in ["ชวนชิม", "ข้าวมันไก่", "กาแฟ", "เจ๊กอ้วน", "หอยทอด", "เลือดหมู", "ของอร่อย"]):
+                  return "food"
+              if any(w in low for w in ["เมืองเก่า", "หอพระ", "สตรีทอาร์ต", "ท่ารถ", "ชุมชน 8"]):
+                  return "oldtown"
+              return "all"
+
+          def make_title(text, fallback):
+              first_line = next((ln.strip() for ln in str(text or "").splitlines() if ln.strip()), "")
+              if not first_line:
+                  return fallback
+              return first_line[:110] + ("…" if len(first_line) > 110 else "")
+
+          def fetch_json(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "PhanatVibes-NewsSync/1.0"})
+              with urllib.request.urlopen(req, timeout=25) as r:
+                  return json.loads(r.read().decode("utf-8"))
+
+          added_or_updated = 0
+
+          # 1) Sync live Cloudflare D1 Admin News Articles
+          cloud_url = (os.environ.get("CLOUD_API_URL") or "").strip()
+          if not cloud_url and (ROOT / "config.js").exists():
+              m = re.search(r'GAS_API_URL\s*:\s*["\']([^"\']+)["\']', (ROOT / "config.js").read_text(encoding="utf-8", errors="ignore"))
+              if m:
+                  cloud_url = m.group(1).strip()
+
+          if cloud_url:
+              try:
+                  sep = "&" if "?" in cloud_url else "?"
+                  d1_res = fetch_json(f"{cloud_url}{sep}action=getNews")
+                  for art in d1_res.get("articles") or []:
+                      if art.get("id") and art.get("title"):
+                          by_id[art["id"]] = art
+                          added_or_updated += 1
+                  print(f"Synced {len(d1_res.get('articles') or [])} article(s) from Cloudflare D1")
+              except Exception as exc:
+                  print(f"D1 news sync skipped: {exc}")
+
+          # 2) Sync Official Meta Graph API (Facebook Page + Instagram Business/Creator)
+          meta_token = (os.environ.get("META_PAGE_ACCESS_TOKEN") or "").strip()
+          fb_page_id = (os.environ.get("META_FB_PAGE_ID") or "").strip()
+          ig_user_id = (os.environ.get("META_IG_USER_ID") or "").strip()
+
+          if meta_token and fb_page_id:
+              try:
+                  fields = urllib.parse.quote("id,message,created_time,full_picture,permalink_url")
+                  fb_url = f"https://graph.facebook.com/v21.0/{fb_page_id}/published_posts?fields={fields}&limit=25&access_token={urllib.parse.quote(meta_token)}"
+                  fb_data = fetch_json(fb_url)
+                  for post in fb_data.get("data") or []:
+                      msg = (post.get("message") or "").strip()
+                      if not msg:
+                          continue
+                      pid = f"fb-{post['id']}"
+                      by_id[pid] = {
+                          "id": pid,
+                          "title": make_title(msg, "อัปเดตจาก Facebook SEED Stories"),
+                          "excerpt": clean_html(msg)[:240],
+                          "content": msg,
+                          "category": classify_category(msg),
+                          "platform": "facebook",
+                          "districtId": detect_district(msg),
+                          "coverImage": post.get("full_picture") or "assets/images/hero-youth-meeting.jpg",
+                          "sourceUrl": post.get("permalink_url") or "https://www.facebook.com/profile.php?id=61574645172747",
+                          "author": "SEED Stories • Facebook",
+                          "publishedAt": post.get("created_time") or now_iso,
+                          "featured": False,
+                      }
+                      added_or_updated += 1
+                  print(f"Synced Facebook Graph posts: {len(fb_data.get('data') or [])}")
+              except Exception as exc:
+                  print(f"Facebook Graph sync warning: {exc}")
+
+          if meta_token and ig_user_id:
+              try:
+                  fields = urllib.parse.quote("id,caption,media_type,media_url,thumbnail_url,permalink,timestamp")
+                  ig_url = f"https://graph.facebook.com/v21.0/{ig_user_id}/media?fields={fields}&limit=25&access_token={urllib.parse.quote(meta_token)}"
+                  ig_data = fetch_json(ig_url)
+                  for post in ig_data.get("data") or []:
+                      cap = (post.get("caption") or "").strip()
+                      if not cap:
+                          continue
+                      pid = f"ig-{post['id']}"
+                      cover = post.get("thumbnail_url") or post.get("media_url") or "assets/images/hero-youth-meeting.jpg"
+                      by_id[pid] = {
+                          "id": pid,
+                          "title": make_title(cap, "อัปเดตจาก Instagram SEED Stories"),
+                          "excerpt": clean_html(cap)[:240],
+                          "content": cap,
+                          "category": classify_category(cap, post.get("media_type", "")),
+                          "platform": "instagram",
+                          "districtId": detect_district(cap),
+                          "coverImage": cover,
+                          "sourceUrl": post.get("permalink") or "https://www.instagram.com/seed_storiesth/",
+                          "author": "SEED Stories • Instagram",
+                          "publishedAt": post.get("timestamp") or now_iso,
+                          "featured": False,
+                      }
+                      added_or_updated += 1
+                  print(f"Synced Instagram Graph media: {len(ig_data.get('data') or [])}")
+              except Exception as exc:
+                  print(f"Instagram Graph sync warning: {exc}")
+
+          # 3) Sync Official RSS / Atom / JSON Feed Bridges (e.g., RSS.app / FetchRSS / Make)
+          def sync_rss_feed(rss_url, platform):
+              nonlocal added_or_updated
+              if not rss_url:
+                  return
+              try:
+                  req = urllib.request.Request(rss_url, headers={"User-Agent": "PhanatVibes-NewsSync/1.0"})
+                  with urllib.request.urlopen(req, timeout=25) as r:
+                      raw = r.read().decode("utf-8", "replace")
+                  if raw.lstrip().startswith("{"):
+                      data = json.loads(raw)
+                      for it in data.get("items") or []:
+                          link = it.get("url") or it.get("id") or ""
+                          txt = clean_html(it.get("content_text") or it.get("content_html") or it.get("title") or "")
+                          if not txt:
+                              continue
+                          pid = f"{platform}-rss-{hashlib.sha1((link or txt).encode()).hexdigest()[:12]}"
+                          by_id[pid] = {
+                              "id": pid,
+                              "title": make_title(it.get("title") or txt, f"SEED Stories • {platform.title()}"),
+                              "excerpt": txt[:240],
+                              "content": txt,
+                              "category": classify_category(txt),
+                              "platform": platform,
+                              "districtId": detect_district(txt),
+                              "coverImage": it.get("image") or "assets/images/hero-youth-meeting.jpg",
+                              "sourceUrl": link or feed["sources"].get(platform),
+                              "author": f"SEED Stories • {platform.title()}",
+                              "publishedAt": it.get("date_published") or now_iso,
+                              "featured": False,
+                          }
+                          added_or_updated += 1
+                  else:
+                      root_xml = ET.fromstring(raw)
+                      for item in root_xml.findall(".//item")[:25]:
+                          title = clean_html(item.findtext("title") or "")
+                          desc = clean_html(item.findtext("description") or "")
+                          link = (item.findtext("link") or "").strip()
+                          pub = (item.findtext("pubDate") or "").strip()
+                          img = ""
+                          enc = item.find("enclosure")
+                          if enc is not None and enc.attrib.get("url"):
+                              img = enc.attrib["url"]
+                          if not img:
+                              m_img = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', item.findtext("description") or "")
+                              if m_img:
+                                  img = m_img.group(1)
+                          txt = desc or title
+                          if not txt:
+                              continue
+                          pid = f"{platform}-rss-{hashlib.sha1((link or txt).encode()).hexdigest()[:12]}"
+                          by_id[pid] = {
+                              "id": pid,
+                              "title": make_title(title or txt, f"SEED Stories • {platform.title()}"),
+                              "excerpt": txt[:240],
+                              "content": txt,
+                              "category": classify_category(txt),
+                              "platform": platform,
+                              "districtId": detect_district(txt),
+                              "coverImage": img or "assets/images/hero-youth-meeting.jpg",
+                              "sourceUrl": link or feed["sources"].get(platform),
+                              "author": f"SEED Stories • {platform.title()}",
+                              "publishedAt": pub or now_iso,
+                              "featured": False,
+                          }
+                          added_or_updated += 1
+                  print(f"Synced RSS feed for {platform}")
+              except Exception as exc:
+                  print(f"RSS sync warning ({platform}): {exc}")
+
+          sync_rss_feed((os.environ.get("SEED_IG_RSS_URL") or "").strip(), "instagram")
+          sync_rss_feed((os.environ.get("SEED_FB_RSS_URL") or "").strip(), "facebook")
+
+          articles = list(by_id.values())
+          articles.sort(key=lambda x: (1 if x.get("featured") else 0, str(x.get("publishedAt") or "")), reverse=True)
+
+          feed["lastSyncedAt"] = now_iso
+          feed["articles"] = articles[:200]
+          FEED_PATH.parent.mkdir(parents=True, exist_ok=True)
+          FEED_PATH.write_text(json.dumps(feed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+          # Keep sitemap.xml lastmod fresh for Google Search crawling
+          if SITEMAP_PATH.exists():
+              sm = SITEMAP_PATH.read_text(encoding="utf-8")
+              sm = re.sub(r"<lastmod>[^<]+</lastmod>", f"<lastmod>{today}</lastmod>", sm)
+              SITEMAP_PATH.write_text(sm, encoding="utf-8")
+
+          print(f"News sync finished at {now_iso}: total={len(feed['articles'])}, synced={added_or_updated}")
+          PY
+
+      - name: Commit synced news feed & sitemap
+        run: |
+          git config user.name "PhanatVibes News Sync Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add site-data/news-feed.json sitemap.xml
+          if ! git diff --cached --quiet; then
+            TH_STAMP=$(TZ=Asia/Bangkok date +"%Y-%m-%d %H:%M")
+            git commit -m "chore(news): auto-sync SEED Stories news & articles (${TH_STAMP} ICT)"
+            git push origin HEAD:main
+          else
+            echo "No news updates to commit."
+          fi

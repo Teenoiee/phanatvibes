@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /site-data/backups/
+
+Sitemap: https://phanatvibes.com/sitemap.xml
