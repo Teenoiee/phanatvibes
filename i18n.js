@@ -109,6 +109,7 @@
       heroCtaReels: "ชมคลิปสั้นเยาวชนพนัส",
       heroCtaMap: "สำรวจแผนที่ 4 ย่าน",
       heroCtaReports: "รายงานลงพื้นที่",
+      heroCtaNews: "อ่านข่าว/บทความ",
       heroStageBadge: "● กิจกรรมลงพื้นที่ & ห้องประชุมเยาวชนพนัสนิคม",
       heroStageCaption:
         "น้อง ๆ เยาวชนโรงเรียนบุญญวิทยาคาร โรงเรียนหัวถนนวิทยา คณะครู และทีม SEED Thailand ร่วมสร้างสรรค์สื่อวัฒนธรรมบ้านเกิด",
@@ -403,6 +404,7 @@
       heroCtaReels: "Watch Youth Reels",
       heroCtaMap: "Explore Walking Map",
       heroCtaReports: "Field Reports",
+      heroCtaNews: "News & Articles",
       heroStageBadge: "● Youth Workshop & Fieldwork Session in Phanat Nikhom",
       heroStageCaption:
         "Local students from Boonnyawittayakarn School and Huathanonwittaya School collaborating with teachers and SEED Thailand to craft hometown cultural stories",
@@ -697,6 +699,7 @@
       heroCtaReels: "观看青年短视频",
       heroCtaMap: "探索四大街区地图",
       heroCtaReports: "阅读调研报告",
+      heroCtaNews: "阅读新闻/专栏",
       heroStageBadge: "● 帕那尼空青少年实地工作坊与会议合影",
       heroStageCaption:
         "来自 Boonnyawittayakarn 中学、Huathanonwittaya 中学的青少年、指导教师与 SEED Thailand 团队共同创作家乡文化媒体内容",
