@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "backupDate": "2026-12-26",
-  "createdAt": "2026-12-26T11:48:00+07:00",
-  "source": "website-daily-backup",
+  "createdAt": "2026-12-26T17:39:52+07:00",
+  "source": "github-actions+cloudflare-d1-sync",
   "cmsUpdatedAt": "2026-12-26T11:48:00+07:00",
   "cmsCounts": {
     "districts": 4,
@@ -1151,8 +1151,28 @@
     ]
   },
   "analytics": {
-    "totalViews": 0,
-    "uniqueSessions": 0,
-    "daily": {}
+    "totalViews": 156,
+    "uniqueSessions": 64,
+    "daily": {
+      "2026-12-26": {
+        "views": 156,
+        "sessions": 64,
+        "pages": {
+          "index": 116,
+          "media": 13,
+          "news": 27
+        },
+        "langs": {
+          "th": 150,
+          "en": 2,
+          "zh": 4
+        },
+        "devices": {
+          "Desktop": 88,
+          "Mobile": 68,
+          "Tablet": 0
+        }
+      }
+    }
   }
 }

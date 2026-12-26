@@ -1,9 +1,29 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T11:48:00+07:00",
-  "source": "website-canonical",
-  "totalViews": 0,
-  "uniqueSessions": 0,
-  "daily": {},
+  "updatedAt": "2026-12-26T17:39:52+07:00",
+  "source": "github-actions+cloudflare-d1-sync",
+  "totalViews": 156,
+  "uniqueSessions": 64,
+  "daily": {
+    "2026-12-26": {
+      "views": 156,
+      "sessions": 64,
+      "pages": {
+        "index": 116,
+        "media": 13,
+        "news": 27
+      },
+      "langs": {
+        "th": 150,
+        "en": 2,
+        "zh": 4
+      },
+      "devices": {
+        "Desktop": 88,
+        "Mobile": 68,
+        "Tablet": 0
+      }
+    }
+  },
   "logs": []
 }
