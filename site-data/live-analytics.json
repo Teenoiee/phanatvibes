@@ -1,26 +1,45 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T17:39:52+07:00",
+  "updatedAt": "2026-12-27T03:38:38+07:00",
   "source": "github-actions+cloudflare-d1-sync",
-  "totalViews": 156,
-  "uniqueSessions": 64,
+  "totalViews": 211,
+  "uniqueSessions": 99,
   "daily": {
     "2026-12-26": {
-      "views": 156,
-      "sessions": 64,
+      "views": 206,
+      "sessions": 94,
       "pages": {
-        "index": 116,
-        "media": 13,
-        "news": 27
+        "index": 155,
+        "media": 15,
+        "news": 36
       },
       "langs": {
-        "th": 150,
+        "th": 200,
         "en": 2,
         "zh": 4
       },
       "devices": {
-        "Desktop": 88,
-        "Mobile": 68,
+        "Desktop": 114,
+        "Mobile": 92,
+        "Tablet": 0
+      }
+    },
+    "2026-12-27": {
+      "views": 5,
+      "sessions": 5,
+      "pages": {
+        "index": 5,
+        "media": 0,
+        "news": 0
+      },
+      "langs": {
+        "th": 5,
+        "en": 0,
+        "zh": 0
+      },
+      "devices": {
+        "Desktop": 5,
+        "Mobile": 0,
         "Tablet": 0
       }
     }
