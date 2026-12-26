@@ -240,8 +240,13 @@
       : `ระบบแจ้งเตือนความปลอดภัยอัตโนมัติ (PhanatVibes พนัสนิคม)\n\nตรวจพบการละเมิดการเข้าถึงระบบผู้ดูแล (กรอกรหัสผ่านแอดมินไม่ถูกต้อง ครั้งที่ ${eventPayload.attemptNumber})\nหากไม่ใช่ผู้ดูแลระบบที่ได้รับอนุญาต กรุณาตรวจสอบทันที (ระบบจะปิดล็อกอัตโนมัติหากผิดพลาดเกิน 2 ครั้ง)\n\nวันและเวลา: ${nowTh}\nหน้าเว็บไซต์: ${eventPayload.pageUrl}\nอุปกรณ์/เบราว์เซอร์: ${eventPayload.device} (${eventPayload.userAgent})`;
 
     const results = [];
+    let serverDeliveredEmail = false;
+    const isLocalLoopback =
+      window.location.hostname === "127.0.0.1" ||
+      window.location.hostname === "localhost" ||
+      window.location.protocol === "file:";
 
-    // Channel 1: Google Apps Script Backend MailApp (if GAS_API_URL is configured)
+    // Channel 1: Server-side Cloudflare Worker + D1 Audit Log + AdBlock-proof Email Dispatch
     if (GAS_API_URL) {
       try {
         const res = await fetch(GAS_API_URL, {
@@ -252,29 +257,23 @@
             alertEmail: ALERT_EMAIL,
             subject,
             message: bodyMessage,
+            skipEmail: isLocalLoopback,
             event: eventPayload
           }),
           redirect: "follow"
         });
         const data = await res.json().catch(() => ({}));
         if (data && data.ok) {
-          results.push("GAS_MailApp");
+          results.push(data.emailDelivered ? "Cloudflare_ServerEmail" : "Cloudflare_D1Log");
+          if (data.emailDelivered) serverDeliveredEmail = true;
         }
       } catch {
         /* continue to fallback */
       }
     }
 
-    // Channel 2: Direct AJAX Email Notification (FormSubmit -> Sirirajyana@gmail.com)
-    // Skip outbound third-party call only when running strictly on local QA loopback if desired?
-    // Actually only send to FormSubmit when NOT on 127.0.0.1/localhost so QA tests don't spam the user's inbox,
-    // while real domain (phanatvibes.com / github.io) ALWAYS sends automatically!
-    const isLocalLoopback =
-      window.location.hostname === "127.0.0.1" ||
-      window.location.hostname === "localhost" ||
-      window.location.protocol === "file:";
-
-    if (!isLocalLoopback) {
+    // Channel 2: Browser-side FormSubmit fallback ONLY if server did not already confirm delivery
+    if (!isLocalLoopback && !serverDeliveredEmail) {
       try {
         const res = await fetch(FORMSUBMIT_URL, {
           method: "POST",
@@ -302,7 +301,7 @@
       } catch {
         /* network offline; still recorded in audit log */
       }
-    } else {
+    } else if (isLocalLoopback) {
       results.push("LocalPreview_Simulated");
     }
 

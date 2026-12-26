@@ -90,6 +90,7 @@ jobs:
                   pages = {
                       "index": pmax((a.get("pages") or {}).get("index"), (b.get("pages") or {}).get("index")),
                       "media": pmax((a.get("pages") or {}).get("media"), (b.get("pages") or {}).get("media")),
+                      "news": pmax((a.get("pages") or {}).get("news"), (b.get("pages") or {}).get("news")),
                   }
                   langs = {
                       "th": pmax((a.get("langs") or {}).get("th"), (b.get("langs") or {}).get("th")),
@@ -102,7 +103,7 @@ jobs:
                       "Tablet": pmax((a.get("devices") or {}).get("Tablet"), (b.get("devices") or {}).get("Tablet")),
                   }
                   out[d] = {
-                      "views": max(pmax(a.get("views"), b.get("views")), pages["index"] + pages["media"]),
+                      "views": max(pmax(a.get("views"), b.get("views")), pages["index"] + pages["media"] + pages["news"]),
                       "sessions": pmax(a.get("sessions"), b.get("sessions")),
                       "pages": pages,
                       "langs": langs,
@@ -120,7 +121,7 @@ jobs:
                   with urllib.request.urlopen(req, timeout=25) as resp:
                       bundle = json.loads(resp.read().decode("utf-8"))
                   if bundle.get("ok"):
-                      sync_source = "github-actions+google-sheets-sync"
+                      sync_source = "github-actions+cloudflare-d1-sync"
                       cloud_cms = bundle.get("cmsData")
                       if isinstance(cloud_cms, dict):
                           datasets = live_cms.setdefault("datasets", {})
