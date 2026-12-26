@@ -730,7 +730,7 @@
     if (store.logs.length > 1500) store.logs = store.logs.slice(0, 1500);
     saveAnalytics(store);
 
-    // Optional Google Apps Script visit logging if GAS_API_URL is configured
+    // Real-time global visit recording to Cloudflare D1 / Cloud API
     if (GAS_API_URL) {
       fetch(GAS_API_URL, {
         method: "POST",
@@ -746,22 +746,63 @@
           }
         })
         .catch(() => {
-          /* keep local analytics cleanly */
+          /* fallback cleanly to local analytics if offline */
         });
     }
 
     return store;
   }
 
+  let heartbeatTimer = null;
+  function startRealtimeSync() {
+    if (!GAS_API_URL || heartbeatTimer) return;
+    const pollNow = () => {
+      if (document.visibilityState && document.visibilityState !== "visible") return;
+      const sess = getOrCreateSession();
+      fetch(GAS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "heartbeat",
+          sessionId: sess.id,
+          page: detectPageName(),
+          lang: getLang(),
+          device: detectDevice()
+        }),
+        redirect: "follow"
+      })
+        .then((r) => r.json())
+        .then((res) => {
+          if (res && res.ok && res.summary) {
+            cloudTotals = res.summary;
+            renderAnalyticsDashboard();
+          }
+        })
+        .catch(() => {
+          /* ignore transient network hiccup */
+        });
+    };
+    heartbeatTimer = setInterval(pollNow, 15000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") pollNow();
+    });
+  }
+
   function getSeriesForRange(store, days) {
     const today = new Date();
+    const useCloudAuthoritative = Boolean(cloudTotals && cloudTotals.source === "cloudflare-d1-realtime");
     const list = [];
     for (let i = days - 1; i >= 0; i--) {
       const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
       const key = localDateKey(d);
       const cloudDay = cloudTotals?.daily?.[key];
       const localDay = store.daily[key];
-      const bucket = cloudDay && cloudDay.views >= (localDay?.views || 0) ? cloudDay : localDay;
+      // When Cloudflare D1 real-time cloud DB is connected, use exact global D1 counts so ALL devices match 100%
+      const bucket = useCloudAuthoritative
+        ? cloudDay || null
+        : cloudDay && cloudDay.views >= (localDay?.views || 0)
+        ? cloudDay
+        : localDay;
 
       list.push({
         date: key,
@@ -784,8 +825,12 @@
     const todayKey = localDateKey(new Date());
     const series = getSeriesForRange(store, analyticsRangeDays);
 
-    const totalViews = Math.max(store.totalViews, Number(cloudTotals?.totalViews) || 0);
-    const totalSessions = Math.max(store.uniqueSessions, Number(cloudTotals?.uniqueSessions) || 0);
+    const isCloudLive = Boolean(cloudTotals && cloudTotals.source === "cloudflare-d1-realtime");
+    const totalViews = isCloudLive ? Number(cloudTotals.totalViews) || 0 : Math.max(store.totalViews, Number(cloudTotals?.totalViews) || 0);
+    const totalSessions = isCloudLive
+      ? Number(cloudTotals.uniqueSessions) || 0
+      : Math.max(store.uniqueSessions, Number(cloudTotals?.uniqueSessions) || 0);
+    const onlineNow = isCloudLive ? Math.max(1, Number(cloudTotals.onlineNow) || 1) : 1;
     const todayViews = series[series.length - 1]?.views || 0;
 
     // Aggregate page & language & device totals across all recorded dates
@@ -793,7 +838,7 @@
     const pageTotals = { index: 0, media: 0 };
     const deviceTotals = { Desktop: 0, Mobile: 0, Tablet: 0 };
 
-    const allDays = cloudTotals?.daily || store.daily;
+    const allDays = isCloudLive ? cloudTotals.daily || {} : cloudTotals?.daily || store.daily;
     Object.values(allDays).forEach((b) => {
       if (!b) return;
       langTotals.th += Number(b.langs?.th) || 0;
@@ -883,7 +928,7 @@
       })
       .join("");
 
-    const latestVisit = store.logs[0];
+    const latestVisit = (isCloudLive && cloudTotals.logs && cloudTotals.logs[0]) || store.logs[0];
     const latestStr = latestVisit ? `${latestVisit.date} ${latestVisit.time}` : "-";
     const backupInfo = window.PHANAT_BACKUP ? window.PHANAT_BACKUP.getBackupSummaryInfo() : null;
     const backupText = backupInfo
@@ -894,17 +939,37 @@
         )
       : "";
 
+    const syncPillHtml = isCloudLive
+      ? `<span class="analytics-cloud-pill is-live"><span class="analytics-live-dot" aria-hidden="true"></span>${escapeHtml(
+          pick(
+            `เรียลไทม์ทุกอุปกรณ์ (Cloudflare D1) • กำลังออนไลน์ ${onlineNow} คน`,
+            `Global Real-Time (Cloudflare D1) • ${onlineNow} Online Now`,
+            `全球实时同步 (Cloudflare D1) • 当前在线 ${onlineNow} 人`
+          )
+        )}</span>`
+      : `<span class="analytics-cloud-pill">${escapeHtml(
+          pick("⏳ กำลังเชื่อมต่อฐานข้อมูลเรียลไทม์...", "⏳ Connecting to real-time database...", "⏳ 正在连接实时数据库...")
+        )}</span>`;
+
     root.innerHTML = `
+      <div class="analytics-live-strip">
+        ${syncPillHtml}
+      </div>
+
       <div class="analytics-kpi-grid">
         <div class="analytics-kpi-card">
-          <span class="analytics-kpi-label">${escapeHtml(pick("ยอดเข้าชมสะสมทั้งหมด", "Total Page Views", "累计访问总量"))}</span>
+          <span class="analytics-kpi-label">${escapeHtml(pick("ยอดเข้าชมสะสมทั้งหมด (ทุกเครื่อง)", "Global Total Page Views", "全站累计总访问量"))}</span>
           <strong class="analytics-kpi-value">${totalViews.toLocaleString()}</strong>
-          <span class="analytics-kpi-sub">${escapeHtml(pick("นับอัตโนมัติทุกครั้งที่เปิดรับชม", "Tracked automatically on every visit", "每次访问自动实时累计"))}</span>
+          <span class="analytics-kpi-sub">${escapeHtml(
+            isCloudLive
+              ? pick("ฐานข้อมูลกลางเรียลไทม์ ตรงกันทุกอุปกรณ์", "Synced live across all devices", "跨设备全球实时一致统计")
+              : pick("นับอัตโนมัติทุกครั้งที่เปิดรับชม", "Tracked automatically on every visit", "每次访问自动实时累计")
+          )}</span>
         </div>
         <div class="analytics-kpi-card">
           <span class="analytics-kpi-label">${escapeHtml(pick("ยอดเข้าชมวันนี้", "Today’s Views", "今日访问量"))}</span>
           <strong class="analytics-kpi-value is-accent">${todayViews.toLocaleString()}</strong>
-          <span class="analytics-kpi-sub">${escapeHtml(todayKey)}</span>
+          <span class="analytics-kpi-sub">${escapeHtml(todayKey)} • ${escapeHtml(pick(`ออนไลน์ขณะนี้ ${onlineNow} คน`, `${onlineNow} online now`, `当前在线 ${onlineNow} 人`))}</span>
         </div>
         <div class="analytics-kpi-card">
           <span class="analytics-kpi-label">${escapeHtml(pick("จำนวนเซสชันผู้เข้าชม", "Unique Sessions", "独立访问会话"))}</span>
@@ -1091,10 +1156,25 @@
       );
       return filename;
     },
-    exportRawLogCsv() {
+    async exportRawLogCsv() {
       const store = loadAnalytics();
-      const rows = [["Timestamp_ISO", "Date", "Time", "Page", "Language", "Device", "Referrer", "Session_ID"]];
-      store.logs.forEach((item) => {
+      let logs = (cloudTotals && Array.isArray(cloudTotals.logs) && cloudTotals.logs.length) ? cloudTotals.logs : store.logs;
+
+      if (GAS_API_URL) {
+        try {
+          const sep = GAS_API_URL.includes("?") ? "&" : "?";
+          const res = await fetch(`${GAS_API_URL}${sep}action=exportVisitLogs&limit=5000`, { cache: "no-store" });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.logs) && data.logs.length > 0) {
+            logs = data.logs;
+          }
+        } catch {
+          /* fallback cleanly to available logs */
+        }
+      }
+
+      const rows = [["Timestamp_ISO", "Date", "Time", "Page", "Language", "Device", "Referrer", "Session_ID", "Country"]];
+      logs.forEach((item) => {
         rows.push([
           item.timestamp || "",
           item.date || "",
@@ -1103,16 +1183,17 @@
           item.lang || "th",
           item.device || "Desktop",
           item.referrer || "Direct",
-          item.sessionId || ""
+          item.sessionId || "",
+          item.country || ""
         ]);
       });
       const filename = `phanatvibes-visit-logs-${localDateKey()}.csv`;
       downloadCsvFile(filename, rows);
       showQuickToast(
         pick(
-          `ส่งออกไฟล์ประวัติการเข้าชม (${filename}) เรียบร้อยแล้ว`,
-          `Exported visit log (${filename})`,
-          `已导出访问明细日志 (${filename})`
+          `ส่งออกไฟล์ประวัติการเข้าชมจริง (${logs.length} รายการ) เรียบร้อยแล้ว`,
+          `Exported global visit log (${logs.length} records)`,
+          `已导出真实访问日志（共 ${logs.length} 条记录）`
         )
       );
       return filename;
@@ -1128,6 +1209,7 @@
     initInspectShield();
     recordCurrentVisit();
     renderAnalyticsDashboard();
+    startRealtimeSync();
 
     if (window.PHANAT_BACKUP) {
       window.PHANAT_BACKUP.hydrateAnalyticsFromWebsite(() => {

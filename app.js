@@ -69,9 +69,11 @@
     return res.json();
   }
 
+  const API_LABEL = GAS_API_URL.includes("workers.dev") ? "Cloudflare D1 (เรียลไทม์)" : "Google Sheets";
+
   async function syncCmsToCloud() {
     if (!HAS_API || !ACTIVE_ADMIN_PASSCODE) return;
-    setSyncStatus("⏳ กำลังบันทึกลง Google Sheets...", "saving");
+    setSyncStatus(`⏳ กำลังบันทึกลง ${API_LABEL}...`, "saving");
     try {
       const res = await apiPost({ action: "saveSiteData", passcode: ACTIVE_ADMIN_PASSCODE, data: DATA });
       if (res && res.ok) {
@@ -79,14 +81,14 @@
           DB_SHEET_URL = res.spreadsheetUrl;
           updateSheetButton();
         }
-        setSyncStatus("☁️ บันทึกลง Google Sheets แล้ว", "ok");
+        setSyncStatus(`☁️ บันทึกลง ${API_LABEL} แล้ว`, "ok");
       } else {
         setSyncStatus("⚠️ บันทึกไม่สำเร็จ", "error");
-        showToast("บันทึกลง Google Sheets ไม่สำเร็จ: " + (res?.error || ""));
+        showToast(`บันทึกลง ${API_LABEL} ไม่สำเร็จ: ` + (res?.error || ""));
       }
     } catch {
       setSyncStatus("⚠️ เชื่อมต่อ API ขัดข้อง", "error");
-      showToast("บันทึกในเครื่องแล้ว แต่ไม่สามารถเชื่อมต่อ Google Apps Script ได้");
+      showToast(`บันทึกในเครื่องแล้ว แต่ไม่สามารถเชื่อมต่อ ${API_LABEL} ได้`);
     }
   }
 
@@ -99,7 +101,7 @@
         passcode: ACTIVE_ADMIN_PASSCODE,
         subscribers: SUBSCRIBERS
       });
-      setSyncStatus(res && res.ok ? "☁️ บันทึกอีเมลลง Google Sheets แล้ว" : "⚠️ ซิงก์อีเมลไม่สำเร็จ", res && res.ok ? "ok" : "error");
+      setSyncStatus(res && res.ok ? `☁️ บันทึกอีเมลลง ${API_LABEL} แล้ว` : "⚠️ ซิงก์อีเมลไม่สำเร็จ", res && res.ok ? "ok" : "error");
     } catch {
       setSyncStatus("⚠️ เชื่อมต่อ API ขัดข้อง", "error");
     }
@@ -2373,7 +2375,7 @@
               <div><strong>สำรองข้อมูลล่าสุด:</strong> ${escapeHtml(info.latestDate)}</div>
               <div><strong>ชุดสำรองบนเว็บไซต์ (site-data/backups):</strong> ${info.websiteCount} วัน (อัตโนมัติทุกคืน 00:00 น. ผ่าน GitHub Actions)</div>
               <div><strong>จุดสำรองในเบราว์เซอร์ (อัปเดตทุกครั้งที่แก้ไข):</strong> ${info.localCount} วัน</div>
-              <div><strong>Cloud Sync (Google Sheets):</strong> ${info.cloudConnected ? "☁️ เชื่อมต่อแล้ว (ซิงก์อัตโนมัติทุกอุปกรณ์)" : "💾 ยังไม่ได้ตั้งค่า GAS_API_URL ใน config.js (กำลังสำรองลงเว็บไซต์ + เบราว์เซอร์)"}</div>
+              <div><strong>Cloud Sync (ฐานข้อมูลกลางเรียลไทม์):</strong> ${info.cloudConnected ? `☁️ เชื่อมต่อแล้ว (${escapeHtml(API_LABEL)} — ซิงก์สถิติและข้อมูลแอดมินตรงกันทุกอุปกรณ์ + สำรองขึ้น GitHub ทุกเที่ยงคืน)` : "💾 ยังไม่ได้ตั้งค่า GAS_API_URL ใน config.js"}</div>
             </div>
 
             <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
@@ -3825,7 +3827,7 @@
       document.getElementById("admin-login-dialog")?.close();
       updateAdminChrome();
       updateSheetButton();
-      setSyncStatus(HAS_API ? "☁️ เชื่อมต่อ Google Sheets แล้ว" : "💾 โหมดเบราว์เซอร์ (Local)", "ok");
+      setSyncStatus(HAS_API ? `☁️ เชื่อมต่อ ${API_LABEL} แล้ว` : "💾 โหมดเบราว์เซอร์ (Local)", "ok");
       renderAdminConsole();
       document.getElementById("admin-console-dialog")?.showModal();
       showToast(customToast || "ปลดล็อกระบบแอดมินเรียบร้อยแล้ว");
@@ -3910,6 +3912,16 @@
             submitBtn.textContent = "ปลดล็อกระบบแอดมิน";
           }
           if (!res || !res.ok) {
+            if (res && res.locked && SEC) {
+              // Ensure local security state mirrors global server-side lockdown
+              const cur = SEC.getState();
+              if (!cur.locked) {
+                while (!SEC.isLocked()) SEC.recordFailedPin({ note: "server_locked_sync" });
+              }
+              renderAdminLoginView();
+              setTimeout(() => recoveryInput?.focus(), 60);
+              return;
+            }
             handleFailedPinAttempt();
             return;
           }

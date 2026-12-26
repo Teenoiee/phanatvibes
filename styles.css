@@ -3685,6 +3685,31 @@ dialog.inspect-warning-dialog {
   gap: 1.25rem;
 }
 
+.analytics-live-strip {
+  display: flex;
+  justify-content: center;
+}
+
+.analytics-cloud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.analytics-cloud-pill.is-live {
+  background: #f0faf3;
+  border-color: rgba(46, 94, 68, 0.28);
+  color: #1f5136;
+}
+
 .analytics-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
