@@ -127,7 +127,8 @@ jobs:
           # 1) Sync live Cloudflare D1 Admin News Articles
           cloud_url = (os.environ.get("CLOUD_API_URL") or "").strip()
           if not cloud_url and (ROOT / "config.js").exists():
-              m = re.search(r'GAS_API_URL\s*:\s*["\']([^"\']+)["\']', (ROOT / "config.js").read_text(encoding="utf-8", errors="ignore"))
+              cfg_txt = re.sub(r"/\*.*?\*/", "", (ROOT / "config.js").read_text(encoding="utf-8", errors="ignore"), flags=re.S)
+              m = re.search(r'^\s*GAS_API_URL\s*:\s*["\']([^"\']+)["\']', cfg_txt, flags=re.M)
               if m:
                   cloud_url = m.group(1).strip()
 

@@ -74,8 +74,8 @@ jobs:
           # Check GAS_API_URL from GitHub Actions secret or config.js
           gas_url = (os.environ.get("GAS_API_URL") or "").strip()
           if not gas_url and (ROOT / "config.js").exists():
-              cfg_txt = (ROOT / "config.js").read_text(encoding="utf-8", errors="ignore")
-              m = re.search(r'GAS_API_URL\s*:\s*["\']([^"\']+)["\']', cfg_txt)
+              cfg_txt = re.sub(r"/\*.*?\*/", "", (ROOT / "config.js").read_text(encoding="utf-8", errors="ignore"), flags=re.S)
+              m = re.search(r'^\s*GAS_API_URL\s*:\s*["\']([^"\']+)["\']', cfg_txt, flags=re.M)
               if m:
                   gas_url = m.group(1).strip()
 
