@@ -1,0 +1,220 @@
+name: Daily Website Data & Analytics Backup
+
+on:
+  schedule:
+    # Runs every day at 00:00 Thailand time (17:00 UTC)
+    - cron: "0 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  daily-backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Sync live data and create daily backup snapshot
+        env:
+          GAS_API_URL: ${{ secrets.GAS_API_URL }}
+        run: |
+          python3 - << 'PY'
+          import datetime, json, os, pathlib, re, urllib.request
+
+          ROOT = pathlib.Path(".")
+          DATA_DIR = ROOT / "site-data"
+          BACKUPS_DIR = DATA_DIR / "backups"
+          BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
+
+          DATASET_KEYS = [
+              "districts",
+              "spots",
+              "culinaryDirectory",
+              "fieldReports",
+              "quizQuestions",
+              "gallery",
+              "socialHighlights",
+              "youthReels",
+          ]
+
+          tz_th = datetime.timezone(datetime.timedelta(hours=7))
+          now_th = datetime.datetime.now(tz_th)
+          now_iso = now_th.isoformat(timespec="seconds")
+          today = now_th.strftime("%Y-%m-%d")
+
+          def read_json(path, default):
+              if path.exists():
+                  try:
+                      return json.loads(path.read_text(encoding="utf-8"))
+                  except Exception:
+                      return default
+              return default
+
+          live_cms = read_json(DATA_DIR / "live-cms.json", {
+              "schemaVersion": 1,
+              "updatedAt": now_iso,
+              "source": "website-canonical",
+              "datasets": {k: [] for k in DATASET_KEYS},
+          })
+
+          live_analytics = read_json(DATA_DIR / "live-analytics.json", {
+              "schemaVersion": 1,
+              "updatedAt": now_iso,
+              "source": "website-canonical",
+              "totalViews": 0,
+              "uniqueSessions": 0,
+              "daily": {},
+              "logs": [],
+          })
+
+          # Check GAS_API_URL from GitHub Actions secret or config.js
+          gas_url = (os.environ.get("GAS_API_URL") or "").strip()
+          if not gas_url and (ROOT / "config.js").exists():
+              cfg_txt = (ROOT / "config.js").read_text(encoding="utf-8", errors="ignore")
+              m = re.search(r'GAS_API_URL\s*:\s*["\']([^"\']+)["\']', cfg_txt)
+              if m:
+                  gas_url = m.group(1).strip()
+
+          sync_source = "github-actions-daily-backup"
+
+          def merge_daily(base_daily, inc_daily):
+              out = {}
+              for d in sorted(set(list(base_daily.keys()) + list(inc_daily.keys()))):
+                  a = base_daily.get(d) or {}
+                  b = inc_daily.get(d) or {}
+                  pmax = lambda x, y: max(int(x or 0), int(y or 0))
+                  pages = {
+                      "index": pmax((a.get("pages") or {}).get("index"), (b.get("pages") or {}).get("index")),
+                      "media": pmax((a.get("pages") or {}).get("media"), (b.get("pages") or {}).get("media")),
+                  }
+                  langs = {
+                      "th": pmax((a.get("langs") or {}).get("th"), (b.get("langs") or {}).get("th")),
+                      "en": pmax((a.get("langs") or {}).get("en"), (b.get("langs") or {}).get("en")),
+                      "zh": pmax((a.get("langs") or {}).get("zh"), (b.get("langs") or {}).get("zh")),
+                  }
+                  devices = {
+                      "Desktop": pmax((a.get("devices") or {}).get("Desktop"), (b.get("devices") or {}).get("Desktop")),
+                      "Mobile": pmax((a.get("devices") or {}).get("Mobile"), (b.get("devices") or {}).get("Mobile")),
+                      "Tablet": pmax((a.get("devices") or {}).get("Tablet"), (b.get("devices") or {}).get("Tablet")),
+                  }
+                  out[d] = {
+                      "views": max(pmax(a.get("views"), b.get("views")), pages["index"] + pages["media"]),
+                      "sessions": pmax(a.get("sessions"), b.get("sessions")),
+                      "pages": pages,
+                      "langs": langs,
+                      "devices": devices,
+                  }
+              return out
+
+          if gas_url:
+              try:
+                  sep = "&" if "?" in gas_url else "?"
+                  req = urllib.request.Request(
+                      f"{gas_url}{sep}action=getBackupBundle",
+                      headers={"User-Agent": "PhanatVibes-DailyBackup/1.0"},
+                  )
+                  with urllib.request.urlopen(req, timeout=25) as resp:
+                      bundle = json.loads(resp.read().decode("utf-8"))
+                  if bundle.get("ok"):
+                      sync_source = "github-actions+google-sheets-sync"
+                      cloud_cms = bundle.get("cmsData")
+                      if isinstance(cloud_cms, dict):
+                          datasets = live_cms.setdefault("datasets", {})
+                          for k in DATASET_KEYS:
+                              if isinstance(cloud_cms.get(k), list):
+                                  datasets[k] = cloud_cms[k]
+                          live_cms["updatedAt"] = now_iso
+                          live_cms["source"] = sync_source
+
+                      cloud_stats = bundle.get("analytics")
+                      if isinstance(cloud_stats, dict):
+                          merged_daily = merge_daily(live_analytics.get("daily") or {}, cloud_stats.get("daily") or {})
+                          sum_views = sum(v.get("views", 0) for v in merged_daily.values())
+                          sum_sessions = sum(v.get("sessions", 0) for v in merged_daily.values())
+                          live_analytics["daily"] = merged_daily
+                          live_analytics["totalViews"] = max(
+                              sum_views,
+                              int(live_analytics.get("totalViews") or 0),
+                              int(cloud_stats.get("totalViews") or 0),
+                          )
+                          live_analytics["uniqueSessions"] = max(
+                              sum_sessions,
+                              int(live_analytics.get("uniqueSessions") or 0),
+                              int(cloud_stats.get("uniqueSessions") or 0),
+                          )
+                          live_analytics["updatedAt"] = now_iso
+                          live_analytics["source"] = sync_source
+              except Exception as exc:
+                  print(f"Warning: Cloud GAS sync skipped ({exc}); proceeding with website backup.")
+
+          datasets = live_cms.get("datasets") or {}
+          counts = {k: len(datasets.get(k) or []) for k in DATASET_KEYS}
+
+          snapshot = {
+              "schemaVersion": 1,
+              "backupDate": today,
+              "createdAt": now_iso,
+              "source": sync_source,
+              "cmsUpdatedAt": live_cms.get("updatedAt") or now_iso,
+              "cmsCounts": counts,
+              "datasets": datasets,
+              "analytics": {
+                  "totalViews": int(live_analytics.get("totalViews") or 0),
+                  "uniqueSessions": int(live_analytics.get("uniqueSessions") or 0),
+                  "daily": live_analytics.get("daily") or {},
+              },
+          }
+
+          snap_path = BACKUPS_DIR / f"backup-{today}.json"
+          snap_path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          (DATA_DIR / "live-cms.json").write_text(json.dumps(live_cms, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          (DATA_DIR / "live-analytics.json").write_text(json.dumps(live_analytics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+          # Rebuild manifest from all backup-YYYY-MM-DD.json files (retain latest 365 days)
+          all_files = sorted(BACKUPS_DIR.glob("backup-*.json"), reverse=True)
+          for old_file in all_files[365:]:
+              old_file.unlink(missing_ok=True)
+          kept = all_files[:365]
+
+          entries = []
+          for f in kept:
+              d = read_json(f, {})
+              bdate = d.get("backupDate") or f.stem.replace("backup-", "")
+              an = d.get("analytics") or {}
+              entries.append({
+                  "date": bdate,
+                  "file": f"site-data/backups/{f.name}",
+                  "createdAt": d.get("createdAt") or now_iso,
+                  "source": d.get("source") or "website-daily-backup",
+                  "cmsCounts": d.get("cmsCounts") or {},
+                  "totalViews": int(an.get("totalViews") or 0),
+                  "uniqueSessions": int(an.get("uniqueSessions") or 0),
+              })
+
+          manifest = {
+              "schemaVersion": 1,
+              "latestDate": entries[0]["date"] if entries else today,
+              "updatedAt": now_iso,
+              "retentionDays": 365,
+              "backups": entries,
+          }
+          (BACKUPS_DIR / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(f"Daily backup complete for {today}: {len(entries)} snapshot(s), views={snapshot['analytics']['totalViews']}")
+          PY
+
+      - name: Commit daily backup to repository
+        run: |
+          git config user.name "PhanatVibes Backup Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add site-data/
+          if ! git diff --cached --quiet; then
+            TH_DATE=$(TZ=Asia/Bangkok date +%Y-%m-%d)
+            git commit -m "chore(backup): daily website data & analytics backup ${TH_DATE}"
+            git push origin HEAD:main
+          else
+            echo "No changes to commit."
+          fi

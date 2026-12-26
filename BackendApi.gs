@@ -26,7 +26,8 @@ const SHEET_NAMES = {
   subscribers: 'Subscribers',
   summary: 'CMS_Summary',
   securityAlerts: 'Security_Alerts',
-  visitsLog: 'Visits_Log'
+  visitsLog: 'Visits_Log',
+  dailyBackups: 'Daily_Backups'
 };
 
 const CHUNK_SIZE = 40000;
@@ -55,6 +56,10 @@ function doGet(e) {
     return jsonResponse_(getVisitStatsSummary_());
   }
 
+  if (action === 'getBackupBundle') {
+    return jsonResponse_(getPublicBackupBundle_());
+  }
+
   return jsonResponse_({ ok: false, error: 'Unknown action: ' + action });
 }
 
@@ -79,6 +84,8 @@ function doPost(e) {
         return jsonResponse_(sendAdminSecurityAlert_(body));
       case 'recordVisit':
         return jsonResponse_(recordWebsiteVisit_(body.visit, body.isNewSession));
+      case 'saveDailyBackup':
+        return jsonResponse_(saveDailyBackupSnapshot_(passcode, body.snapshot));
       case 'getSubscribers':
         return jsonResponse_(getSubscribers_(passcode));
       case 'saveSiteData':
@@ -423,7 +430,8 @@ function saveSiteData_(passcode, dataObj) {
       'fieldReports',
       'quizQuestions',
       'gallery',
-      'socialHighlights'
+      'socialHighlights',
+      'youthReels'
     ];
 
     const chunkRows = [];
@@ -575,4 +583,107 @@ function writeSubscribersList_(subSheet, list) {
     ]);
     subSheet.getRange(2, 1, rows.length, 4).setValues(rows);
   }
+}
+
+/* ==========================================================================
+   Daily Backup Snapshot & Public Backup Bundle (For GitHub Actions Sync)
+   ========================================================================== */
+
+function getPublicBackupBundle_() {
+  const cmsRes = getPublicSiteData_();
+  const statsRes = getVisitStatsSummary_();
+  return {
+    ok: true,
+    generatedAt: new Date().toISOString(),
+    cmsData: cmsRes.ok && cmsRes.hasSavedData ? cmsRes.data : null,
+    analytics: statsRes.ok ? statsRes.summary : null
+  };
+}
+
+function saveDailyBackupSnapshot_(passcode, snapshotObj) {
+  if (!isAuthorizedAdmin_(passcode)) {
+    return { ok: false, error: 'รหัสผ่านแอดมินไม่ถูกต้อง' };
+  }
+  return appendDailyBackupToSheet_(snapshotObj || {});
+}
+
+function appendDailyBackupToSheet_(snapshotObj) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const ss = getDatabaseSpreadsheet_();
+    let sheet = ss.getSheetByName(SHEET_NAMES.dailyBackups);
+    if (!sheet) {
+      sheet = ss.insertSheet(SHEET_NAMES.dailyBackups);
+      sheet.getRange(1, 1, 1, 5).setValues([
+        ['BackupDate', 'ChunkIndex', 'Source', 'Payload', 'SavedAt']
+      ]);
+      sheet.setFrozenRows(1);
+    }
+
+    const now = new Date();
+    const dateKey =
+      (snapshotObj && snapshotObj.backupDate) ||
+      Utilities.formatDate(now, 'Asia/Bangkok', 'yyyy-MM-dd');
+    const source = (snapshotObj && snapshotObj.source) || 'daily-backup';
+    const jsonStr = JSON.stringify(snapshotObj || {});
+    const savedAt = now.toISOString();
+
+    // Remove existing rows for the same BackupDate so each date holds latest snapshot
+    const lastRow = sheet.getLastRow();
+    const keptRows = [];
+    if (lastRow > 1) {
+      const existing = sheet.getRange(2, 1, lastRow - 1, 5).getValues();
+      existing.forEach((r) => {
+        if (String(r[0] || '').trim() !== dateKey) keptRows.push(r);
+      });
+    }
+
+    for (let i = 0; i < jsonStr.length; i += CHUNK_SIZE) {
+      keptRows.push([dateKey, Math.floor(i / CHUNK_SIZE), source, jsonStr.slice(i, i + CHUNK_SIZE), savedAt]);
+    }
+
+    sheet.clearContents();
+    sheet.getRange(1, 1, 1, 5).setValues([
+      ['BackupDate', 'ChunkIndex', 'Source', 'Payload', 'SavedAt']
+    ]);
+    if (keptRows.length > 0) {
+      sheet.getRange(2, 1, keptRows.length, 5).setValues(keptRows);
+    }
+
+    return { ok: true, backupDate: dateKey, savedAt: savedAt };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * เรียกฟังก์ชันนี้ครั้งเดียวใน Apps Script เพื่อตั้งเวลาสำรองข้อมูลลง Google Sheets อัตโนมัติทุกคืนเวลา 00:00 น.
+ */
+function setupDailyBackupTrigger() {
+  const triggers = ScriptApp.getProjectTriggers();
+  triggers.forEach((t) => {
+    if (t.getHandlerFunction() === 'runScheduledDailyBackup') {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+  ScriptApp.newTrigger('runScheduledDailyBackup')
+    .timeBased()
+    .everyDays(1)
+    .atHour(0)
+    .create();
+}
+
+function runScheduledDailyBackup() {
+  const bundle = getPublicBackupBundle_();
+  appendDailyBackupToSheet_({
+    schemaVersion: 1,
+    backupDate: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd'),
+    createdAt: new Date().toISOString(),
+    source: 'gas-midnight-trigger',
+    datasets: bundle.cmsData || {},
+    analytics: bundle.analytics || { totalViews: 0, uniqueSessions: 0, daily: {} }
+  });
 }

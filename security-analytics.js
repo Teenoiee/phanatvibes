@@ -885,6 +885,14 @@
 
     const latestVisit = store.logs[0];
     const latestStr = latestVisit ? `${latestVisit.date} ${latestVisit.time}` : "-";
+    const backupInfo = window.PHANAT_BACKUP ? window.PHANAT_BACKUP.getBackupSummaryInfo() : null;
+    const backupText = backupInfo
+      ? pick(
+          `🛡️ สำรองข้อมูลรายวันอัตโนมัติ • ล่าสุด ${backupInfo.latestDate} (บนเว็บ ${backupInfo.websiteCount} / ในเครื่อง ${backupInfo.localCount} ชุด)`,
+          `🛡️ Daily Auto-Backup Active • Latest ${backupInfo.latestDate} (${backupInfo.websiteCount} site / ${backupInfo.localCount} local)`,
+          `🛡️ 每日自动备份已开启 • 最新 ${backupInfo.latestDate}（站点 ${backupInfo.websiteCount} / 本地 ${backupInfo.localCount} 份）`
+        )
+      : "";
 
     root.innerHTML = `
       <div class="analytics-kpi-grid">
@@ -965,6 +973,7 @@
             <span class="analytics-live-dot" aria-hidden="true"></span>
             ${escapeHtml(pick("บันทึกล่าสุด:", "Latest visit:", "最近记录："))} <strong>${escapeHtml(latestStr)}</strong>
           </span>
+          ${backupText ? `<span style="color:var(--jade);font-weight:600;">${escapeHtml(backupText)}</span>` : ""}
           <span>
             ${escapeHtml(pick(
               `อุปกรณ์: Desktop ${deviceTotals.Desktop} • Mobile ${deviceTotals.Mobile} • Tablet ${deviceTotals.Tablet}`,
@@ -1119,6 +1128,17 @@
     initInspectShield();
     recordCurrentVisit();
     renderAnalyticsDashboard();
+
+    if (window.PHANAT_BACKUP) {
+      window.PHANAT_BACKUP.hydrateAnalyticsFromWebsite(() => {
+        window.PHANAT_BACKUP.takeDailySnapshot("auto-daily-visit");
+        renderAnalyticsDashboard();
+      });
+      window.PHANAT_BACKUP.fetchWebsiteManifest().then(() => {
+        renderAnalyticsDashboard();
+      });
+      window.PHANAT_BACKUP.ensureTodayBackup();
+    }
 
     if (window.PHANAT_I18N && typeof window.PHANAT_I18N.onChange === "function") {
       window.PHANAT_I18N.onChange(() => {

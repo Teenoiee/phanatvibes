@@ -24,6 +24,7 @@
   let refreshNewsletterLocalization = null;
 
   const SEC = window.PHANAT_SECURITY;
+  const BACKUP = window.PHANAT_BACKUP;
   const GAS_API_URL = String(window.PHANAT_CONFIG?.GAS_API_URL || "").trim();
   const HAS_API = Boolean(GAS_API_URL);
   let ACTIVE_ADMIN_PASSCODE = sessionStorage.getItem("phanat_admin_pass_v1") || "";
@@ -125,6 +126,7 @@
         if (!DISTRICT_MAP[state.activeDistrictId]) state.activeDistrictId = DATA.districts[0]?.id || "";
         if (!SPOT_MAP[state.selectedSpotId]) state.selectedSpotId = DATA.spots[0]?.id || "";
         saveStorage(STORAGE_KEYS.cmsData, DATA);
+        BACKUP?.takeDailySnapshot("cloud-sync", { markCmsUpdated: true });
         syncAllViews();
       }
     } catch {
@@ -306,6 +308,7 @@
     }
 
     saveStorage(STORAGE_KEYS.cmsData, DATA);
+    BACKUP?.takeDailySnapshot("admin-edit", { markCmsUpdated: true, passcode: ACTIVE_ADMIN_PASSCODE });
     syncCmsToCloud();
     syncAllViews();
     if (document.getElementById("admin-console-dialog")?.open) {
@@ -2228,6 +2231,7 @@
 
   function getAdminTabsConfig() {
     const secCount = SEC ? SEC.getState().alertLogs.length : 0;
+    const backupInfo = BACKUP ? BACKUP.getBackupSummaryInfo() : { localCount: 0, websiteCount: 0 };
     return [
       { id: "districts", label: "4 ย่านวัฒนธรรม", count: DATA.districts.length },
       { id: "spots", label: "หมุดแผนที่", count: DATA.spots.length },
@@ -2237,6 +2241,7 @@
       { id: "gallery", label: "คลังภาพ", count: DATA.gallery.length },
       { id: "socialHighlights", label: "ผลงานโซเชียล", count: DATA.socialHighlights.length },
       { id: "subscribers", label: "อีเมลรับข่าวสาร", count: SUBSCRIBERS.length },
+      { id: "dailyBackups", label: "💾 สำรองข้อมูลรายวัน", count: backupInfo.websiteCount + backupInfo.localCount },
       { id: "securityLogs", label: "🛡️ ความปลอดภัย & สถิติ", count: secCount }
     ];
   }
@@ -2297,10 +2302,240 @@
       case "subscribers":
         renderAdminSubscribers(bodyEl);
         break;
+      case "dailyBackups":
+        renderAdminDailyBackups(bodyEl);
+        break;
       case "securityLogs":
         renderAdminSecurityLogs(bodyEl);
         break;
     }
+  }
+
+  function applyRestoredBundleToLiveState(restored, label) {
+    if (restored?.cms) {
+      [
+        "districts",
+        "spots",
+        "culinaryDirectory",
+        "fieldReports",
+        "quizQuestions",
+        "gallery",
+        "socialHighlights",
+        "youthReels"
+      ].forEach((k) => {
+        if (Array.isArray(restored.cms[k])) DATA[k] = restored.cms[k];
+      });
+    }
+    if (Array.isArray(restored?.subscribers)) {
+      SUBSCRIBERS = restored.subscribers;
+      saveStorage(STORAGE_KEYS.subscribers, SUBSCRIBERS);
+      syncSubscribersToCloud();
+    }
+    rebuildLookups();
+    if (!DISTRICT_MAP[state.activeDistrictId]) state.activeDistrictId = DATA.districts[0]?.id || "";
+    if (!SPOT_MAP[state.selectedSpotId]) state.selectedSpotId = DATA.spots[0]?.id || "";
+    saveStorage(STORAGE_KEYS.cmsData, DATA);
+    syncCmsToCloud();
+    syncAllViews();
+    window.PHANAT_ANALYTICS?.render();
+    renderAdminConsole();
+    showToast(`✅ กู้คืนข้อมูลและสถิติจาก ${label} เรียบร้อยแล้ว`);
+  }
+
+  function renderAdminDailyBackups(host) {
+    const info = BACKUP
+      ? BACKUP.getBackupSummaryInfo()
+      : {
+          latestDate: "-",
+          localCount: 0,
+          websiteCount: 0,
+          cloudConnected: false,
+          localBackups: [],
+          websiteBackups: []
+        };
+
+    const formatCountsSummary = (c) => {
+      if (!c) return "";
+      return `4 ย่าน:${c.districts || 0} • หมุด:${c.spots || 0} • ทายคำ:${c.quizQuestions || 0} • รายงาน:${c.fieldReports || 0} • ภาพ:${c.gallery || 0}`;
+    };
+
+    host.innerHTML = `
+      <div class="admin-grid-layout">
+        <div class="admin-card">
+          <h4>💾 ศูนย์สำรองและกู้คืนข้อมูลรายวัน (Zero Data Loss)</h4>
+          <div style="display:grid;gap:0.75rem;font-size:0.86rem;color:var(--ink-body);">
+            <div style="padding:0.8rem 0.95rem;border-radius:12px;background:var(--jade-soft);border:1px solid rgba(46,94,68,0.28);color:#1d4430;">
+              <strong>✅ ระบบป้องกันข้อมูลสูญหายทำงานอัตโนมัติ</strong><br />
+              <span style="font-size:0.82rem;">ทุกการเพิ่ม/แก้ไข/ลบในแอดมิน (รวมคำถามทายคำ, จุดเช็กอิน, รายงาน) และยอดสถิติเข้าชม จะถูกสำรองลงจุดสำรองรายวันอัตโนมัติ และดึงข้อมูลเดิมมาแสดงต่อเนื่องแม้มีการปรับโค้ดด้วย AI</span>
+            </div>
+
+            <div style="padding:0.75rem 0.95rem;border-radius:12px;background:var(--bg-cream);border:1px solid var(--border-subtle);">
+              <div><strong>สำรองข้อมูลล่าสุด:</strong> ${escapeHtml(info.latestDate)}</div>
+              <div><strong>ชุดสำรองบนเว็บไซต์ (site-data/backups):</strong> ${info.websiteCount} วัน (อัตโนมัติทุกคืน 00:00 น. ผ่าน GitHub Actions)</div>
+              <div><strong>จุดสำรองในเบราว์เซอร์ (อัปเดตทุกครั้งที่แก้ไข):</strong> ${info.localCount} วัน</div>
+              <div><strong>Cloud Sync (Google Sheets):</strong> ${info.cloudConnected ? "☁️ เชื่อมต่อแล้ว (ซิงก์อัตโนมัติทุกอุปกรณ์)" : "💾 ยังไม่ได้ตั้งค่า GAS_API_URL ใน config.js (กำลังสำรองลงเว็บไซต์ + เบราว์เซอร์)"}</div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+              <button type="button" class="btn btn-primary btn-sm" id="backup-snapshot-now-btn">📸 สร้างจุดสำรองวันนี้ทันที</button>
+              <button type="button" class="btn btn-navy btn-sm" id="backup-export-full-btn">⬇ ดาวน์โหลดชุดสำรองทั้งหมด (.json)</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;gap:0.35rem;">
+                ⬆ นำเข้าไฟล์สำรอง (.json)
+                <input type="file" id="backup-import-file-input" accept="application/json,.json" hidden />
+              </label>
+            </div>
+
+            <div style="padding-top:0.45rem;border-top:1px solid var(--border-subtle);">
+              <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:0.45rem;">ส่งออกไฟล์ข้อมูลสาธารณะแยกส่วนสำหรับวางในโฟลเดอร์ <code>site-data/</code> บน GitHub:</div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                <button type="button" class="btn btn-outline btn-sm" id="backup-export-live-cms">📦 ส่งออก live-cms.json</button>
+                <button type="button" class="btn btn-outline btn-sm" id="backup-export-live-analytics">📊 ส่งออก live-analytics.json</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h4>📅 รายการสำรองข้อมูลย้อนหลังรายวัน</h4>
+
+          <div style="margin-bottom:1rem;">
+            <div style="font-size:0.8rem;font-weight:700;color:var(--ink-navy);margin-bottom:0.45rem;">🌐 ชุดสำรองบนเว็บไซต์ (site-data/backups — ${info.websiteBackups.length} วัน)</div>
+            <div class="admin-item-list" style="max-height:200px;">
+              ${
+                info.websiteBackups.length === 0
+                  ? `<p style="margin:0;font-size:0.82rem;color:var(--ink-muted);">กำลังโหลดรายการจาก site-data/backups/manifest.json...</p>`
+                  : info.websiteBackups
+                      .map(
+                        (b) => `
+                        <div class="admin-item-row">
+                          <div class="admin-item-meta">
+                            <strong>📅 ${escapeHtml(b.date)} (${escapeHtml(b.source || "website")})</strong>
+                            <span>${escapeHtml(formatCountsSummary(b.cmsCounts))} • ยอดเข้าชม ${Number(b.totalViews || 0).toLocaleString()}</span>
+                          </div>
+                          <div class="admin-row-actions">
+                            <button type="button" class="btn btn-outline btn-sm" data-restore-web="${escapeHtml(b.file)}" data-restore-date="${escapeHtml(b.date)}">🔄 กู้คืน</button>
+                          </div>
+                        </div>
+                      `
+                      )
+                      .join("")
+              }
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.8rem;font-weight:700;color:var(--ink-navy);margin-bottom:0.45rem;">💻 จุดสำรองรายวันในเครื่อง (${info.localBackups.length} วัน)</div>
+            <div class="admin-item-list" style="max-height:220px;">
+              ${
+                info.localBackups.length === 0
+                  ? `<p style="margin:0;font-size:0.82rem;color:var(--ink-muted);">ยังไม่มีจุดสำรองในเครื่อง กดปุ่ม “สร้างจุดสำรองวันนี้ทันที” ด้านซ้ายได้เลย</p>`
+                  : info.localBackups
+                      .map(
+                        (b) => `
+                        <div class="admin-item-row">
+                          <div class="admin-item-meta">
+                            <strong>📅 ${escapeHtml(b.date)} • ${escapeHtml(b.source)}</strong>
+                            <span>${escapeHtml(formatCountsSummary(b.cmsCounts))} • ยอดเข้าชม ${Number(b.totalViews || 0).toLocaleString()}</span>
+                            <span>บันทึกเมื่อ: ${escapeHtml(b.createdAt ? new Date(b.createdAt).toLocaleString("th-TH") : "-")}</span>
+                          </div>
+                          <div class="admin-row-actions">
+                            <button type="button" class="btn btn-outline btn-sm" data-restore-local="${escapeHtml(b.date)}">🔄 กู้คืน</button>
+                          </div>
+                        </div>
+                      `
+                      )
+                      .join("")
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Refresh manifest from website asynchronously if empty
+    if (BACKUP && info.websiteBackups.length === 0) {
+      BACKUP.fetchWebsiteManifest().then((m) => {
+        if (m && state.adminTab === "dailyBackups" && document.getElementById("admin-console-dialog")?.open) {
+          renderAdminConsole();
+        }
+      });
+    }
+
+    document.getElementById("backup-snapshot-now-btn")?.addEventListener("click", () => {
+      const snap = BACKUP?.takeDailySnapshot("admin-manual-snapshot", {
+        markCmsUpdated: true,
+        passcode: ACTIVE_ADMIN_PASSCODE
+      });
+      window.PHANAT_ANALYTICS?.render();
+      renderAdminConsole();
+      showToast(`📸 สร้างจุดสำรองประจำวันที่ ${snap?.backupDate || ""} เรียบร้อยแล้ว`);
+    });
+
+    document.getElementById("backup-export-full-btn")?.addEventListener("click", () => {
+      const fn = BACKUP?.exportFullBackupJson();
+      if (fn) showToast(`⬇ ดาวน์โหลดชุดสำรองทั้งหมด (${fn}) เรียบร้อยแล้ว`);
+    });
+
+    document.getElementById("backup-export-live-cms")?.addEventListener("click", () => {
+      BACKUP?.exportPublicLiveCmsJson();
+      showToast("📦 ดาวน์โหลด live-cms.json สำหรับโฟลเดอร์ site-data/ แล้ว");
+    });
+
+    document.getElementById("backup-export-live-analytics")?.addEventListener("click", () => {
+      BACKUP?.exportPublicLiveAnalyticsJson();
+      showToast("📊 ดาวน์โหลด live-analytics.json สำหรับโฟลเดอร์ site-data/ แล้ว");
+    });
+
+    document.getElementById("backup-import-file-input")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !BACKUP) return;
+      try {
+        const parsed = await BACKUP.parseImportedBackupFile(file);
+        const restored = BACKUP.applySnapshotRestore(parsed, {
+          restoreCms: true,
+          restoreAnalytics: true,
+          restoreSubscribers: true
+        });
+        applyRestoredBundleToLiveState(restored, file.name);
+      } catch (err) {
+        showToast(`⚠️ นำเข้าไม่สำเร็จ: ${err.message || "ไฟล์ไม่ถูกต้อง"}`);
+      }
+    });
+
+    host.querySelectorAll("[data-restore-local]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dateKey = btn.getAttribute("data-restore-local");
+        if (!dateKey || !BACKUP) return;
+        try {
+          const restored = BACKUP.restoreLocalBackupByDate(dateKey, {
+            restoreCms: true,
+            restoreAnalytics: true,
+            restoreSubscribers: true
+          });
+          applyRestoredBundleToLiveState(restored, `จุดสำรองในเครื่องวันที่ ${dateKey}`);
+        } catch (err) {
+          showToast(err.message || "กู้คืนไม่สำเร็จ");
+        }
+      });
+    });
+
+    host.querySelectorAll("[data-restore-web]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const url = btn.getAttribute("data-restore-web");
+        const dateKey = btn.getAttribute("data-restore-date");
+        if (!url || !BACKUP) return;
+        try {
+          const restored = await BACKUP.restoreWebsiteBackupByUrl(url, {
+            restoreCms: true,
+            restoreAnalytics: true,
+            restoreSubscribers: false
+          });
+          applyRestoredBundleToLiveState(restored, `ชุดสำรองบนเว็บไซต์วันที่ ${dateKey}`);
+        } catch {
+          showToast("⚠️ ไม่สามารถโหลดไฟล์สำรองจากเว็บไซต์ได้");
+        }
+      });
+    });
   }
 
   function renderAdminSecurityLogs(host) {
@@ -3489,6 +3724,7 @@
         };
         state.adminEditIndex = null;
         saveStorage(STORAGE_KEYS.subscribers, SUBSCRIBERS);
+        BACKUP?.takeDailySnapshot("admin-subscribers-edit", { passcode: ACTIVE_ADMIN_PASSCODE });
         syncSubscribersToCloud();
         renderAdminConsole();
         showToast(`บันทึกการแก้ไขข้อมูล ${email} เรียบร้อยแล้ว`);
@@ -3498,6 +3734,7 @@
         if (idx >= 0) SUBSCRIBERS[idx] = rec;
         else SUBSCRIBERS.unshift(rec);
         saveStorage(STORAGE_KEYS.subscribers, SUBSCRIBERS);
+        BACKUP?.takeDailySnapshot("admin-subscribers-edit", { passcode: ACTIVE_ADMIN_PASSCODE });
         syncSubscribersToCloud();
         renderAdminConsole();
         showToast(`เพิ่มอีเมล ${email} เรียบร้อยแล้ว`);
@@ -3507,6 +3744,7 @@
     bindTwoStepDelete(host, (idx) => {
       const removed = SUBSCRIBERS.splice(idx, 1)[0];
       saveStorage(STORAGE_KEYS.subscribers, SUBSCRIBERS);
+      BACKUP?.takeDailySnapshot("admin-subscribers-edit", { passcode: ACTIVE_ADMIN_PASSCODE });
       syncSubscribersToCloud();
       renderAdminConsole();
       if (removed) showToast(`ลบอีเมล ${removed.email} เรียบร้อยแล้ว`);
@@ -3897,6 +4135,25 @@
     updateAdminChrome();
     if (typeof refreshMapBoardLocalization === "function") refreshMapBoardLocalization();
     if (typeof refreshNewsletterLocalization === "function") refreshNewsletterLocalization();
+  });
+  BACKUP?.ensureTodayBackup();
+  BACKUP?.hydrateCmsFromWebsite(DATA, (hydrated) => {
+    [
+      "districts",
+      "spots",
+      "culinaryDirectory",
+      "fieldReports",
+      "quizQuestions",
+      "gallery",
+      "socialHighlights",
+      "youthReels"
+    ].forEach((k) => {
+      if (Array.isArray(hydrated[k])) DATA[k] = hydrated[k];
+    });
+    rebuildLookups();
+    if (!DISTRICT_MAP[state.activeDistrictId]) state.activeDistrictId = DATA.districts[0]?.id || "";
+    if (!SPOT_MAP[state.selectedSpotId]) state.selectedSpotId = DATA.spots[0]?.id || "";
+    syncAllViews();
   });
   loadInitialCloudData();
 })();

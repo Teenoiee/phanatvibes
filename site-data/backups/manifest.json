@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "latestDate": "2026-12-26",
+  "updatedAt": "2026-12-26T11:48:00+07:00",
+  "retentionDays": 365,
+  "backups": [
+    {
+      "date": "2026-12-26",
+      "file": "site-data/backups/backup-2026-12-26.json",
+      "createdAt": "2026-12-26T11:48:00+07:00",
+      "source": "website-daily-backup",
+      "cmsCounts": {
+        "districts": 4,
+        "spots": 12,
+        "culinaryDirectory": 7,
+        "fieldReports": 4,
+        "quizQuestions": 5,
+        "gallery": 29,
+        "socialHighlights": 4,
+        "youthReels": 4
+      },
+      "totalViews": 0,
+      "uniqueSessions": 0
+    }
+  ]
+}
