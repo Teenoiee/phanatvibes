@@ -139,35 +139,72 @@
     });
   }
 
-  /* Load & Merge Static Daily Feed + Real-Time Cloudflare D1 News */
-  async function loadNewsFeed() {
+  /* Load & Merge Static Daily Feed + Real-Time Cloudflare D1 News (09:00 & 16:00 Exact Cron) */
+  function mergeArticles(staticArticles, liveArticles) {
     const byId = new Map();
+    const seenSource = new Set();
 
-    // 1. Load automated daily website feed (site-data/news-feed.json)
+    // Live D1 articles take priority (synced by Cloudflare Cron at 09:00 & 16:00 ICT sharp)
+    (liveArticles || []).forEach((a) => {
+      if (!a || !a.id) return;
+      byId.set(a.id, a);
+      if (a.sourceUrl && String(a.id).includes("-rss-")) {
+        seenSource.add(`${a.platform}|${a.sourceUrl}`);
+      }
+    });
+
+    (staticArticles || []).forEach((a) => {
+      if (!a || !a.id) return;
+      if (byId.has(a.id)) return;
+      if (a.sourceUrl && String(a.id).includes("-rss-") && seenSource.has(`${a.platform}|${a.sourceUrl}`)) {
+        return;
+      }
+      byId.set(a.id, a);
+    });
+
+    const list = Array.from(byId.values());
+    list.sort((a, b) => {
+      const ta = Date.parse(a.publishedAt || "") || 0;
+      const tb = Date.parse(b.publishedAt || "") || 0;
+      if (tb !== ta) return tb - ta;
+      return String(b.publishedAt || "").localeCompare(String(a.publishedAt || ""));
+    });
+    return list;
+  }
+
+  function pickNewestIso(a, b) {
+    const ta = a ? Date.parse(a) || 0 : 0;
+    const tb = b ? Date.parse(b) || 0 : 0;
+    if (tb >= ta && b) return b;
+    return a || b || null;
+  }
+
+  async function loadNewsFeed() {
+    let staticArticles = [];
+    let liveArticles = [];
+
+    // 1. Load automated static website feed (site-data/news-feed.json)
     try {
       const res = await fetch(`site-data/news-feed.json?t=${Date.now()}`, { cache: "no-store" });
       if (res.ok) {
         const feed = await res.json();
-        if (feed.lastSyncedAt) state.lastSyncedAt = feed.lastSyncedAt;
-        (feed.articles || []).forEach((a) => {
-          if (a && a.id) byId.set(a.id, a);
-        });
+        if (feed.lastSyncedAt) state.lastSyncedAt = pickNewestIso(state.lastSyncedAt, feed.lastSyncedAt);
+        staticArticles = Array.isArray(feed.articles) ? feed.articles : [];
       }
     } catch {
       /* ignore */
     }
 
-    // 2. Merge live Cloudflare D1 Admin news articles (real-time updates!)
+    // 2. Merge live Cloudflare D1 + Exact-Time Cron News (auto-heals immediately after 09:00 & 16:00 ICT!)
     if (API_URL) {
       try {
         const sep = API_URL.includes("?") ? "&" : "?";
-        const res = await fetch(`${API_URL}${sep}action=getNews`, { cache: "no-store" });
+        const res = await fetch(`${API_URL}${sep}action=getNews&t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
-          if (data && data.ok && Array.isArray(data.articles)) {
-            data.articles.forEach((a) => {
-              if (a && a.id) byId.set(a.id, a);
-            });
+          if (data && data.ok) {
+            if (data.lastSyncedAt) state.lastSyncedAt = pickNewestIso(state.lastSyncedAt, data.lastSyncedAt);
+            if (Array.isArray(data.articles)) liveArticles = data.articles;
           }
         }
       } catch {
@@ -175,13 +212,8 @@
       }
     }
 
-    const list = Array.from(byId.values());
-    list.sort((a, b) => {
-      if (Boolean(a.featured) !== Boolean(b.featured)) return a.featured ? -1 : 1;
-      return String(b.publishedAt || "").localeCompare(String(a.publishedAt || ""));
-    });
-
-    state.allArticles = list;
+    state.staticArticles = staticArticles;
+    state.allArticles = mergeArticles(staticArticles, liveArticles);
     renderAll();
 
     // Deep-link ?article=<id>
@@ -193,10 +225,48 @@
     }
   }
 
+  async function triggerManualSync() {
+    const btn = document.getElementById("news-sync-now-btn");
+    if (!API_URL || !btn || btn.disabled) return;
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = pick("⏳ กำลังดึงข่าวล่าสุดจาก IG & FB...", "⏳ Syncing latest IG & FB posts...", "⏳ 正在同步最新动态...");
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "syncNewsNow" })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok) {
+          if (data.lastSyncedAt) state.lastSyncedAt = pickNewestIso(state.lastSyncedAt, data.lastSyncedAt);
+          state.allArticles = mergeArticles(state.staticArticles || [], data.articles || []);
+          renderAll();
+          showToast(
+            data.throttled
+              ? pick("ข่าวสารเป็นเวอร์ชันล่าสุดแล้วครับ!", "News feed is already up to date!", "新闻已是最新状态！")
+              : pick("อัปเดตข่าวล่าสุดจาก IG & FB เรียบร้อยแล้ว!", "Synced latest IG & FB news!", "已同步 IG & FB 最新动态！")
+          );
+        }
+      }
+    } catch {
+      showToast(pick("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ซิงก์ได้ชั่วคราว", "Sync server temporarily unavailable", "暂时无法连接同步服务器"));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  }
+
   function updateSyncMeta() {
     const el = document.getElementById("news-last-synced");
-    if (!el) return;
-    el.textContent = `${pick("ซิงก์ล่าสุด:", "Last synced:", "最近同步：")} ${formatDateTime(state.lastSyncedAt)} • ${state.allArticles.length} ${pick("เรื่อง", "articles", "篇报道")}`;
+    if (el) {
+      el.textContent = `${pick("ซิงก์ล่าสุด:", "Last synced:", "最近同步：")} ${formatDateTime(state.lastSyncedAt)} • ${state.allArticles.length} ${pick("เรื่อง", "articles", "篇报道")}`;
+    }
+    const syncBtn = document.getElementById("news-sync-now-btn");
+    if (syncBtn && !syncBtn.disabled) {
+      syncBtn.textContent = pick("🔄 ตรวจเช็กและอัปเดตข่าวล่าสุดตอนนี้", "🔄 Check & Sync Latest News Now", "🔄 立即检查并同步最新动态");
+    }
   }
 
   function getFilteredArticles() {
@@ -441,6 +511,10 @@
     document.getElementById("news-load-more-btn")?.addEventListener("click", () => {
       state.visibleLimit += 12;
       renderGrid();
+    });
+
+    document.getElementById("news-sync-now-btn")?.addEventListener("click", () => {
+      triggerManualSync();
     });
   }
 

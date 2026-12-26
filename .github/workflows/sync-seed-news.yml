@@ -2,8 +2,9 @@ name: Auto-Sync SEED Stories News (09:00 & 16:00 ICT)
 
 on:
   schedule:
-    # Runs every day at 09:00 ICT (02:00 UTC) and 16:00 ICT (09:00 UTC)
-    - cron: "0 2,9 * * *"
+    # Off-peak backup snapshot at 09:10 ICT (02:10 UTC) and 16:10 ICT (09:10 UTC)
+    # Primary exact-time 09:00 & 16:00 ICT sync runs on Cloudflare Workers Cron Triggers (phanatvibes-api)
+    - cron: "10 2,9 * * *"
   workflow_dispatch:
 
 permissions:
