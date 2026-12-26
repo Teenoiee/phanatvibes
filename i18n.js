@@ -47,6 +47,17 @@
       brandSubNews: "ข่าว & บทความ • SEED Stories",
       navReels: "คลิปเยาวชน",
       navNews: "ข่าว/บทความ",
+      navRegisterYouth: "ลงทะเบียนนักสื่อสารฯ",
+      navRegisterFormTitle: "ลงทะเบียนนักสื่อสารวัฒนธรรม ↗",
+      navRegisterFormSub: "เข้าสู่แพลตฟอร์มเพื่อกรอกข้อมูล",
+      navRegisterGuideTitle: "คู่มือการใช้แพลตฟอร์ม (E-Book) ↗",
+      navRegisterGuideSub: "ศึกษาขั้นตอนและวิธีใช้งานระบบ",
+      registerBannerEyebrow: "✦ YOUTH CULTURAL COMMUNICATOR PLATFORM",
+      registerBannerTitle: "ลงทะเบียนนักสื่อสารวัฒนธรรมพนัสนิคม",
+      registerBannerDesc:
+        "สำหรับเยาวชนและเครือข่ายที่ต้องการเข้าร่วมเป็นนักสื่อสารวัฒนธรรม สามารถเข้าสู่เว็บไซต์แพลตฟอร์มเพื่อกรอกข้อมูลลงทะเบียน พร้อมอ่านคู่มือการใช้งาน (E-Book) ได้ทันที",
+      registerBannerFormBtn: "📝 เข้าสู่แพลตฟอร์มกรอกข้อมูลลงทะเบียน ↗",
+      registerBannerGuideBtn: "📘 คู่มือการใช้แพลตฟอร์ม (E-Book) ↗",
       newsNavFeatured: "ข่าวเด่น",
       newsNavAll: "ข่าว & บทความทั้งหมด",
       newsHeroKicker: "SEED STORIES NEWSROOM • อัปเดตทุกวัน 09:00 & 16:00 น.",
@@ -314,6 +325,17 @@
       brandSubNews: "News & Articles • SEED Stories",
       navReels: "Youth Reels",
       navNews: "News",
+      navRegisterYouth: "Youth Register",
+      navRegisterFormTitle: "Cultural Communicator Registration ↗",
+      navRegisterFormSub: "Open the platform to submit your registration",
+      navRegisterGuideTitle: "Platform User Guide (E-Book) ↗",
+      navRegisterGuideSub: "Learn how to use the registration platform",
+      registerBannerEyebrow: "✦ YOUTH CULTURAL COMMUNICATOR PLATFORM",
+      registerBannerTitle: "Register as a Youth Cultural Communicator",
+      registerBannerDesc:
+        "Join Phanat Nikhom’s youth cultural communicator network. Access the official registration platform to fill in your details and explore the interactive E-Book user guide.",
+      registerBannerFormBtn: "📝 Open Registration Platform ↗",
+      registerBannerGuideBtn: "📘 Platform User Guide (E-Book) ↗",
       newsNavFeatured: "Featured Story",
       newsNavAll: "All News & Articles",
       newsHeroKicker: "SEED STORIES NEWSROOM • AUTO-SYNCED DAILY AT 09:00 & 16:00 ICT",
@@ -581,6 +603,17 @@
       brandSubNews: "新闻与专栏 • SEED Stories",
       navReels: "青年短视频",
       navNews: "新闻专栏",
+      navRegisterYouth: "文化传播员注册",
+      navRegisterFormTitle: "青年文化传播员在线注册 ↗",
+      navRegisterFormSub: "进入官方平台填写注册资料",
+      navRegisterGuideTitle: "平台使用指南（E-Book）↗",
+      navRegisterGuideSub: "查看详细操作手册与使用说明",
+      registerBannerEyebrow: "✦ YOUTH CULTURAL COMMUNICATOR PLATFORM",
+      registerBannerTitle: "注册成为青年文化传播员",
+      registerBannerDesc:
+        "欢迎青年伙伴加入帕那尼空文化传播员网络，点击下方按钮进入官方平台填写报名资料，或先查阅图文版平台使用手册（E-Book）。",
+      registerBannerFormBtn: "📝 进入官方平台填写注册信息 ↗",
+      registerBannerGuideBtn: "📘 阅读平台使用指南（E-Book）↗",
       newsNavFeatured: "头条精选",
       newsNavAll: "全部新闻与文章",
       newsHeroKicker: "SEED STORIES 资讯专栏 • 每日 09:00 与 16:00 自动同步",
@@ -1982,6 +2015,48 @@
     });
   }
 
+  function bindNavDropdowns() {
+    const dropdowns = Array.from(document.querySelectorAll("[data-nav-dropdown]"));
+    if (!dropdowns.length) return;
+
+    const closeAll = (except) => {
+      dropdowns.forEach((dd) => {
+        if (dd === except) return;
+        dd.classList.remove("is-open");
+        dd.querySelector(".nav-dropdown-trigger")?.setAttribute("aria-expanded", "false");
+      });
+    };
+
+    dropdowns.forEach((dd) => {
+      if (dd.dataset.dropdownBound === "1") return;
+      dd.dataset.dropdownBound = "1";
+      const trigger = dd.querySelector(".nav-dropdown-trigger");
+      trigger?.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const willOpen = !dd.classList.contains("is-open");
+        closeAll(dd);
+        dd.classList.toggle("is-open", willOpen);
+        trigger.setAttribute("aria-expanded", String(willOpen));
+      });
+    });
+
+    if (!window.__phanatDropdownDocBound) {
+      window.__phanatDropdownDocBound = true;
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest?.("[data-nav-dropdown]")) closeAll();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeAll();
+          if (document.activeElement?.closest?.("[data-nav-dropdown]")) {
+            document.activeElement.blur();
+          }
+        }
+      });
+    }
+  }
+
   function localizeDistrict(d) {
     if (!d || currentLang === "th") return d;
     const ov = DISTRICTS_TR[currentLang]?.[d.id];
@@ -2058,6 +2133,7 @@
     onChange: (fn) => listeners.add(fn),
     init: () => {
       bindSwitcherButtons();
+      bindNavDropdowns();
       applyDocumentLang(currentLang);
       applyStaticTranslations();
     },

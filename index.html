@@ -74,7 +74,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="icon" type="image/png" href="assets/images/logo-phanatvibes.png" />
-  <link rel="stylesheet" href="styles.css?v=20261226-news" />
+  <link rel="stylesheet" href="styles.css?v=20261226-register" />
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipLink">ข้ามไปยังเนื้อหาหลัก</a>
@@ -111,6 +111,28 @@
           <li><a href="news.html" data-i18n="navNews">ข่าว/บทความ</a></li>
           <li><a href="media.html" target="_blank" rel="noopener noreferrer" data-i18n="navMedia">คลังภาพ/วิดีโอ ↗</a></li>
           <li><a href="#newsletter-connect" data-i18n="navSubscribe">รับข่าวสาร</a></li>
+          <li class="nav-dropdown" data-nav-dropdown>
+            <button type="button" class="nav-dropdown-trigger" aria-expanded="false" aria-haspopup="true">
+              <span data-i18n="navRegisterYouth">ลงทะเบียนนักสื่อสารฯ</span>
+              <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="nav-dropdown-menu" role="menu">
+              <a class="nav-dropdown-item" role="menuitem" href="https://script.google.com/macros/s/AKfycbwtj9Y4LsvG0a_Hbe-BmqmlFHcUnF2wrA2wF65uX-a8dSVsLuc3Clr0tOFi-dlOrtT2/exec" target="_blank" rel="noopener noreferrer">
+                <span class="nav-dropdown-icon" aria-hidden="true">📝</span>
+                <span class="nav-dropdown-copy">
+                  <strong data-i18n="navRegisterFormTitle">ลงทะเบียนนักสื่อสารวัฒนธรรม ↗</strong>
+                  <small data-i18n="navRegisterFormSub">เข้าสู่แพลตฟอร์มเพื่อกรอกข้อมูล</small>
+                </span>
+              </a>
+              <a class="nav-dropdown-item" role="menuitem" href="https://sites.google.com/seed-thailand.com/e-bookyouthcommunicatior" target="_blank" rel="noopener noreferrer">
+                <span class="nav-dropdown-icon" aria-hidden="true">📘</span>
+                <span class="nav-dropdown-copy">
+                  <strong data-i18n="navRegisterGuideTitle">คู่มือการใช้แพลตฟอร์ม (E-Book) ↗</strong>
+                  <small data-i18n="navRegisterGuideSub">ศึกษาขั้นตอนและวิธีใช้งานระบบ</small>
+                </span>
+              </a>
+            </div>
+          </li>
           <li class="mobile-nav-only"><a href="#visitor-analytics" data-i18n="navAnalytics">📊 สถิติการเข้าชมเว็บไซต์</a></li>
           <li class="mobile-nav-only mobile-nav-tools">
             <div class="mobile-drawer-actions">
@@ -570,6 +592,24 @@
           </p>
         </div>
 
+        <div class="youth-register-banner reveal" id="youth-communicator-register">
+          <div class="youth-register-copy">
+            <div class="eyebrow" style="color:var(--gold-light);margin-bottom:0.3rem;" data-i18n="registerBannerEyebrow">✦ YOUTH CULTURAL COMMUNICATOR PLATFORM</div>
+            <h3 data-i18n="registerBannerTitle">ลงทะเบียนนักสื่อสารวัฒนธรรมพนัสนิคม</h3>
+            <p data-i18n="registerBannerDesc">
+              สำหรับเยาวชนและเครือข่ายที่ต้องการเข้าร่วมเป็นนักสื่อสารวัฒนธรรม สามารถเข้าสู่เว็บไซต์แพลตฟอร์มเพื่อกรอกข้อมูลลงทะเบียน พร้อมอ่านคู่มือการใช้งาน (E-Book) ได้ทันที
+            </p>
+          </div>
+          <div class="youth-register-actions">
+            <a class="btn btn-primary" href="https://script.google.com/macros/s/AKfycbwtj9Y4LsvG0a_Hbe-BmqmlFHcUnF2wrA2wF65uX-a8dSVsLuc3Clr0tOFi-dlOrtT2/exec" target="_blank" rel="noopener noreferrer" data-i18n="registerBannerFormBtn">
+              📝 เข้าสู่แพลตฟอร์มกรอกข้อมูลลงทะเบียน ↗
+            </a>
+            <a class="btn btn-glass" href="https://sites.google.com/seed-thailand.com/e-bookyouthcommunicatior" target="_blank" rel="noopener noreferrer" data-i18n="registerBannerGuideBtn">
+              📘 คู่มือการใช้แพลตฟอร์ม (E-Book) ↗
+            </a>
+          </div>
+        </div>
+
         <div class="connect-grid reveal">
           <!-- Left: Email Newsletter Subscription Form -->
           <div class="newsletter-card">
@@ -787,6 +827,8 @@
             <li><a href="https://www.instagram.com/seed_storiesth/" target="_blank" rel="noopener noreferrer">Instagram: SEED Stories (@seed_storiesth)</a></li>
             <li><a href="https://www.facebook.com/profile.php?id=61574645172747" target="_blank" rel="noopener noreferrer">Facebook: SEED Stories</a></li>
             <li><a href="https://seed-thailand.com" target="_blank" rel="noopener noreferrer" data-i18n="footerSeedWeb">เว็บไซต์เครือข่าย SEED Thailand</a></li>
+            <li><a href="https://script.google.com/macros/s/AKfycbwtj9Y4LsvG0a_Hbe-BmqmlFHcUnF2wrA2wF65uX-a8dSVsLuc3Clr0tOFi-dlOrtT2/exec" target="_blank" rel="noopener noreferrer" data-i18n="navRegisterFormTitle">ลงทะเบียนนักสื่อสารวัฒนธรรม ↗</a></li>
+            <li><a href="https://sites.google.com/seed-thailand.com/e-bookyouthcommunicatior" target="_blank" rel="noopener noreferrer" data-i18n="navRegisterGuideTitle">คู่มือการใช้แพลตฟอร์ม (E-Book) ↗</a></li>
             <li><a href="news.html" data-i18n="footerNewsPageLink">📰 ข่าวสาร &amp; บทความ SEED Stories (อัปเดต 09:00 &amp; 16:00 น.)</a></li>
             <li><a href="media.html" target="_blank" rel="noopener noreferrer" data-i18n="footerMediaLink">คลังภาพ/วิดีโอพนัสนิคม (115+ ภาพ &amp; วิดีโอทั้งหมด ↗)</a></li>
             <li><a href="#field-reports" data-i18n="footerReportsLink">รายงานการลงพื้นที่ภาคสนาม (ฉบับสาธารณะ)</a></li>
@@ -987,11 +1029,11 @@
   <!-- Toast Live Region -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=20261226-news"></script>
-  <script src="data.js?v=20261226-news"></script>
-  <script src="backup-manager.js?v=20261226-news"></script>
-  <script src="i18n.js?v=20261226-news"></script>
-  <script src="security-analytics.js?v=20261226-news"></script>
-  <script src="app.js?v=20261226-news"></script>
+  <script src="config.js?v=20261226-register"></script>
+  <script src="data.js?v=20261226-register"></script>
+  <script src="backup-manager.js?v=20261226-register"></script>
+  <script src="i18n.js?v=20261226-register"></script>
+  <script src="security-analytics.js?v=20261226-register"></script>
+  <script src="app.js?v=20261226-register"></script>
 </body>
 </html>
