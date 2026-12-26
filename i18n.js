@@ -37,9 +37,10 @@
      ======================================================================== */
   const UI = {
     th: {
-      pageTitleHome: "พนัสนิคม — เมืองมีชีวิตแห่ง 4 ย่านวัฒนธรรม | Interactive Cultural Portal",
-      pageTitleMedia: "คลังภาพ/วิดีโอ พนัสนิคม — 4 ย่านวัฒนธรรม | PhanatVibes",
-      pageTitleNews: "ข่าวสาร & บทความ พนัสนิคม — อัปเดตจาก IG & FB SEED Stories | PhanatVibes",
+      pageTitleHome: "เที่ยวพนัสนิคม เมืองพนัส ชลบุรีมีอะไรดี? รวม 4 ย่านท่องเที่ยว วัฒนธรรม ของอร่อย | PhanatVibes",
+      pageTitleMedia: "คลังภาพ/วิดีโอ พนัสนิคม — 4 ย่านท่องเที่ยววัฒนธรรม ชลบุรี | PhanatVibes",
+      pageTitleNews: "ข่าวสาร & บทความ พนัสนิคม เมืองพนัส — อัปเดตจาก IG & FB SEED Stories | PhanatVibes",
+      pageTitleGuide: "เที่ยวพนัสนิคม 1 วัน เมืองพนัส ชลบุรีมีอะไรดี? คู่มือท่องเที่ยวครบ 4 ย่าน | PhanatVibes",
       skipLink: "ข้ามไปยังเนื้อหาหลัก",
       brandTitle: "พนัสนิคม",
       brandSub: "PhanatVibes • 4 Districts",
@@ -74,6 +75,21 @@
       newsFooterDesc: "ศูนย์รวมข่าวสาร บทความ และเรื่องราววัฒนธรรมอำเภอพนัสนิคม อัปเดตจากช่องทาง IG และ FB SEED Stories ทุกวันเวลา 09:00 น. และ 16:00 น.",
       newsFooterNavTitle: "หน้าต่างเว็บไซต์",
       footerNewsPageLink: "📰 ข่าวสาร & บทความ SEED Stories (อัปเดต 09:00 & 16:00 น.)",
+      footerGuideLink: "🗺️ คู่มือเที่ยวพนัสนิคม 1 วัน (เมืองพนัส ชลบุรีมีอะไรดี?)",
+      faqEyebrow: "✦ PHANAT NIKHOM TRAVEL FAQ • คู่มือท่องเที่ยวเมืองพนัส ชลบุรี",
+      faqTitle: "ชลบุรีมีอะไรดี? คำถามยอดฮิตก่อนมาเที่ยวพนัสนิคม (เมืองพนัส)",
+      faqDesc: "รวมคำตอบครบจบเรื่องที่เที่ยวพนัสนิคม แพลนเที่ยวชลบุรี 1 วัน ร้านอร่อยตำนาน ของฝากจักสาน และวิธีเดินทาง",
+      faqQ1: "พนัสนิคม (เมืองพนัส) ชลบุรีมีอะไรดี? มีที่เที่ยวอะไรบ้าง?",
+      faqA1: "อำเภอพนัสนิคม หรือ “เมืองพนัส” จังหวัดชลบุรี เป็นเมืองเศรษฐกิจวัฒนธรรม 3 สายเลือด ไทย–จีน–ลาวเวียง ที่มีครบทั้ง 4 ย่านท่องเที่ยวสำคัญ ได้แก่ 1) ย่านเมืองเก่าสร้างสรรค์ (หอพระพนัสบดี สตรีทอาร์ตชุมชน และตึกไม้โบราณ) 2) ย่านวัฒนธรรมถนนเอ็งกอ (ศิลปะการแสดงเอ็งกอตั้งแต่ปี 2482 และเทศกาลโคมแดง) 3) ย่านตลาดจักสานพนัสนิคม (แหล่งเครื่องจักสานไม้ไผ่ลายพิกุลระดับโลก) และ 4) ย่านพนัสชวนชิม (ร้านกาแฟโบราณ 80 ปี และ 6 ร้านอร่อยตำนานเมืองพนัส)",
+      faqQ2: "เที่ยวพนัสนิคม 1 วัน (One Day Trip ชลบุรี) วางแผนไปไหนดี?",
+      faqA2: "เริ่มช่วงเช้าจิบกาแฟโบราณ 80 ปีและไข่ลวกที่ร้านนำไทยหรือโกหลิ่น จากนั้นเดินชมสตรีทอาร์ตเมืองเก่าและสักการะหอพระพนัสบดี ช่วงสายเดินเลือกซื้อของฝากและชมการสานไม้ไผ่ที่ย่านตลาดจักสานและศูนย์ส่งเสริมฝีมือจักสาน มื้อเที่ยงแวะชิมข้าวมันไก่ประตูแดง เจ๊กอ้วนราดหน้ายกล้อ ต้มเลือดหมูคนพนัส หรือหอยทอดเจ๊เตียง และช่วงบ่ายเดินถ่ายรูปย่านถนนเอ็งกอ",
+      faqQ3: "ของอร่อยพนัสนิคมและของฝากขึ้นชื่อเมืองพนัสมีอะไรบ้าง?",
+      faqA3: "ของอร่อยห้ามพลาดในเมืองพนัส ได้แก่ กาแฟโบราณ 80 ปีนำไทยและโกหลิ่น ข้าวมันไก่ประตูแดง ราดหน้ายกล้อและหมูกรอบเจ๊กอ้วน ต้มเลือดหมูคนพนัส หอยทอดเจ๊เตียง และเมนูภูมิปัญญา 3 สายเลือดอย่างหมี่แดงแกงลาว ส่วนของฝากขึ้นชื่อระดับประเทศคือเครื่องจักสานไม้ไผ่พนัสนิคม กระเป๋าจักสานลายพิกุล และฝาชีลายดาว",
+      faqQ4: "การเดินทางไปท่องเที่ยวอำเภอพนัสนิคม จังหวัดชลบุรี เดินทางอย่างไร?",
+      faqA4: "อำเภอพนัสนิคมอยู่ห่างจากกรุงเทพมหานครเพียงประมาณ 1 ชั่วโมง 30 นาที สามารถขับรถส่วนตัวผ่านมอเตอร์เวย์สาย 7 (กรุงเทพฯ–ชลบุรี) ออกทางแยกถนนศุขประยูร หรือเดินทางด้วยรถตู้โดยสารสายกรุงเทพฯ–พนัสนิคม ตัวเมืองกะทัดรัดเดินเที่ยวครบทั้ง 4 ย่านได้สะดวกภายใน 1 วัน",
+      faqQ5: "ภาพถ่ายพนัสนิคมบนเว็บไซต์ PhanatVibes สามารถนำไปใช้ฟรีได้ไหม?",
+      faqA5: "สามารถดาวน์โหลดและนำภาพถ่ายพนัสนิคมกว่า 115 ภาพบนหน้าคลังภาพ/วิดีโอ (phanatvibes.com/media.html) ไปใช้เพื่อการศึกษา การประชาสัมพันธ์ และการท่องเที่ยวได้ฟรี โดยระบุเครดิตว่า “ภาพจากเครือข่ายเยาวชน SEED Thailand และเพจบ้านสานใจ”",
+      faqGuideBtn: "🗺️ อ่านคู่มือเที่ยวพนัสนิคม 1 วัน (ชลบุรีมีอะไรดี? ฉบับสมบูรณ์) →",
       socialReadNewsBtn: "📰 อ่านข่าวและบทความทั้งหมดจาก IG & FB SEED Stories →",
       mobileMenuTitle: "เลือกหน้าต่าง / เมนูนำทาง",
       navHome: "🏠 หน้าแรก • ภาพรวม",
@@ -315,9 +331,10 @@
     },
 
     en: {
-      pageTitleHome: "Phanat Nikhom — Living Heritage of 4 Cultural Districts | PhanatVibes",
-      pageTitleMedia: "Photo & Video Archive — Phanat Nikhom 4 Districts | PhanatVibes",
-      pageTitleNews: "News & Articles — SEED Stories Phanat Nikhom | PhanatVibes",
+      pageTitleHome: "Visit Phanat Nikhom, Chonburi — 4 Cultural Districts, Food & Heritage Travel Guide | PhanatVibes",
+      pageTitleMedia: "Photo & Video Archive — Phanat Nikhom Chonburi Travel | PhanatVibes",
+      pageTitleNews: "News & Articles — Phanat Nikhom SEED Stories | PhanatVibes",
+      pageTitleGuide: "Phanat Nikhom 1-Day Travel Guide — Best Things to Do in Chonburi | PhanatVibes",
       skipLink: "Skip to main content",
       brandTitle: "Phanat Nikhom",
       brandSub: "PhanatVibes • 4 Districts",
@@ -352,6 +369,21 @@
       newsFooterDesc: "Official newsroom and cultural stories from Phanat Nikhom, automatically updated from IG & FB SEED Stories daily at 09:00 and 16:00 ICT.",
       newsFooterNavTitle: "Portal Pages",
       footerNewsPageLink: "📰 SEED Stories News & Articles (Daily 09:00 & 16:00)",
+      footerGuideLink: "🗺️ Phanat Nikhom 1-Day Travel Guide (Chonburi Highlights)",
+      faqEyebrow: "✦ PHANAT NIKHOM TRAVEL FAQ • CHONBURI CULTURAL GUIDE",
+      faqTitle: "Planning a Trip to Phanat Nikhom, Chonburi? Essential Travel FAQs",
+      faqDesc: "Everything you need to know about Phanat Nikhom’s 4 cultural districts, 1-day itinerary, legendary eateries, bamboo crafts, and how to get here.",
+      faqQ1: "What is Phanat Nikhom (Chonburi) famous for?",
+      faqA1: "Phanat Nikhom is Chonburi’s living cultural town uniting Thai, Teochew Chinese, and Lao Wiang heritage across 4 walkable districts: 1) Creative Old Town (Ho Phra Phanat & community street art), 2) Engkor Cultural Street (1939 Engkor dance tradition & red lanterns), 3) Bamboo Basketry Market (world-class GI Pikul-weave bamboo crafts), and 4) Phanat Culinary Trail (80-year-old vintage coffee houses & 6 legendary local eateries).",
+      faqQ2: "What is the best 1-Day Trip itinerary in Phanat Nikhom, Chonburi?",
+      faqA2: "Start your morning with 80-year-old vintage coffee and soft-boiled eggs at Nam Thai or Ko Lin, then stroll the Old Town murals and Ho Phra Phanat. Mid-morning, visit the Bamboo Basketry Market and Craft Center. Enjoy lunch at Red-Door Chicken Rice, Jek Uan Rad Na Yok Lor, or Je Tiang Crispy Oyster Omelet, and finish your afternoon along Engkor Cultural Street.",
+      faqQ3: "What are the must-try foods and souvenirs in Phanat Nikhom?",
+      faqA3: "Must-try local dishes include 80-year vintage kopitiam coffee, Red-Door Chicken Rice, Jek Uan crispy pork & Rad Na Yok Lor, Khon Phanat pork blood soup, Je Tiang crispy oyster omelet, and heirloom Mee Daeng Kaeng Lao. Iconic souvenirs are handmade GI Phanat Nikhom bamboo basketry and fine Pikul-weave bamboo handbags.",
+      faqQ4: "How do I travel to Phanat Nikhom from Bangkok or Chonburi?",
+      faqA4: "Phanat Nikhom is an easy 90-minute drive from Bangkok via Motorway Route 7 exiting onto Suk Prayun Road, or by intercity minivan (Bangkok–Phanat Nikhom). All 4 heritage districts are compact and walkable for a relaxed 1-day trip.",
+      faqQ5: "Are the photos on PhanatVibes free to use?",
+      faqA5: "Yes! Over 115 high-resolution photos in the Media Archive (phanatvibes.com/media.html) are free to download and use for education, tourism, and media with credit to “SEED Thailand Youth Network & Baan San Jai”.",
+      faqGuideBtn: "🗺️ Read the Complete 1-Day Phanat Nikhom Travel Guide →",
       socialReadNewsBtn: "📰 Read All News & Articles from IG & FB SEED Stories →",
       mobileMenuTitle: "Navigate Pages & Sections",
       navHome: "🏠 Home • Overview",
@@ -593,9 +625,10 @@
     },
 
     zh: {
-      pageTitleHome: "帕那尼空 — 四大活态文化街区 | PhanatVibes 互动门户",
-      pageTitleMedia: "帕那尼空影像与图库 — 四大文化街区 | PhanatVibes",
+      pageTitleHome: "泰国春武里府帕那尼空旅游攻略 — 四大活态文化街区、美食与非遗竹编 | PhanatVibes",
+      pageTitleMedia: "帕那尼空影像与图库 — 春武里府文化旅游 | PhanatVibes",
       pageTitleNews: "帕那尼空新闻与文化专栏 — SEED Stories 每日同步 | PhanatVibes",
+      pageTitleGuide: "帕那尼空一日游攻略 — 泰国春武里府必去四大街区与美食指南 | PhanatVibes",
       skipLink: "跳转到主要内容",
       brandTitle: "帕那尼空",
       brandSub: "PhanatVibes • 四大文化街区",
@@ -630,6 +663,21 @@
       newsFooterDesc: "帕那尼空官方文化新闻与深度专栏，每日 09:00 与 16:00 自动同步 IG & FB SEED Stories 最新动态。",
       newsFooterNavTitle: "网站导航",
       footerNewsPageLink: "📰 SEED Stories 新闻与专栏（每日 09:00 / 16:00 更新）",
+      footerGuideLink: "🗺️ 帕那尼空一日游完整旅游攻略（春武里府必去亮点）",
+      faqEyebrow: "✦ PHANAT NIKHOM TRAVEL FAQ • 帕那尼空旅游常见问题",
+      faqTitle: "春武里府帕那尼空有什么好玩的？行前必看旅游问答",
+      faqDesc: "一文看懂帕那尼空四大文化街区、一日游路线推荐、百年老字号美食、非遗竹编伴手礼与交通攻略。",
+      faqQ1: "泰国春武里府帕那尼空（Phanat Nikhom）有哪些必去亮点？",
+      faqA1: "帕那尼空是融合泰、潮汕华人与老挝万象三脉文化的活态古城，拥有四大特色步行街区：1）创意老城街区（帕那波迪佛阁与社区壁画）；2）英歌舞文化街（始于 1939 年的潮汕英歌舞与红灯笼）；3）竹编工艺市集（闻名国际的地理标志弹花纹细竹编）；4）帕那寻味美食街区（80 年复古咖啡馆与六大传奇老店）。",
+      faqQ2: "帕那尼空一日游（春武里深度游）推荐怎么安排？",
+      faqA2: "清晨先到 80 年复古咖啡馆 Nam Thai 或 Ko Lin 喝咖啡配温泉蛋，接着漫步创意老城壁画与帕那波迪佛阁；上午逛竹编工艺市集体验匠心竹艺；中午品尝红门鸡饭、Jek Uan 脆皮烧肉炒粉或阿莲脆蚝煎；下午打卡英歌舞文化街与红灯笼老街。",
+      faqQ3: "帕那尼空有哪些必吃美食和特色伴手礼？",
+      faqA3: "必吃美食包括 80 年古早咖啡、红门海南鸡饭、Jek Uan 脆皮烧肉与特色滑蛋河粉、帕那猪血汤、阿莲脆蚝煎及三脉融合风味“红面老挝竹笋汤”。最具代表性的伴手礼是地理标志非遗手工竹编与弹花纹（Pikul）竹编手提包。",
+      faqQ4: "从曼谷或春武里怎么去帕那尼空？",
+      faqA4: "从曼谷出发沿 7 号高速公路经 Suk Prayun 路自驾仅需约 1.5 小时，也可乘坐曼谷—帕那尼空客运小巴直达。古城四大街区相邻紧凑，非常适合轻松步行一日游。",
+      faqQ5: "PhanatVibes 网站上的实拍图库可以免费使用吗？",
+      faqA5: "可以！开放影像库（phanatvibes.com/media.html）收录的 115+ 张高清实拍照片均免费开放用于教学、媒体与文旅推广，使用时请注明来源：“SEED Thailand 青年网络及 Baan San Jai 主页”。",
+      faqGuideBtn: "🗺️ 查看帕那尼空一日游完整攻略 →",
       socialReadNewsBtn: "📰 浏览 IG & FB SEED Stories 全部新闻与文章 →",
       mobileMenuTitle: "页面与栏目导航",
       navHome: "🏠 首页 • 全景概览",
@@ -1973,6 +2021,7 @@
     };
     syncPageHref('a[href^="media.html"]', "media.html");
     syncPageHref('a[href^="news.html"]', "news.html");
+    syncPageHref('a[href^="travel-guide.html"]', "travel-guide.html");
     syncPageHref('a[href^="index.html"]', "index.html");
 
     // Update switcher button active state
@@ -1985,7 +2034,14 @@
     // Update page title
     const isMediaPage = Boolean(document.getElementById("media-video-grid"));
     const isNewsPage = Boolean(document.getElementById("news-grid"));
-    document.title = isMediaPage ? t("pageTitleMedia") : isNewsPage ? t("pageTitleNews") : t("pageTitleHome");
+    const isGuidePage = Boolean(document.getElementById("travel-guide-page"));
+    document.title = isMediaPage
+      ? t("pageTitleMedia")
+      : isNewsPage
+        ? t("pageTitleNews")
+        : isGuidePage
+          ? t("pageTitleGuide")
+          : t("pageTitleHome");
   }
 
   function setLang(lang) {

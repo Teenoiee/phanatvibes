@@ -12,6 +12,16 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://phanatvibes.com/" />
   </url>
   <url>
+    <loc>https://phanatvibes.com/travel-guide.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="th" href="https://phanatvibes.com/travel-guide.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://phanatvibes.com/travel-guide.html?lang=en" />
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://phanatvibes.com/travel-guide.html?lang=zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://phanatvibes.com/travel-guide.html" />
+  </url>
+  <url>
     <loc>https://phanatvibes.com/news.html</loc>
     <lastmod>2026-12-26</lastmod>
     <changefreq>daily</changefreq>

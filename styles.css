@@ -4973,6 +4973,234 @@ dialog.inspect-warning-dialog {
   }
 }
 
+/* Travel FAQ Accordion & Dedicated SEO Travel Guide Page */
+.travel-faq-section {
+  background: var(--bg-cream);
+}
+
+.faq-accordion {
+  max-width: 860px;
+  margin: 0 auto;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.faq-item {
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 18px;
+  padding: 0.25rem 1.25rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.03);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.faq-item[open] {
+  border-color: rgba(198, 139, 60, 0.45);
+  box-shadow: 0 12px 28px rgba(198, 139, 60, 0.08);
+}
+
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.95rem 0;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 700;
+  color: var(--ink-navy);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: "+";
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-sand);
+  color: var(--ink-navy);
+  display: grid;
+  place-items: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: transform 0.2s var(--ease), background 0.2s;
+}
+
+.faq-item[open] summary::after {
+  content: "−";
+  background: var(--gold-pale);
+  color: #7c4d0e;
+}
+
+.faq-item p {
+  margin: 0 0 1.15rem;
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: var(--ink-body);
+}
+
+.faq-guide-cta {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.guide-hero {
+  padding: calc(var(--nav-h) + 3.2rem) 0 2.5rem;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(198, 139, 60, 0.14) 0%, rgba(251, 251, 253, 0) 68%),
+    var(--bg-cream);
+}
+
+.guide-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin-bottom: 1rem;
+}
+
+.guide-breadcrumb a {
+  color: var(--ink-navy);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.guide-quick-answer {
+  margin-top: 1.5rem;
+  padding: 1.35rem 1.55rem;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1.5px solid rgba(198, 139, 60, 0.35);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+}
+
+.guide-quick-answer h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+  color: #7c4d0e;
+}
+
+.guide-quick-answer p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.75;
+  color: var(--ink-body);
+}
+
+.guide-timeline {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.guide-slot {
+  background: #ffffff;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+.guide-slot img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+
+.guide-slot-body {
+  padding: 1.35rem 1.45rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.guide-time-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.28rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--gold-pale);
+  color: #7c4d0e;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.guide-slot-body h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  color: var(--ink-navy);
+}
+
+.guide-slot-body p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: var(--ink-body);
+}
+
+.guide-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.guide-info-card {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 1.35rem 1.4rem;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.04);
+}
+
+.guide-info-card h3 {
+  margin: 0 0 0.55rem;
+  font-size: 1.08rem;
+  color: var(--ink-navy);
+}
+
+.guide-info-card p,
+.guide-info-card ul {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.68;
+  color: var(--ink-body);
+}
+
+.guide-info-card ul {
+  padding-left: 1.15rem;
+}
+
+@media (max-width: 900px) {
+  .guide-timeline,
+  .guide-info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .faq-item {
+    padding: 0.15rem 1rem;
+  }
+  .faq-item summary {
+    font-size: 0.95rem;
+  }
+  .guide-quick-answer {
+    padding: 1.1rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
