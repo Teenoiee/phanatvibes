@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>งานศิลป์จักสานพนัสนิคม 3D — คุณคมกฤช บริบูรณ์ &amp; TBHC 1978 | PhanatVibes</title>
+  <meta name="description" content="ชมกระเป๋าจักสานไม้ไผ่พนัสนิคม 5 ทรงเอกลักษณ์แบบ 3D Interactive ความละเอียดสูง หมุน 360° ซูมดีเทลลายพิกุล 1.5 มม. พร้อมประวัติคุณคมกฤช บริบูรณ์ ทายาทช่างศิลปหัตถกรรม SACIT และศูนย์ส่งเสริมฝีมือจักสานด้วยไม้ไผ่ พนัสนิคม (TBHC 1978)" />
+  <meta name="keywords" content="จักสานพนัสนิคม 3D, กระเป๋าจักสานพนัสนิคม, ลายพิกุล, คมกฤช บริบูรณ์, ครูปราณี บริบูรณ์, TBHC 1978, ศูนย์ส่งเสริมฝีมือจักสานด้วยไม้ไผ่ พนัสนิคม, SACIT, GI เครื่องจักสานพนัสนิคม, PhanatVibes" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://phanatvibes.com/basketry-3d.html" />
+  <link rel="alternate" hreflang="th" href="https://phanatvibes.com/basketry-3d.html" />
+  <link rel="alternate" hreflang="en" href="https://phanatvibes.com/basketry-3d.html?lang=en" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://phanatvibes.com/basketry-3d.html?lang=zh" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PhanatVibes พนัสนิคม" />
+  <meta property="og:title" content="งานศิลป์จักสานพนัสนิคม 3D — 5 กระเป๋าจักสานลายพิกุลความละเอียดสูง | PhanatVibes" />
+  <meta property="og:description" content="สัมผัสงานหัตถศิลป์จักสานไม้ไผ่ GI พนัสนิคม แบบ 3D Interactive หมุน 360° และส่องดีเทลตอกไม้ไผ่ 1.5 มม. พร้อมข้อมูลคุณคมกฤช บริบูรณ์ (SACIT) และ TBHC 1978" />
+  <meta property="og:url" content="https://phanatvibes.com/basketry-3d.html" />
+  <meta property="og:image" content="https://phanatvibes.com/assets/images/basketry/sacit-pikul-oval.jpg" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "งานศิลป์จักสานพนัสนิคม 3D — Interactive Craft Showcase",
+    "url": "https://phanatvibes.com/basketry-3d.html",
+    "description": "นิทรรศการ 3D Interactive กระเป๋าจักสานไม้ไผ่พนัสนิคม (GI พ.ศ. 2548) อ้างอิงข้อมูลจาก SACIT Archive (คุณคมกฤช บริบูรณ์) และศูนย์ส่งเสริมฝีมือจักสานด้วยไม้ไผ่ พนัสนิคม TBHC 1978",
+    "inLanguage": ["th", "en", "zh-Hans"],
+    "citation": [
+      "https://archive.sacit.or.th/creator/167",
+      "https://www.tbhc1978.com/th/"
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/png" href="assets/images/logo-phanatvibes.png" />
+  <link rel="stylesheet" href="styles.css?v=20261227-3d" />
+  <link rel="stylesheet" href="basketry-3d.css?v=20261227-3d" />
+
+  <!-- Three.js ESM Import Map for Ultra-HD PBR WebGL2 Rendering -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body class="basketry-3d-page" id="basketry-3d-page">
+  <a class="skip-link" href="#main-content" data-i18n="skipLink">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <!-- Kinetic Odama-Style Corner Loader HUD -->
+  <div class="od-loader-hud" id="od-loader-hud" aria-live="polite">
+    <span class="od-loader-dot" aria-hidden="true"></span>
+    <span id="od-loader-text">/\*\/ WEAVING 3D PBR 00%</span>
+  </div>
+
+  <!-- Sticky Header (Universal Left Slide-Out Brand Drawer) -->
+  <header class="site-header" id="site-header">
+    <div class="container nav-inner">
+      <a class="brand" id="brand-menu-trigger" href="index.html" aria-label="พนัสนิคม งานศิลป์จักสาน 3D — กดเพื่อเปิดแถบเมนูด้านซ้าย" aria-expanded="false" aria-controls="primary-nav">
+        <span class="brand-mark">
+          <img src="assets/images/logo-phanatvibes.png" alt="โลโก้โครงการ PhanatVibes พนัสนิคม" width="42" height="42" />
+        </span>
+        <span class="brand-text">
+          <span class="brand-title-row">
+            <span class="brand-title" data-i18n="brandTitle">พนัสนิคม</span>
+            <span class="brand-menu-cue" aria-hidden="true">☰ ▾</span>
+          </span>
+          <span class="brand-sub" data-i18n="brandSubBasketry3d">งานศิลป์จักสาน 3D • TBHC 1978</span>
+        </span>
+      </a>
+
+      <nav aria-label="เมนูนำทางหลัก (แถบด้านซ้าย)">
+        <ul class="nav-links" id="primary-nav">
+          <li class="mobile-nav-only mobile-nav-header">
+            <span data-i18n="mobileMenuTitle">เลือกหน้าต่าง / เมนูนำทาง</span>
+            <button type="button" class="drawer-close-btn" data-close-nav aria-label="ปิดแถบเมนู">&times;</button>
+          </li>
+          <li class="drawer-section-label" data-i18n="drawerSecSpecial">✦ หน้าพิเศษ &amp; ประสบการณ์ 3D</li>
+          <li>
+            <a href="basketry-3d.html" class="nav-link-3d-featured active">
+              <span data-i18n="navBasketry3d">🧺 งานศิลป์จักสาน 3D</span>
+              <span class="nav-badge-3d">NEW 3D</span>
+            </a>
+          </li>
+          <li><a href="index.html" data-i18n="mediaNavBack">← กลับหน้าหลัก</a></li>
+          <li><a href="news.html" data-i18n="navNews">📰 ข่าว/บทความ SEED Stories</a></li>
+          <li><a href="media.html" data-i18n="navMedia">📷 คลังภาพ/วิดีโอ ↗</a></li>
+          <li><a href="travel-guide.html" data-i18n="navGuideShort">🗺️ คู่มือเที่ยว 1 วัน</a></li>
+
+          <li class="drawer-section-label" data-i18n="b3dDrawerSections">✦ ในหน้านิทรรศการ 3D นี้</li>
+          <li><a href="#studio-3d" data-i18n="b3dNavStudio">🧊 สตูดิโอกระเป๋าจักสาน 3D (5 ทรง)</a></li>
+          <li><a href="#craft-anatomy" data-i18n="b3dNavCraft">🎋 กายวิภาคงานจักสาน GI พ.ศ. 2548</a></li>
+          <li><a href="#master-komkrit" data-i18n="b3dNavMaster">🏆 คุณคมกฤช บริบูรณ์ &amp; TBHC 1978</a></li>
+          <li><a href="#specimen-gallery" data-i18n="b3dNavGallery">🖼️ ชิ้นงานต้นแบบ SACIT / TBHC</a></li>
+          <li><a href="#source-credits" data-i18n="b3dNavCredits">📌 เครดิตและแหล่งอ้างอิง</a></li>
+
+          <li class="nav-dropdown" data-nav-dropdown>
+            <button type="button" class="nav-dropdown-trigger" aria-expanded="true" aria-haspopup="true">
+              <span data-i18n="navRegisterYouth">ลงทะเบียนนักสื่อสารฯ</span>
+              <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="nav-dropdown-menu" role="menu">
+              <a class="nav-dropdown-item" role="menuitem" href="https://script.google.com/macros/s/AKfycbwtj9Y4LsvG0a_Hbe-BmqmlFHcUnF2wrA2wF65uX-a8dSVsLuc3Clr0tOFi-dlOrtT2/exec" target="_blank" rel="noopener noreferrer">
+                <span class="nav-dropdown-icon" aria-hidden="true">📝</span>
+                <span class="nav-dropdown-copy">
+                  <strong data-i18n="navRegisterFormTitle">ลงทะเบียนนักสื่อสารวัฒนธรรม ↗</strong>
+                  <small data-i18n="navRegisterFormSub">เข้าสู่แพลตฟอร์มเพื่อกรอกข้อมูล</small>
+                </span>
+              </a>
+              <a class="nav-dropdown-item" role="menuitem" href="https://sites.google.com/seed-thailand.com/e-bookyouthcommunicatior" target="_blank" rel="noopener noreferrer">
+                <span class="nav-dropdown-icon" aria-hidden="true">📘</span>
+                <span class="nav-dropdown-copy">
+                  <strong data-i18n="navRegisterGuideTitle">คู่มือการใช้แพลตฟอร์ม (E-Book) ↗</strong>
+                  <small data-i18n="navRegisterGuideSub">ศึกษาขั้นตอนและวิธีใช้งานระบบ</small>
+                </span>
+              </a>
+            </div>
+          </li>
+          <li class="mobile-nav-only mobile-nav-tools">
+            <div class="mobile-drawer-socials">
+              <a href="https://www.instagram.com/seed_storiesth/" target="_blank" rel="noopener noreferrer">Instagram • SEED Stories ↗</a>
+              <a href="https://www.facebook.com/profile.php?id=61574645172747" target="_blank" rel="noopener noreferrer">Facebook • SEED Stories ↗</a>
+            </div>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switcher" role="group" aria-label="เลือกภาษา / Language / 语言">
+          <button type="button" class="lang-btn active" data-lang-switch="th" aria-pressed="true">TH</button>
+          <button type="button" class="lang-btn" data-lang-switch="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-btn" data-lang-switch="zh" aria-pressed="false">中文</button>
+        </div>
+
+        <a class="btn btn-navy btn-sm media-back-desktop-btn" href="index.html" data-i18n="mediaBackBtn">← หน้าหลัก</a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="เปิดเมนูนำทาง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="nav-backdrop" id="nav-backdrop" hidden></div>
+
+  <main id="main-content">
+    <!-- ==================================================================
+         1. Hero & Ultra-HD Interactive 3D Basketry Bag Studio
+         ================================================================== -->
+    <section class="od-hero" id="studio-3d" aria-label="สตูดิโอ 3D กระเป๋าจักสานพนัสนิคม">
+      <div class="container">
+        <div class="od-hero-top">
+          <div>
+            <div class="od-kicker-row">
+              <span class="od-mono-pill is-accent" id="od-scramble-kicker">/\*\/ PHANAT NIKHOM 3D CRAFT</span>
+              <span class="od-mono-pill is-outline">GI พ.ศ. 2548 • TBHC 1978</span>
+              <span class="od-mono-pill is-outline">SACIT CREATOR #167</span>
+            </div>
+            <h1 data-i18n-html="b3dHeroTitleHtml">
+              หัตถศิลป์จักสานพนัสนิคม<br />
+              <span class="od-accent-word">กระเป๋า 5 ทรงเอกลักษณ์ 3D</span>
+            </h1>
+          </div>
+
+          <div class="od-hero-side-copy">
+            <p class="od-hero-lead" data-i18n="b3dHeroLead">
+              สัมผัสความประณีตของงานจักสานไม้ไผ่พนัสนิคมแบบ 3D Interactive ความละเอียดสูง
+              หมุนชมได้รอบทิศทาง 360° และกด “ซูมดีเทล 4K” เพื่อส่องลวดลายดอกพิกุลและเส้นตอก 1.5 มม.
+              ที่สืบทอดมากว่า 48 ปีโดยศูนย์ส่งเสริมฝีมือจักสานด้วยไม้ไผ่ พนัสนิคม (TBHC 1978) และคุณคมกฤช บริบูรณ์
+            </p>
+            <div class="od-telemetry-strip">
+              <div class="od-tele-box">
+                <strong>1978</strong>
+                <span data-i18n="b3dStat1">ก่อตั้งศูนย์ฯ พ.ศ. 2521</span>
+              </div>
+              <div class="od-tele-box">
+                <strong>1.5 mm</strong>
+                <span data-i18n="b3dStat2">ความลึกตอกปื้นชั้นนอก</span>
+              </div>
+              <div class="od-tele-box">
+                <strong>5 GI</strong>
+                <span data-i18n="b3dStat3">ลายดอกพิกุลเอกลักษณ์</span>
+              </div>
+              <div class="od-tele-box">
+                <strong>200+</strong>
+                <span data-i18n="b3dStat4">ช่างฝีมือเครือข่ายชุมชน</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split Studio: Left 3D WebGL2 Canvas | Right Odama [01]-[05] Collection Selector -->
+        <div class="od-studio-grid">
+          <div class="od-canvas-shell" id="od-canvas-shell">
+            <div class="od-stage-hud-top">
+              <div class="od-hud-chip">
+                <span class="od-hud-live-dot" aria-hidden="true"></span>
+                <span id="od-hud-model-code">[01/05] OVAL PIKUL</span>
+              </div>
+              <div class="od-hud-chip" id="od-hud-telemetry">
+                360° PBR • 2048px WEAVE • DRAG TO ORBIT
+              </div>
+            </div>
+
+            <div class="od-viewport" id="od-3d-viewport" role="img" aria-label="โมเดล 3 มิติกระเป๋าจักสานพนัสนิคมแบบหมุนดูได้ 360 องศา"></div>
+
+            <!-- Real SACIT/TBHC Photo Side-by-Side Comparison Card -->
+            <aside class="od-real-compare" id="od-real-compare" aria-label="เทียบกับภาพชิ้นงานจริง">
+              <img id="od-real-compare-img" src="assets/images/basketry/sacit-pikul-oval.jpg" alt="ภาพชิ้นงานต้นแบบจริง" />
+              <div class="od-real-compare-cap">
+                <strong id="od-real-compare-src">SACIT Archive #167</strong>
+                <span id="od-real-compare-title">กระเป๋าสานลายดอกพิกุลรูปไข่ขนาดกลาง</span>
+              </div>
+            </aside>
+
+            <div class="od-stage-toolbar">
+              <div class="od-tool-row">
+                <div class="od-tool-group" role="group" aria-label="มุมกล้อง 3D">
+                  <button type="button" class="od-ctrl-btn active" data-cam-preset="hero" data-i18n="b3dCamHero">มุมเฉียง 45°</button>
+                  <button type="button" class="od-ctrl-btn" data-cam-preset="front" data-i18n="b3dCamFront">มุมหน้าตรง</button>
+                  <button type="button" class="od-ctrl-btn is-macro" data-cam-preset="macro" data-i18n="b3dCamMacro">🔍 ซูมดีเทล 4K (1.5mm)</button>
+                  <button type="button" class="od-ctrl-btn" data-cam-preset="top" data-i18n="b3dCamTop">มุมบน &amp; หูหวาย</button>
+                </div>
+
+                <div class="od-tool-group" role="group" aria-label="แสงสตูดิโอ">
+                  <button type="button" class="od-ctrl-btn active" data-light-mode="warm" data-i18n="b3dLightWarm">☀️ สตูดิโออุ่น</button>
+                  <button type="button" class="od-ctrl-btn" data-light-mode="dark" data-i18n="b3dLightDark">🖤 แกลเลอรีมืด</button>
+                  <button type="button" class="od-ctrl-btn" data-light-mode="gold" data-i18n="b3dLightGold">✨ ทองซานตง</button>
+                </div>
+              </div>
+
+              <div class="od-tool-row">
+                <div class="od-tool-group">
+                  <button type="button" class="od-ctrl-btn active" id="od-btn-spin" aria-pressed="true" data-i18n="b3dToggleSpin">⟳ หมุนอัตโนมัติ</button>
+                  <button type="button" class="od-ctrl-btn" id="od-btn-wire" aria-pressed="false" data-i18n="b3dToggleWire">📐 โครงสร้างสถาปัตยกรรม</button>
+                  <button type="button" class="od-ctrl-btn" id="od-btn-compare" aria-pressed="false" data-i18n="b3dToggleCompare">📷 เทียบภาพชิ้นงานจริง</button>
+                </div>
+                <span style="font-family:var(--od-mono);font-size:0.7rem;color:var(--od-muted);" data-i18n="b3dDragHint">
+                  ลากเมาส์/นิ้วเพื่อหมุน 360° • เลื่อนล้อเมาส์เพื่อซูมใกล้
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Odama Interactive Bag Collection List + Live Craft Telemetry -->
+          <div class="od-selector-panel">
+            <div class="od-bag-list" id="od-bag-list" role="tablist" aria-label="เลือกทรงกระเป๋าจักสานพนัสนิคม 3 มิติ"></div>
+
+            <article class="od-spec-card" id="od-spec-card" aria-live="polite">
+              <div class="od-spec-head">
+                <span class="od-spec-tag" id="od-spec-tag">SIGNATURE #01 • SACIT ARCHIVE</span>
+                <span class="od-mono-pill is-outline" id="od-spec-gi">GI พ.ศ. 2548</span>
+              </div>
+              <h2 class="od-spec-title" id="od-spec-title">กระเป๋าสานลายดอกพิกุลรูปไข่</h2>
+              <p class="od-spec-desc" id="od-spec-desc"></p>
+              <div class="od-spec-metrics" id="od-spec-metrics"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         2. Kinetic Marquee Ticker (Odama Rhythm)
+         ================================================================== -->
+    <div class="od-ticker-band" aria-hidden="true">
+      <div class="od-ticker-track">
+        <span><i class="od-ticker-star">✦</i> ลายพิกุลร่วง (PIKUL RUANG)</span>
+        <span><i class="od-ticker-star">✦</i> ลายพิกุลลายไทย (แววมยุรา)</span>
+        <span><i class="od-ticker-star">✦</i> ลายพิกุลดาวล้อมเดือน</span>
+        <span><i class="od-ticker-star">✦</i> ลายพิกุลดอกบัว</span>
+        <span><i class="od-ticker-star">✦</i> ลายพิกุลลายดอกแหน</span>
+        <span><i class="od-ticker-star">✦</i> GI เครื่องจักสานพนัสนิคม 26 ส.ค. 2548</span>
+        <span><i class="od-ticker-star">✦</i> TBHC 1978 • KOMKRIT BORRIBOON</span>
+        <span><i class="od-ticker-star">✦</i> ลายพิกุลร่วง (PIKUL RUANG)</span>
+        <span><i class="od-ticker-star">✦</i> ลายพิกุลลายไทย (แววมยุรา)</span>
+        <span><i class="od-ticker-star">✦</i> ลายพิกุลดาวล้อมเดือน</span>
+        <span><i class="od-ticker-star">✦</i> ลายพิกุลดอกบัว</span>
+        <span><i class="od-ticker-star">✦</i> ลายพิกุลลายดอกแหน</span>
+        <span><i class="od-ticker-star">✦</i> GI เครื่องจักสานพนัสนิคม 26 ส.ค. 2548</span>
+        <span><i class="od-ticker-star">✦</i> TBHC 1978 • KOMKRIT BORRIBOON</span>
+      </div>
+    </div>
+
+    <!-- ==================================================================
+         3. Craft Anatomy & 4 Animated Canvas Cards (Odama "Our Value" Style)
+         ================================================================== -->
+    <section class="od-section" id="craft-anatomy" aria-label="ภูมิปัญญาการจักสานไม้ไผ่พนัสนิคม">
+      <div class="container">
+        <div class="od-editorial-split">
+          <div class="od-side-label" data-i18n="b3dCraftSideLabel">CRAFT ANATOMY</div>
+          <div>
+            <h2 class="od-statement-h2" data-i18n="b3dCraftTitle">
+              ภูมิปัญญา 3 สายเลือด ไทย–จีน–ลาวเวียง สู่มาตรฐาน GI เครื่องจักสานพนัสนิคม
+            </h2>
+            <p class="od-body-p" data-i18n="b3dCraftLead">
+              เครื่องจักสานพนัสนิคมได้รับการขึ้นทะเบียนสิ่งบ่งชี้ทางภูมิศาสตร์ (GI) จากกรมทรัพย์สินทางปัญญา เมื่อวันที่ 26 สิงหาคม พ.ศ. 2548
+              ด้วยความละเอียดประณีตเหนือชั้นที่ผสานเทคนิคการจักตอกของชาวจีน ลาวเวียง และไทยพื้นถิ่น ใช้เวลาเตรียมตอกนานถึง 2 สัปดาห์ก่อนเริ่มลงมือสานทุกใบ
+            </p>
+          </div>
+        </div>
+
+        <div class="od-craft-grid">
+          <article class="od-craft-card">
+            <div class="od-craft-card-head">
+              <span class="od-craft-num">01</span>
+              <h3 data-i18n="b3dStep1Title">คัดไผ่นวลอายุ 2–3 ปี</h3>
+            </div>
+            <div class="od-craft-canvas-box">
+              <canvas data-halftone="bamboo" aria-hidden="true"></canvas>
+            </div>
+            <div class="od-craft-card-body" data-i18n="b3dStep1Desc">
+              คัดเฉพาะ “ไผ่นวล” เนื้อเหนียวปล้องยาว 80–150 ซม. จากแหล่งตะวันออก (ชลบุรี ระยอง จันทบุรี ตราด) คู่กับ “หวายหอม” สำหรับขึ้นโครงและหูหิ้ว
+            </div>
+          </article>
+
+          <article class="od-craft-card">
+            <div class="od-craft-card-head">
+              <span class="od-craft-num">02</span>
+              <h3 data-i18n="b3dStep2Title">2 เทคนิคจักตอกระดับมิลลิเมตร</h3>
+            </div>
+            <div class="od-craft-canvas-box">
+              <canvas data-halftone="strips" aria-hidden="true"></canvas>
+            </div>
+            <div class="od-craft-card-body" data-i18n-html="b3dStep2Desc">
+              <strong>จักตอกแบน (จีน):</strong> ต้ม 2 ชม. ใช้เฉพาะผิวลึก 1.5 มม. ผ่า 3 ชั้นได้ตอกปื้นเกรดเอ • <strong>จักตอกตะแคง (ลาวเวียง-ไทย):</strong> ลนไฟ ชักเลียดผ่านฝาเจาะรูขนาด 1 มม. และลบเหลี่ยมเม็ดแตง
+            </div>
+          </article>
+
+          <article class="od-craft-card">
+            <div class="od-craft-card-head">
+              <span class="od-craft-num">03</span>
+              <h3 data-i18n="b3dStep3Title">แช่น้ำสะเดาธรรมชาติ 1 สัปดาห์</h3>
+            </div>
+            <div class="od-craft-canvas-box">
+              <canvas data-halftone="neem" aria-hidden="true"></canvas>
+            </div>
+            <div class="od-craft-card-body" data-i18n="b3dStep3Desc">
+              นำเส้นตอกแช่น้ำสะเดา 7 วันเพื่อป้องกันมอดและแมลงตามภูมิปัญญาโบราณ ก่อนนำไปย้อมสีธรรมชาติ/สีเกรดส่งออก ล้าง และตากแดด รวมกว่า 2 สัปดาห์
+            </div>
+          </article>
+
+          <article class="od-craft-card">
+            <div class="od-craft-card-head">
+              <span class="od-craft-num">04</span>
+              <h3 data-i18n="b3dStep4Title">5 ลายดอกพิกุลเอกลักษณ์ GI</h3>
+            </div>
+            <div class="od-craft-canvas-box">
+              <canvas data-halftone="pikul" aria-hidden="true"></canvas>
+            </div>
+            <div class="od-craft-card-body" data-i18n="b3dStep4Desc">
+              ร้อยเรียงเป็น 5 ลวดลายเอกลักษณ์เมืองพนัส ได้แก่ พิกุลร่วง พิกุลลายไทย (แววมยุรา) พิกุลดาวล้อมเดือน พิกุลดอกบัว และพิกุลลายดอกแหน พร้อมบุผ้าไหมและตัวล็อกแม่เหล็ก
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         4. Master Komkrit Borriboon & TBHC 1978 Story + Odama Blur Quote
+         ================================================================== -->
+    <section class="od-section" id="master-komkrit" aria-label="ประวัติคุณคมกฤช บริบูรณ์ และศูนย์ส่งเสริมฝีมือจักสานด้วยไม้ไผ่ พนัสนิคม">
+      <div class="container">
+        <div class="od-editorial-split" style="margin-bottom:1.8rem;">
+          <div class="od-side-label" data-i18n="b3dMasterSideLabel">MASTER &amp; LEGACY</div>
+          <div>
+            <h2 class="od-statement-h2" data-i18n="b3dMasterTitle">
+              คุณคมกฤช บริบูรณ์ — สถาปนิกผู้สืบสานตำนาน “บ้านปราณี” &amp; TBHC 1978
+            </h2>
+            <p class="od-body-p" data-i18n-html="b3dMasterStory">
+              จุดเริ่มต้นเมื่อปี พ.ศ. 2521 (1978) มูลนิธิส่งเสริมศิลปาชีพฯ ในสมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง
+              ได้ทรงริเริ่มโครงการส่งเสริมและอนุรักษ์ฝีมือจักสานด้วยไม้ไผ่ โดย <strong>ครูปราณี บริบูรณ์</strong> ได้รวบรวมช่างฝีมือในอำเภอพนัสนิคม
+              ตั้งกลุ่มการทำงานขึ้นที่บ้านพัก ก่อนที่บุตรชาย <strong>คุณคมกฤช บริบูรณ์</strong> (ปริญญาโทด้านสถาปัตยกรรม จาก Illinois Institute of Technology สหรัฐอเมริกา)
+              จะกลับมาสานต่อด้วยหลักคิดทางสถาปัตยกรรมและการออกแบบ 3 มิติ ดูแลช่างฝีมือในชุมชนกว่า 200 ชีวิต พัฒนาสู่แบรนด์ <strong>“บ้านปราณี”</strong> และ <strong>“บริบูรณ์”</strong>
+              จนได้รับการเชิดชูเกียรติเป็น <strong>ทายาทช่างศิลปหัตถกรรม พ.ศ. 2558 (SACIT)</strong> และ 1 ใน 5 ของดีเด่นจังหวัดชลบุรี (Thailand Go Inter 2023)
+            </p>
+          </div>
+        </div>
+
+        <div class="od-master-card">
+          <div class="od-master-photo-wrap">
+            <img
+              src="assets/images/basketry/komkrit-sacit.jpg"
+              alt="คุณคมกฤช บริบูรณ์ ทายาทช่างศิลปหัตถกรรม พ.ศ. 2558 ถือกระเป๋าจักสานพนัสนิคม ณ ศูนย์ส่งเสริมฝีมือจักสานด้วยไม้ไผ่"
+              loading="lazy"
+            />
+            <div class="od-master-badge">
+              <strong data-i18n="b3dMasterPhotoName">คุณคมกฤช บริบูรณ์ (Komkrit Borriboon)</strong>
+              <span data-i18n="b3dMasterPhotoRole">ทายาทช่างศิลปหัตถกรรม พ.ศ. 2558 • SACIT Archive #167</span>
+            </div>
+          </div>
+
+          <div class="od-master-copy">
+            <div class="od-quote-box">
+              <div style="font-family:var(--od-mono);font-size:0.7rem;color:#f6c470;letter-spacing:0.08em;margin-bottom:0.55rem;" data-i18n="b3dQuoteTag">
+                [QUOTE • SACIT ARCHIVE #167]
+              </div>
+              <blockquote class="od-blur-quote" id="od-blur-quote" data-quote-th="“การทำงานหัตถกรรมเป็นงานที่ต้องทำด้วยความรับผิดชอบต่อลูกค้า รับผิดชอบต่อสมาชิกทุกคน เพราะทุกคนเป็นเหมือนครอบครัวของผม ถ้าเราไม่ทำแล้วพวกเขาจะอยู่ได้มั้ย ศิลปงานจักสานจะยังคงอยู่หรือเปล่า”" data-quote-en="“Handicraft requires deep responsibility to every customer and every artisan member—because they are like my family. If we stop carrying this forward, how will they live, and will the art of bamboo basketry survive?”" data-quote-zh="“手工艺是一份对顾客、对每一位成员都肩负责任的事业，因为大家就像我的家人一样。如果我们不再坚持下去，他们该如何生活？竹编艺术又能否延续下去？”">
+                “การทำงานหัตถกรรมเป็นงานที่ต้องทำด้วยความรับผิดชอบต่อลูกค้า รับผิดชอบต่อสมาชิกทุกคน เพราะทุกคนเป็นเหมือนครอบครัวของผม ถ้าเราไม่ทำแล้วพวกเขาจะอยู่ได้มั้ย ศิลปงานจักสานจะยังคงอยู่หรือเปล่า”
+              </blockquote>
+            </div>
+
+            <div class="od-master-facts">
+              <div class="od-master-fact">
+                <small data-i18n="b3dFact1Label">ARCHITECTURAL DESIGN</small>
+                <p data-i18n="b3dFact1Text">นำความรู้สถาปัตยกรรม (IIT สหรัฐฯ) แยกแผนกผลิต พัฒนารูปทรง สีสัน คอลเลกชันตามฤดูกาล และบุผ้าไหมภายในยกระดับสู่กระเป๋าแฟชั่นสากล</p>
+              </div>
+              <div class="od-master-fact">
+                <small data-i18n="b3dFact2Label">APEC 2022 &amp; GO INTER 2023</small>
+                <p data-i18n="b3dFact2Text">ศูนย์ต้นแบบสาน “ชะลอม” สัญลักษณ์ APEC 2022 และรับเลือกเป็น 1 ใน 5 สินค้าอัตลักษณ์เด่นจังหวัดชลบุรี Thailand Go Inter 2023</p>
+              </div>
+              <div class="od-master-fact">
+                <small data-i18n="b3dFact3Label">OPEN LEARNING CENTER</small>
+                <p data-i18n="b3dFact3Text">เปิดเป็นแหล่งเรียนรู้ฟรีสำหรับนักเรียน นักวิจัย และเยาวชน ร่วมพัฒนาหลักสูตรโรงเรียนท้องถิ่น กระจายงานให้คนรุ่นใหม่อยู่บ้านเกิดได้อย่างยั่งยืน</p>
+              </div>
+              <div class="od-master-fact">
+                <small data-i18n="b3dFact4Label">TBHC 1978 LOCATION</small>
+                <p data-i18n="b3dFact4Text">36 ถ.อินทอาษา ต.พนัสนิคม อ.พนัสนิคม จ.ชลบุรี 20140 • โทร 038-461-313, 081-899-4471</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         5. Authentic Craft Specimen Gallery (SACIT Archive & TBHC 1978)
+         ================================================================== -->
+    <section class="od-section" id="specimen-gallery" aria-label="ชิ้นงานต้นแบบจักสานพนัสนิคมจาก SACIT และ TBHC 1978">
+      <div class="container">
+        <div class="od-editorial-split">
+          <div class="od-side-label" data-i18n="b3dGallerySideLabel">ARCHIVE SPECIMENS</div>
+          <div>
+            <h2 class="od-statement-h2" data-i18n="b3dGalleryTitle">
+              คลังชิ้นงานต้นแบบจริงจาก SACIT Archive &amp; TBHC 1978
+            </h2>
+            <p class="od-body-p" data-i18n="b3dGalleryDesc">
+              ภาพถ่ายผลงานต้นฉบับที่ใช้เป็นแรงบันดาลใจในการสร้างแบบจำลองกระเป๋า 3 มิติความละเอียดสูง พร้อมบรรยากาศการถ่ายทอดภูมิปัญญาสู่เยาวชนพนัสนิคม
+            </p>
+          </div>
+        </div>
+
+        <div class="od-specimen-grid">
+          <article class="od-specimen-card">
+            <div class="od-specimen-media is-contain">
+              <span class="od-specimen-src">SACIT ARCHIVE #167</span>
+              <img src="assets/images/basketry/sacit-pikul-oval.jpg" alt="กระเป๋าสานลายดอกพิกุลรูปไข่ขนาดกลาง" loading="lazy" />
+            </div>
+            <div class="od-specimen-body">
+              <h3 data-i18n="b3dSpec1Title">กระเป๋าสานลายดอกพิกุลรูปไข่ขนาดกลาง</h3>
+              <p data-i18n="b3dSpec1Desc">โครงหวายหอมถักขอบและม้วนห่วงข้าง ผสานลายดอกพิกุลทองบนตอกดำ ต้นแบบโมเดล 3D ทรง [01]</p>
+            </div>
+          </article>
+
+          <article class="od-specimen-card">
+            <div class="od-specimen-media is-contain">
+              <span class="od-specimen-src">SACIT ARCHIVE #167</span>
+              <img src="assets/images/basketry/sacit-clutch-sankhai.jpg" alt="กระเป๋าคลัทช์ลายดอกพิกุลสันไข่" loading="lazy" />
+            </div>
+            <div class="od-specimen-body">
+              <h3 data-i18n="b3dSpec2Title">กระเป๋าคลัทช์ลายดอกพิกุลสันไข่</h3>
+              <p data-i18n="b3dSpec2Desc">คลัทช์ออกงานทรงกระบอกสันไข่ จักสานเส้นตอกละเอียดพิเศษ ต้นแบบโมเดล 3D ทรง [03]</p>
+            </div>
+          </article>
+
+          <article class="od-specimen-card">
+            <div class="od-specimen-media">
+              <span class="od-specimen-src">TBHC 1978</span>
+              <img src="assets/images/basketry/tbhc-diamond-tote.jpg" alt="กล่องและกระเป๋าสานลายขิด-เฉลวดำทอง TBHC 1978" loading="lazy" />
+            </div>
+            <div class="od-specimen-body">
+              <h3 data-i18n="b3dSpec3Title">งานจักสานลายขิด–เฉลวสีดำธรรมชาติ</h3>
+              <p data-i18n="b3dSpec3Desc">คอนทราสต์ตอกย้อมดำตัดลายตอกธรรมชาติร่วมสมัย ต้นแบบโมเดล 3D ทรง [04]</p>
+            </div>
+          </article>
+
+          <article class="od-specimen-card">
+            <div class="od-specimen-media is-contain">
+              <span class="od-specimen-src">SACIT ARCHIVE #167</span>
+              <img src="assets/images/basketry/sacit-pikul-laithai.jpg" alt="ตะกร้าสานไม้ไผ่ลายดอกพิกุลลายไทย แววมยุรา" loading="lazy" />
+            </div>
+            <div class="od-specimen-body">
+              <h3 data-i18n="b3dSpec4Title">ตะกร้าสานลายดอกพิกุลลายไทย (แววมยุรา)</h3>
+              <p data-i18n="b3dSpec4Desc">หนึ่งใน 5 ลวดลายดอกพิกุลมาตรฐาน GI พนัสนิคมที่สะท้อนความประณีตชั้นครู</p>
+            </div>
+          </article>
+
+          <article class="od-specimen-card">
+            <div class="od-specimen-media is-contain">
+              <span class="od-specimen-src">SACIT ARCHIVE #167</span>
+              <img src="assets/images/basketry/sacit-travel-trunk.jpg" alt="กระเป๋าเดินทางจักสานไม้ไผ่ลายโบราณ" loading="lazy" />
+            </div>
+            <div class="od-specimen-body">
+              <h3 data-i18n="b3dSpec5Title">กระเป๋าเดินทางจักสานไม้ไผ่ลายโบราณ</h3>
+              <p data-i18n="b3dSpec5Desc">การประยุกต์โครงสร้างสถาปัตยกรรมสู่กระเป๋าเดินทางจักสานร่วมสมัย</p>
+            </div>
+          </article>
+
+          <article class="od-specimen-card">
+            <div class="od-specimen-media">
+              <span class="od-specimen-src">TBHC 1978</span>
+              <img src="assets/images/basketry/tbhc-trapezoid-ring.jpg" alt="การถ่ายทอดภูมิปัญญาการจักสานไม้ไผ่สู่เยาวชนรุ่นใหม่" loading="lazy" />
+            </div>
+            <div class="od-specimen-body">
+              <h3 data-i18n="b3dSpec6Title">การถ่ายทอดภูมิปัญญาสู่เยาวชนพนัสนิคม</h3>
+              <p data-i18n="b3dSpec6Desc">ศูนย์ส่งเสริมฝีมือจักสานด้วยไม้ไผ่ พนัสนิคม เปิดสอนและถ่ายทอดทักษะจากรุ่นสู่รุ่นอย่างต่อเนื่อง</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         6. Official Source Credits & Attribution
+         ================================================================== -->
+    <section class="od-section" id="source-credits" aria-label="เครดิตข้อมูลและแหล่งอ้างอิง">
+      <div class="container">
+        <div class="od-editorial-split">
+          <div class="od-side-label" data-i18n="b3dCreditsSideLabel">CREDITS &amp; SOURCES</div>
+          <div>
+            <h2 class="od-statement-h2" data-i18n="b3dCreditsTitle">
+              เครดิตแหล่งข้อมูลและหน่วยงานต้นทาง
+            </h2>
+            <p class="od-body-p" data-i18n="b3dCreditsDesc">
+              หน้างานศิลป์จักสานพนัสนิคม 3D นี้จัดทำขึ้นเพื่อเผยแพร่องค์ความรู้และเชิดชูภูมิปัญญาช่างฝีมือพนัสนิคมโดยอ้างอิงข้อมูลและภาพชิ้นงานต้นแบบจากแหล่งข้อมูลอย่างเป็นทางการดังต่อไปนี้
+            </p>
+          </div>
+        </div>
+
+        <div class="od-credits-grid">
+          <article class="od-credit-source-card">
+            <span class="od-mono-pill is-outline" style="align-self:flex-start;">SOURCE 01 • SACIT ARCHIVE</span>
+            <h3 data-i18n="b3dCred1Title">สถาบันส่งเสริมศิลปหัตถกรรมไทย (องค์การมหาชน) — SACIT Archive</h3>
+            <p data-i18n-html="b3dCred1Desc">
+              ข้อมูลประวัติ ผลงาน แนวคิดการออกแบบ เทคนิคการจักตอกแบน–ตอกตะแคง 5 ลายพิกุลมาตรฐาน GI พ.ศ. 2548
+              และภาพถ่ายชิ้นงานของ <strong>คุณคมกฤช บริบูรณ์</strong> (ทายาทช่างศิลปหัตถกรรม พ.ศ. 2558)
+            </p>
+            <div class="od-credit-link-row">
+              <a class="btn btn-navy btn-sm" href="https://archive.sacit.or.th/creator/167" target="_blank" rel="noopener noreferrer" data-i18n="b3dCred1Btn">
+                เข้าชมฐานข้อมูล SACIT (Creator #167) ↗
+              </a>
+            </div>
+          </article>
+
+          <article class="od-credit-source-card">
+            <span class="od-mono-pill is-outline" style="align-self:flex-start;">SOURCE 02 • TBHC 1978</span>
+            <h3 data-i18n="b3dCred2Title">ศูนย์ส่งเสริมฝีมือจักสานด้วยไม้ไผ่ อำเภอพนัสนิคม จ.ชลบุรี (TBHC 1978)</h3>
+            <p data-i18n-html="b3dCred2Desc">
+              ประวัติการก่อตั้งตั้งแต่ปี พ.ศ. 2521 โดย <strong>ครูปราณี บริบูรณ์</strong> และสืบสานโดย <strong>คุณคมกฤช บริบูรณ์</strong>
+              ภาพถ่ายชิ้นงานหัตถกรรม แกลเลอรี และข้อมูลการติดต่อ ณ 36 ถ.อินทอาษา อ.พนัสนิคม จ.ชลบุรี 20140 (โทร 038-461-313, 081-899-4471)
+            </p>
+            <div class="od-credit-link-row">
+              <a class="btn btn-navy btn-sm" href="https://www.tbhc1978.com/th/" target="_blank" rel="noopener noreferrer" data-i18n="b3dCred2Btn">
+                เข้าชมเว็บไซต์ TBHC 1978 ↗
+              </a>
+              <a class="btn btn-outline btn-sm" href="https://www.facebook.com/bamboocenter1978/" target="_blank" rel="noopener noreferrer">
+                Facebook TBHC 1978 ↗
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <a class="brand" href="index.html" style="margin-bottom:0.9rem;">
+            <span class="brand-mark">
+              <img src="assets/images/logo-phanatvibes.png" alt="โลโก้โครงการ PhanatVibes พนัสนิคม" width="42" height="42" />
+            </span>
+            <span class="brand-text">
+              <span class="brand-title" style="color:#ffffff;" data-i18n="footerBrandTitle">พนัสนิคม • PhanatVibes</span>
+              <span class="brand-sub" style="color:var(--gold-light);" data-i18n="brandSubBasketry3d">งานศิลป์จักสาน 3D • TBHC 1978</span>
+            </span>
+          </a>
+          <p style="margin:0;font-size:0.9rem;color:rgba(255,255,255,0.75);max-width:48ch;" data-i18n="footerDesc">
+            พื้นที่เล่าเรื่องทุนวัฒนธรรมอำเภอพนัสนิคม จังหวัดชลบุรี สำหรับประชาชนทั่วไป นักท่องเที่ยว
+            และคนรุ่นใหม่ ดำเนินงานโดยมูลนิธินักศึกษาสถาบันพระปกเกล้าเพื่อสังคม ร่วมกับเครือข่ายเยาวชน SEED Thailand และ SEED Stories
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-title" data-i18n="newsFooterNavTitle">หน้าต่างเว็บไซต์</h4>
+          <ul class="footer-links">
+            <li><a href="index.html" data-i18n="mediaNavBack">← กลับหน้าหลัก พนัสนิคม</a></li>
+            <li><a href="news.html" data-i18n="footerNewsPageLink">📰 ข่าวสาร &amp; บทความ SEED Stories</a></li>
+            <li><a href="media.html" data-i18n="navMedia">คลังภาพ/วิดีโอ ↗</a></li>
+            <li><a href="travel-guide.html" data-i18n="footerGuideLink">🗺️ คู่มือเที่ยวพนัสนิคม 1 วัน</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-title" data-i18n="mediaFooterFollowTitle">ติดตามคณะทำงาน SEED Stories</h4>
+          <ul class="footer-links">
+            <li><a href="https://archive.sacit.or.th/creator/167" target="_blank" rel="noopener noreferrer">SACIT Archive: คุณคมกฤช บริบูรณ์ ↗</a></li>
+            <li><a href="https://www.tbhc1978.com/th/" target="_blank" rel="noopener noreferrer">TBHC 1978: ศูนย์ส่งเสริมฝีมือจักสานฯ ↗</a></li>
+            <li><a href="https://www.instagram.com/seed_storiesth/" target="_blank" rel="noopener noreferrer">Instagram: SEED Stories (@seed_storiesth)</a></li>
+            <li><a href="https://www.facebook.com/profile.php?id=61574645172747" target="_blank" rel="noopener noreferrer">Facebook: SEED Stories</a></li>
+            <li><a href="https://script.google.com/macros/s/AKfycbwtj9Y4LsvG0a_Hbe-BmqmlFHcUnF2wrA2wF65uX-a8dSVsLuc3Clr0tOFi-dlOrtT2/exec" target="_blank" rel="noopener noreferrer" data-i18n="navRegisterFormTitle">ลงทะเบียนนักสื่อสารวัฒนธรรม ↗</a></li>
+            <li><a href="https://sites.google.com/seed-thailand.com/e-bookyouthcommunicatior" target="_blank" rel="noopener noreferrer" data-i18n="navRegisterGuideTitle">คู่มือการใช้แพลตฟอร์ม (E-Book) ↗</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="research-credit-box" aria-label="คณะผู้จัดทำและหน่วยงานสนับสนุนโครงการวิจัย">
+        <div class="research-credit-content" data-i18n-html="footerResearchCreditHtml">
+          <p class="research-credit-lead">
+            <strong>เว็บไซต์นี้จัดทำโดย นายสิริราช ยานะ</strong> หัวหน้านักวิจัยในพื้นที่พนัสนิคม และคณะทำงานเด็กและเยาวชนในพื้นที่พนัสนิคม
+            และกิจกรรมดังกล่าวเป็นส่วนหนึ่งของโครงการวิจัย <strong>“การพัฒนาเครือข่ายเยาวชนนักสื่อสารวัฒนธรรมเพื่อยกระดับเมืองรองสู่เมืองเศรษฐกิจวัฒนธรรม”</strong>
+            ภายใต้แผนงานเป้าหมายสำคัญ เรื่อง <strong>“ยกระดับเมืองรองสู่เมืองเศรษฐกิจวัฒนธรรม”</strong>
+          </p>
+          <p>
+            <strong>นำทีมขับเคลื่อนโดย</strong> ดร.ธนภณ วัฒนกุล ประธานคณะกรรมการส่งเสริมแผนงานเป้าหมายสำคัญ (Promoting Committee : PC)
+            และ ดร.ถวิลวดี บุรีกุล ผู้อำนวยการแผนงานเชิงกลยุทธ์การนำงานวิจัยและนวัตกรรมไปใช้ประโยชน์และเป้าหมายสำคัญตามยุทธศาสตร์ ววน. (PD)
+            ภายใต้แผนงานเป้าหมายสำคัญเรื่อง “ยกระดับเมืองรองสู่เมืองเศรษฐกิจวัฒนธรรม”
+          </p>
+          <p>
+            <strong>สนับสนุนโดย</strong> กระทรวงการอุดมศึกษา วิทยาศาสตร์ วิจัยและนวัตกรรม (อว.) กองทุนส่งเสริมวิทยาศาสตร์ วิจัยและนวัตกรรม (กองทุน ววน.)
+            หรือ Thailand RISE Fund สำนักงานคณะกรรมการส่งเสริมวิทยาศาสตร์ วิจัยและนวัตกรรม (สกสว.) รวพ. และหน่วยบริหารและจัดการทุนด้านการพัฒนาระดับพื้นที่ (บพท.)
+          </p>
+          <p class="research-credit-org">
+            <strong>ดำเนินงานโดย</strong> มูลนิธินักศึกษาสถาบันพระปกเกล้าเพื่อสังคม และ SEED Thailand
+          </p>
+        </div>
+      </div>
+
+      <div class="partners-strip">
+        <small data-i18n="footerPartners">ภาคีเครือข่ายสนับสนุนและดำเนินงาน โครงการพัฒนาเครือข่ายเยาวชนนักสื่อสารวัฒนธรรม อำเภอพนัสนิคม จังหวัดชลบุรี</small>
+        <img src="assets/images/logo-partners.png" alt="ตราสัญลักษณ์ภาคีเครือข่าย อว. ววน. สกสว. รวพ. บพท. มูลนิธินักศึกษาสถาบันพระปกเกล้าเพื่อสังคม และ SEED Thailand" loading="lazy" />
+      </div>
+
+      <div class="footer-bottom">
+        <span data-i18n="footerCopyLeft">© 2569 พนัสนิคม — เมืองเศรษฐกิจวัฒนธรรม | ข้อมูลเปิดสำหรับผู้ใช้ทั่วไป</span>
+        <span data-i18n="b3dFooterCreditRight">เครดิตข้อมูลจักสาน: SACIT Archive (คุณคมกฤช บริบูรณ์) &amp; TBHC 1978</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js?v=20261227-3d"></script>
+  <script src="backup-manager.js?v=20261227-3d"></script>
+  <script src="i18n.js?v=20261227-3d"></script>
+  <script src="security-analytics.js?v=20261227-3d"></script>
+  <script type="module" src="basketry-3d.js?v=20261227-3d"></script>
+</body>
+</html>

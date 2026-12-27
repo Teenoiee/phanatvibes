@@ -47,38 +47,47 @@
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="icon" type="image/png" href="assets/images/logo-phanatvibes.png" />
-  <link rel="stylesheet" href="styles.css?v=20261226-seo" />
+  <link rel="stylesheet" href="styles.css?v=20261227-3d" />
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipLink">ข้ามไปยังเนื้อหาหลัก</a>
 
-  <!-- Sticky Apple Frosted Header -->
+  <!-- Sticky Apple Frosted Header (Left Brand Drawer) -->
   <header class="site-header" id="site-header">
     <div class="container nav-inner">
-      <a class="brand" id="brand-menu-trigger" href="index.html" aria-label="พนัสนิคม ข่าวและบทความ — กดเพื่อเลือกหน้าต่างบนมือถือ" aria-expanded="false" aria-controls="primary-nav">
+      <a class="brand" id="brand-menu-trigger" href="index.html" aria-label="พนัสนิคม ข่าวและบทความ — กดเพื่อเปิดแถบเมนูด้านซ้าย" aria-expanded="false" aria-controls="primary-nav">
         <span class="brand-mark">
           <img src="assets/images/logo-phanatvibes.png" alt="โลโก้โครงการ PhanatVibes พนัสนิคม" width="42" height="42" />
         </span>
         <span class="brand-text">
           <span class="brand-title-row">
             <span class="brand-title" data-i18n="brandTitle">พนัสนิคม</span>
-            <span class="brand-menu-cue" aria-hidden="true">▾</span>
+            <span class="brand-menu-cue" aria-hidden="true">☰ ▾</span>
           </span>
           <span class="brand-sub" data-i18n="brandSubNews">ข่าว &amp; บทความ • SEED Stories</span>
         </span>
       </a>
 
-      <nav aria-label="เมนูหน้าข่าวและบทความ">
+      <nav aria-label="เมนูหน้าข่าวและบทความ (แถบด้านซ้าย)">
         <ul class="nav-links" id="primary-nav">
           <li class="mobile-nav-only mobile-nav-header">
             <span data-i18n="mobileMenuTitle">เลือกหน้าต่าง / เมนูนำทาง</span>
+            <button type="button" class="drawer-close-btn" data-close-nav aria-label="ปิดแถบเมนู">&times;</button>
+          </li>
+          <li class="drawer-section-label" data-i18n="drawerSecSpecial">✦ หน้าพิเศษ &amp; ประสบการณ์ 3D</li>
+          <li>
+            <a href="basketry-3d.html" class="nav-link-3d-featured">
+              <span data-i18n="navBasketry3d">🧺 งานศิลป์จักสาน 3D</span>
+              <span class="nav-badge-3d">NEW 3D</span>
+            </a>
           </li>
           <li><a href="index.html" data-i18n="mediaNavBack">← กลับหน้าหลัก</a></li>
-          <li><a href="#featured-story" data-i18n="newsNavFeatured">ข่าวเด่น</a></li>
-          <li><a href="#news-feed-section" data-i18n="newsNavAll">ข่าว &amp; บทความทั้งหมด</a></li>
-          <li><a href="media.html" data-i18n="navMedia">คลังภาพ/วิดีโอ ↗</a></li>
+          <li><a href="#featured-story" data-i18n="newsNavFeatured">⭐ ข่าวเด่น</a></li>
+          <li><a href="#news-feed-section" data-i18n="newsNavAll">📰 ข่าว &amp; บทความทั้งหมด</a></li>
+          <li><a href="media.html" data-i18n="navMedia">📷 คลังภาพ/วิดีโอ ↗</a></li>
+          <li><a href="travel-guide.html" data-i18n="navGuideShort">🗺️ คู่มือเที่ยว 1 วัน</a></li>
           <li class="nav-dropdown" data-nav-dropdown>
-            <button type="button" class="nav-dropdown-trigger" aria-expanded="false" aria-haspopup="true">
+            <button type="button" class="nav-dropdown-trigger" aria-expanded="true" aria-haspopup="true">
               <span data-i18n="navRegisterYouth">ลงทะเบียนนักสื่อสารฯ</span>
               <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
             </button>
@@ -109,6 +118,10 @@
       </nav>
 
       <div class="nav-actions">
+        <a class="nav-3d-quick-pill" href="basketry-3d.html">
+          <span aria-hidden="true">🧺</span>
+          <span data-i18n="navBasketry3dPill">จักสาน 3D</span>
+        </a>
         <div class="lang-switcher" role="group" aria-label="เลือกภาษา / Language / 语言">
           <button type="button" class="lang-btn active" data-lang-switch="th" aria-pressed="true">TH</button>
           <button type="button" class="lang-btn" data-lang-switch="en" aria-pressed="false">EN</button>
@@ -240,6 +253,7 @@
           <h4 class="footer-title" data-i18n="newsFooterNavTitle">หน้าต่างเว็บไซต์</h4>
           <ul class="footer-links">
             <li><a href="index.html" data-i18n="mediaNavBack">← กลับหน้าหลัก พนัสนิคม</a></li>
+            <li><a href="basketry-3d.html" data-i18n="footerBasketry3dLink">🧺 งานศิลป์จักสานพนัสนิคม 3D (Interactive Showcase)</a></li>
             <li><a href="media.html" data-i18n="navMedia">คลังภาพ/วิดีโอ ↗</a></li>
             <li><a href="travel-guide.html" data-i18n="footerGuideLink">🗺️ คู่มือเที่ยวพนัสนิคม 1 วัน (เมืองพนัส ชลบุรีมีอะไรดี?)</a></li>
             <li><a href="index.html#visitor-analytics" data-i18n="footerAnalyticsLink">📊 สถิติการเข้าชมเว็บไซต์ &amp; Export CSV</a></li>
@@ -303,10 +317,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=20261226-cronsync"></script>
-  <script src="backup-manager.js?v=20261226-cronsync"></script>
-  <script src="i18n.js?v=20261226-cronsync"></script>
-  <script src="security-analytics.js?v=20261226-final"></script>
-  <script src="news.js?v=20261226-cronsync"></script>
+  <script src="config.js?v=20261227-3d"></script>
+  <script src="backup-manager.js?v=20261227-3d"></script>
+  <script src="i18n.js?v=20261227-3d"></script>
+  <script src="security-analytics.js?v=20261227-3d"></script>
+  <script src="news.js?v=20261227-3d"></script>
 </body>
 </html>

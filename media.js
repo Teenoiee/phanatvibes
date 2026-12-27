@@ -103,10 +103,12 @@
     menuBtn?.addEventListener("click", toggleMenu);
 
     brandBtn?.addEventListener("click", (e) => {
-      if (mobileMq.matches) {
-        e.preventDefault();
-        toggleMenu();
-      }
+      e.preventDefault();
+      toggleMenu();
+    });
+
+    navList?.querySelectorAll("[data-close-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => setMenuOpen(false));
     });
 
     backdrop?.addEventListener("click", () => setMenuOpen(false));
@@ -119,10 +121,6 @@
 
     navList?.querySelectorAll("a").forEach((a) => {
       a.addEventListener("click", () => setMenuOpen(false));
-    });
-
-    mobileMq.addEventListener?.("change", (ev) => {
-      if (!ev.matches) setMenuOpen(false);
     });
 
     document.getElementById("copy-credit-btn")?.addEventListener("click", copyCredit);

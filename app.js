@@ -378,12 +378,14 @@
 
     menuBtn?.addEventListener("click", toggleMenu);
 
-    // On mobile/tablet (<= 1080px), tapping the top brand/logo opens the page selector drawer
+    // Clicking the left brand/logo trigger opens the Left Navigation Drawer on ALL screen sizes
     brandBtn?.addEventListener("click", (e) => {
-      if (mobileMq.matches) {
-        e.preventDefault();
-        toggleMenu();
-      }
+      e.preventDefault();
+      toggleMenu();
+    });
+
+    navList?.querySelectorAll("[data-close-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => setMenuOpen(false));
     });
 
     backdrop?.addEventListener("click", () => setMenuOpen(false));
@@ -409,8 +411,29 @@
       openAdminEntry();
     });
 
-    mobileMq.addEventListener?.("change", (ev) => {
-      if (!ev.matches) setMenuOpen(false);
+    // Voice Fullscreen Poster Lightbox (3 Facebook Spotlight Cards)
+    const voiceDialog = document.getElementById("voice-lightbox-dialog");
+    const voiceImg = document.getElementById("voice-lightbox-img");
+    const voiceTitle = document.getElementById("voice-lightbox-title");
+    const voiceName = document.getElementById("voice-lightbox-name");
+    const voiceRole = document.getElementById("voice-lightbox-role");
+    const voiceFbLink = document.getElementById("voice-lightbox-fb-link");
+
+    document.querySelectorAll("[data-voice-zoom]").forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        if (!voiceDialog || !voiceImg) return;
+        const src = trigger.getAttribute("data-voice-src") || "";
+        const name = trigger.getAttribute("data-voice-name") || "";
+        const role = trigger.getAttribute("data-voice-role") || "";
+        const url = trigger.getAttribute("data-voice-url") || "#";
+        voiceImg.src = src;
+        voiceImg.alt = `${name} — ${role}`;
+        if (voiceTitle) voiceTitle.textContent = name;
+        if (voiceName) voiceName.textContent = name;
+        if (voiceRole) voiceRole.textContent = role;
+        if (voiceFbLink) voiceFbLink.href = url;
+        voiceDialog.showModal();
+      });
     });
 
     const sections = Array.from(document.querySelectorAll("main section[id]"));

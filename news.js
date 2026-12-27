@@ -124,19 +124,17 @@
     const toggleMenu = () => setMenuOpen(!navList?.classList.contains("is-open"));
     menuBtn?.addEventListener("click", toggleMenu);
     brandBtn?.addEventListener("click", (e) => {
-      if (mobileMq.matches) {
-        e.preventDefault();
-        toggleMenu();
-      }
+      e.preventDefault();
+      toggleMenu();
+    });
+    navList?.querySelectorAll("[data-close-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => setMenuOpen(false));
     });
     backdrop?.addEventListener("click", () => setMenuOpen(false));
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && navList?.classList.contains("is-open")) setMenuOpen(false);
     });
     navList?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenuOpen(false)));
-    mobileMq.addEventListener?.("change", (ev) => {
-      if (!ev.matches) setMenuOpen(false);
-    });
   }
 
   /* Load & Merge Static Daily Feed + Real-Time Cloudflare D1 News (09:00 & 16:00 Exact Cron) */

@@ -130,45 +130,59 @@
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="icon" type="image/png" href="assets/images/logo-phanatvibes.png" />
-  <link rel="stylesheet" href="styles.css?v=20261226-seo" />
+  <link rel="stylesheet" href="styles.css?v=20261227-3d" />
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipLink">ข้ามไปยังเนื้อหาหลัก</a>
 
   <!-- ====================================================================
-       Sticky Glass Header
+       Sticky Glass Header (Decluttered Top Bar + Left Slide-Out Brand Drawer)
        ==================================================================== -->
   <header class="site-header" id="site-header">
     <div class="container nav-inner">
-      <a class="brand" id="brand-menu-trigger" href="#top" aria-label="พนัสนิคม — กดเพื่อเลือกหน้าต่างบนมือถือ" aria-expanded="false" aria-controls="primary-nav">
+      <a class="brand" id="brand-menu-trigger" href="#top" aria-label="พนัสนิคม — กดเพื่อเปิดแถบเมนูนำทางด้านซ้าย" aria-expanded="false" aria-controls="primary-nav">
         <span class="brand-mark">
           <img src="assets/images/logo-phanatvibes.png" alt="โลโก้โครงการ PhanatVibes พนัสนิคม" width="42" height="42" />
         </span>
         <span class="brand-text">
           <span class="brand-title-row">
             <span class="brand-title" data-i18n="brandTitle">พนัสนิคม</span>
-            <span class="brand-menu-cue" aria-hidden="true">▾</span>
+            <span class="brand-menu-cue" aria-hidden="true">☰ ▾</span>
           </span>
           <span class="brand-sub" data-i18n="brandSub">PhanatVibes • 4 Districts</span>
         </span>
       </a>
 
-      <nav aria-label="เมนูหลัก">
+      <nav aria-label="เมนูหลัก (แถบด้านซ้าย)">
         <ul class="nav-links" id="primary-nav">
           <li class="mobile-nav-only mobile-nav-header">
             <span data-i18n="mobileMenuTitle">เลือกหน้าต่าง / เมนูนำทาง</span>
+            <button type="button" class="drawer-close-btn" data-close-nav aria-label="ปิดแถบเมนู">&times;</button>
           </li>
-          <li class="mobile-nav-only"><a href="#top" data-i18n="navHome">🏠 หน้าแรก • ภาพรวม</a></li>
-          <li><a href="#youth-reels" data-i18n="navReels">คลิปเยาวชน</a></li>
-          <li><a href="#interactive-map" data-i18n="navMap">แผนที่ 4 ย่าน</a></li>
-          <li><a href="#districts-explorer" data-i18n="navDistricts">4 ย่านวัฒนธรรม</a></li>
-          <li><a href="#field-reports" data-i18n="navReports">รายงานลงพื้นที่</a></li>
-          <li><a href="#cultural-quiz" data-i18n="navQuiz">ทายคำคนพนัส</a></li>
-          <li><a href="news.html" data-i18n="navNews">ข่าว/บทความ</a></li>
-          <li><a href="media.html" target="_blank" rel="noopener noreferrer" data-i18n="navMedia">คลังภาพ/วิดีโอ ↗</a></li>
-          <li><a href="#newsletter-connect" data-i18n="navSubscribe">รับข่าวสาร</a></li>
+          <li class="drawer-section-label" data-i18n="drawerSecSpecial">✦ หน้าพิเศษ &amp; ประสบการณ์ 3D</li>
+          <li>
+            <a href="basketry-3d.html" class="nav-link-3d-featured">
+              <span data-i18n="navBasketry3d">🧺 งานศิลป์จักสาน 3D</span>
+              <span class="nav-badge-3d">NEW 3D</span>
+            </a>
+          </li>
+          <li><a href="news.html" data-i18n="navNews">📰 ข่าว/บทความ SEED Stories</a></li>
+          <li><a href="media.html" target="_blank" rel="noopener noreferrer" data-i18n="navMedia">📷 คลังภาพ/วิดีโอ ↗</a></li>
+          <li><a href="travel-guide.html" data-i18n="navGuideShort">🗺️ คู่มือเที่ยว 1 วัน</a></li>
+
+          <li class="drawer-section-label" data-i18n="drawerSecExplore">✦ สำรวจหน้าแรก พนัสนิคม</li>
+          <li><a href="#top" data-i18n="navHome">🏠 หน้าแรก • ภาพรวม</a></li>
+          <li><a href="#fb-voices-showcase" data-i18n="navVoices">🎙️ เสียงสะท้อนเวทีนานาชาติ (3 ท่าน)</a></li>
+          <li><a href="#youth-reels" data-i18n="navReels">🎬 คลิปเยาวชน</a></li>
+          <li><a href="#interactive-map" data-i18n="navMap">📍 แผนที่ 4 ย่าน</a></li>
+          <li><a href="#districts-explorer" data-i18n="navDistricts">🏮 4 ย่านวัฒนธรรม</a></li>
+          <li><a href="#field-reports" data-i18n="navReports">📋 รายงานลงพื้นที่</a></li>
+          <li><a href="#cultural-quiz" data-i18n="navQuiz">🎯 ทายคำคนพนัส</a></li>
+          <li><a href="#newsletter-connect" data-i18n="navSubscribe">✉️ รับข่าวสาร</a></li>
+          <li><a href="#visitor-analytics" data-i18n="navAnalytics">📊 สถิติการเข้าชมเว็บไซต์</a></li>
+
           <li class="nav-dropdown" data-nav-dropdown>
-            <button type="button" class="nav-dropdown-trigger" aria-expanded="false" aria-haspopup="true">
+            <button type="button" class="nav-dropdown-trigger" aria-expanded="true" aria-haspopup="true">
               <span data-i18n="navRegisterYouth">ลงทะเบียนนักสื่อสารฯ</span>
               <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
             </button>
@@ -189,7 +203,6 @@
               </a>
             </div>
           </li>
-          <li class="mobile-nav-only"><a href="#visitor-analytics" data-i18n="navAnalytics">📊 สถิติการเข้าชมเว็บไซต์</a></li>
           <li class="mobile-nav-only mobile-nav-tools">
             <div class="mobile-drawer-actions">
               <button type="button" class="btn btn-outline btn-sm" id="mobile-trip-btn">
@@ -208,6 +221,11 @@
       </nav>
 
       <div class="nav-actions">
+        <a class="nav-3d-quick-pill" href="basketry-3d.html">
+          <span aria-hidden="true">🧺</span>
+          <span data-i18n="navBasketry3dPill">จักสาน 3D</span>
+        </a>
+
         <div class="lang-switcher" role="group" aria-label="เลือกภาษา / Language / 语言">
           <button type="button" class="lang-btn active" data-lang-switch="th" aria-pressed="true">TH</button>
           <button type="button" class="lang-btn" data-lang-switch="en" aria-pressed="false">EN</button>
@@ -293,6 +311,9 @@
             <a class="btn btn-apple-outline" href="news.html">
               <span data-i18n="heroCtaNews">อ่านข่าว/บทความ</span>
             </a>
+            <a class="btn btn-apple-outline" href="basketry-3d.html">
+              <span data-i18n="heroCtaBasketry3d">🧺 ชมงานจักสาน 3D</span>
+            </a>
           </div>
         </div>
 
@@ -333,6 +354,144 @@
               </div>
             </div>
           </aside>
+        </div>
+
+        <!-- 3 Full-Display Featured Portraits from SEED Stories Facebook (Exact Order 1-2-3, Uncropped) -->
+        <div class="hero-voices-showcase" id="fb-voices-showcase" aria-label="ภาพและเสียงสะท้อน 3 ผู้นำขับเคลื่อนพนัสนิคมสู่เวทีนานาชาติ">
+          <div class="hero-voices-head">
+            <div>
+              <div class="hero-voices-kicker" data-i18n="voicesKicker">✦ GLOBAL VOICES • SEED STORIES × PHANATVIBES</div>
+              <h2 class="hero-voices-title" data-i18n="voicesTitle">เสียงสะท้อน 3 ผู้ขับเคลื่อนเมืองรองพนัสนิคมสู่เวทีนานาชาติ</h2>
+            </div>
+            <p class="hero-voices-sub" data-i18n="voicesSub">
+              แสดงภาพต้นฉบับครบเต็มเฟรมทั้ง 3 ท่าน — คลิกที่ภาพเพื่อขยายดูรายละเอียดเต็มจอ หรือเปิดอ่านโพสต์ต้นฉบับบน Facebook
+            </p>
+          </div>
+
+          <div class="voices-full-grid">
+            <!-- 01: คุณสิริราช ยานะ -->
+            <article class="voice-poster-card">
+              <button
+                type="button"
+                class="voice-poster-frame"
+                data-voice-zoom
+                data-voice-src="assets/images/fb-spotlight-01-siriraj.jpg"
+                data-voice-name="คุณสิริราช ยานะ"
+                data-voice-role="หัวหน้านักวิจัยในพื้นที่พนัสนิคม และเครือข่ายเยาวชน SEED Thailand"
+                data-voice-url="https://www.facebook.com/share/p/1BiMvR9ooD/?mibextid=wwXIfr"
+                aria-label="ขยายดูภาพเต็ม คุณสิริราช ยานะ"
+              >
+                <span class="voice-order-badge">01</span>
+                <img
+                  src="assets/images/fb-spotlight-01-siriraj.jpg"
+                  alt="คุณสิริราช ยานะ หัวหน้านักวิจัยในพื้นที่พนัสนิคม และเครือข่ายเยาวชน SEED Thailand ถือกระเป๋าจักสานพนัสนิคม"
+                  width="1638"
+                  height="2048"
+                  loading="eager"
+                />
+                <span class="voice-zoom-pill" data-i18n="voiceZoomHint">🔍 คลิกดูเต็มจอ</span>
+              </button>
+              <div class="voice-poster-body">
+                <h3 class="voice-poster-name" data-i18n="voice1Name">คุณสิริราช ยานะ</h3>
+                <p class="voice-poster-role" data-i18n="voice1Role">หัวหน้านักวิจัยในพื้นที่พนัสนิคม และเครือข่ายเยาวชน SEED Thailand</p>
+                <div class="voice-poster-actions">
+                  <button
+                    type="button"
+                    class="voice-action-btn"
+                    data-voice-zoom
+                    data-voice-src="assets/images/fb-spotlight-01-siriraj.jpg"
+                    data-voice-name="คุณสิริราช ยานะ"
+                    data-voice-role="หัวหน้านักวิจัยในพื้นที่พนัสนิคม และเครือข่ายเยาวชน SEED Thailand"
+                    data-voice-url="https://www.facebook.com/share/p/1BiMvR9ooD/?mibextid=wwXIfr"
+                    data-i18n="voiceZoomBtn"
+                  >🔍 ดูภาพเต็ม</button>
+                  <a class="voice-action-btn is-fb" href="https://www.facebook.com/share/p/1BiMvR9ooD/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" data-i18n="voiceFbBtn">อ่านโพสต์ FB ↗</a>
+                </div>
+              </div>
+            </article>
+
+            <!-- 02: คุณดาวน้อย สุทธินิภาพันธ์ -->
+            <article class="voice-poster-card">
+              <button
+                type="button"
+                class="voice-poster-frame"
+                data-voice-zoom
+                data-voice-src="assets/images/fb-spotlight-02-daonoi.jpg"
+                data-voice-name="คุณดาวน้อย สุทธินิภาพันธ์"
+                data-voice-role="รองประธานและเลขาธิการ มูลนิธินักศึกษาสถาบันพระปกเกล้าเพื่อสังคม"
+                data-voice-url="https://www.facebook.com/share/p/1KyAoEWgJU/?mibextid=wwXIfr"
+                aria-label="ขยายดูภาพเต็ม คุณดาวน้อย สุทธินิภาพันธ์"
+              >
+                <span class="voice-order-badge">02</span>
+                <img
+                  src="assets/images/fb-spotlight-02-daonoi.jpg"
+                  alt="คุณดาวน้อย สุทธินิภาพันธ์ รองประธานและเลขาธิการ มูลนิธินักศึกษาสถาบันพระปกเกล้าเพื่อสังคม กล่าวบนเวที Yellow River-Mekong River Exchange Week 2026"
+                  width="1840"
+                  height="2288"
+                  loading="eager"
+                />
+                <span class="voice-zoom-pill" data-i18n="voiceZoomHint">🔍 คลิกดูเต็มจอ</span>
+              </button>
+              <div class="voice-poster-body">
+                <h3 class="voice-poster-name" data-i18n="voice2Name">คุณดาวน้อย สุทธินิภาพันธ์</h3>
+                <p class="voice-poster-role" data-i18n="voice2Role">รองประธานและเลขาธิการ มูลนิธินักศึกษาสถาบันพระปกเกล้าเพื่อสังคม</p>
+                <div class="voice-poster-actions">
+                  <button
+                    type="button"
+                    class="voice-action-btn"
+                    data-voice-zoom
+                    data-voice-src="assets/images/fb-spotlight-02-daonoi.jpg"
+                    data-voice-name="คุณดาวน้อย สุทธินิภาพันธ์"
+                    data-voice-role="รองประธานและเลขาธิการ มูลนิธินักศึกษาสถาบันพระปกเกล้าเพื่อสังคม"
+                    data-voice-url="https://www.facebook.com/share/p/1KyAoEWgJU/?mibextid=wwXIfr"
+                    data-i18n="voiceZoomBtn"
+                  >🔍 ดูภาพเต็ม</button>
+                  <a class="voice-action-btn is-fb" href="https://www.facebook.com/share/p/1KyAoEWgJU/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" data-i18n="voiceFbBtn">อ่านโพสต์ FB ↗</a>
+                </div>
+              </div>
+            </article>
+
+            <!-- 03: คุณนวพรรณ คันธชา ลี -->
+            <article class="voice-poster-card">
+              <button
+                type="button"
+                class="voice-poster-frame"
+                data-voice-zoom
+                data-voice-src="assets/images/fb-spotlight-03-nawaphan.jpg"
+                data-voice-name="คุณนวพรรณ คันธชา ลี"
+                data-voice-role="รองกงสุลใหญ่ ณ เมืองชิงต่าว"
+                data-voice-url="https://www.facebook.com/share/p/1ALgupu6ST/?mibextid=wwXIfr"
+                aria-label="ขยายดูภาพเต็ม คุณนวพรรณ คันธชา ลี"
+              >
+                <span class="voice-order-badge">03</span>
+                <img
+                  src="assets/images/fb-spotlight-03-nawaphan.jpg"
+                  alt="คุณนวพรรณ คันธชา ลี รองกงสุลใหญ่ ณ เมืองชิงต่าว ถือกระเป๋าจักสานพนัสนิคม"
+                  width="2176"
+                  height="2704"
+                  loading="eager"
+                />
+                <span class="voice-zoom-pill" data-i18n="voiceZoomHint">🔍 คลิกดูเต็มจอ</span>
+              </button>
+              <div class="voice-poster-body">
+                <h3 class="voice-poster-name" data-i18n="voice3Name">คุณนวพรรณ คันธชา ลี</h3>
+                <p class="voice-poster-role" data-i18n="voice3Role">รองกงสุลใหญ่ ณ เมืองชิงต่าว</p>
+                <div class="voice-poster-actions">
+                  <button
+                    type="button"
+                    class="voice-action-btn"
+                    data-voice-zoom
+                    data-voice-src="assets/images/fb-spotlight-03-nawaphan.jpg"
+                    data-voice-name="คุณนวพรรณ คันธชา ลี"
+                    data-voice-role="รองกงสุลใหญ่ ณ เมืองชิงต่าว"
+                    data-voice-url="https://www.facebook.com/share/p/1ALgupu6ST/?mibextid=wwXIfr"
+                    data-i18n="voiceZoomBtn"
+                  >🔍 ดูภาพเต็ม</button>
+                  <a class="voice-action-btn is-fb" href="https://www.facebook.com/share/p/1ALgupu6ST/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" data-i18n="voiceFbBtn">อ่านโพสต์ FB ↗</a>
+                </div>
+              </div>
+            </article>
+          </div>
         </div>
 
         <!-- Quick Jump 4 Districts Bar -->
@@ -938,6 +1097,7 @@
             <li><a href="https://seed-thailand.com" target="_blank" rel="noopener noreferrer" data-i18n="footerSeedWeb">เว็บไซต์เครือข่าย SEED Thailand</a></li>
             <li><a href="https://script.google.com/macros/s/AKfycbwtj9Y4LsvG0a_Hbe-BmqmlFHcUnF2wrA2wF65uX-a8dSVsLuc3Clr0tOFi-dlOrtT2/exec" target="_blank" rel="noopener noreferrer" data-i18n="navRegisterFormTitle">ลงทะเบียนนักสื่อสารวัฒนธรรม ↗</a></li>
             <li><a href="https://sites.google.com/seed-thailand.com/e-bookyouthcommunicatior" target="_blank" rel="noopener noreferrer" data-i18n="navRegisterGuideTitle">คู่มือการใช้แพลตฟอร์ม (E-Book) ↗</a></li>
+            <li><a href="basketry-3d.html" data-i18n="footerBasketry3dLink">🧺 งานศิลป์จักสานพนัสนิคม 3D (Interactive Showcase)</a></li>
             <li><a href="news.html" data-i18n="footerNewsPageLink">📰 ข่าวสาร &amp; บทความ SEED Stories (อัปเดต 09:00 &amp; 16:00 น.)</a></li>
             <li><a href="travel-guide.html" data-i18n="footerGuideLink">🗺️ คู่มือเที่ยวพนัสนิคม 1 วัน (เมืองพนัส ชลบุรีมีอะไรดี?)</a></li>
             <li><a href="media.html" target="_blank" rel="noopener noreferrer" data-i18n="footerMediaLink">คลังภาพ/วิดีโอพนัสนิคม (115+ ภาพ &amp; วิดีโอทั้งหมด ↗)</a></li>
@@ -1136,14 +1296,32 @@
     <button type="button" class="btn btn-glass btn-sm" id="floating-logout-cms">ออกจากระบบ</button>
   </div>
 
+  <!-- 4b. Fullscreen Voice Poster Lightbox -->
+  <dialog class="app-dialog voice-lightbox-dialog" id="voice-lightbox-dialog" aria-labelledby="voice-lightbox-title">
+    <div class="dialog-head" style="background:#1a1a1d;color:#fff;border-bottom:1px solid rgba(255,255,255,0.1);">
+      <h3 id="voice-lightbox-title" style="color:#fff;">เสียงสะท้อนเวทีนานาชาติ</h3>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="ปิดหน้าต่าง" style="color:#fff;">&times;</button>
+    </div>
+    <div class="voice-lightbox-stage">
+      <img id="voice-lightbox-img" src="" alt="" />
+    </div>
+    <div class="voice-lightbox-footer">
+      <div>
+        <strong id="voice-lightbox-name" style="display:block;font-size:1rem;color:#fff;"></strong>
+        <span id="voice-lightbox-role" style="font-size:0.82rem;color:rgba(255,255,255,0.72);"></span>
+      </div>
+      <a class="btn btn-primary btn-sm" id="voice-lightbox-fb-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="voiceFbBtn">อ่านโพสต์ FB ↗</a>
+    </div>
+  </dialog>
+
   <!-- Toast Live Region -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=20261226-seo"></script>
-  <script src="data.js?v=20261226-seo"></script>
-  <script src="backup-manager.js?v=20261226-seo"></script>
-  <script src="i18n.js?v=20261226-hero"></script>
-  <script src="security-analytics.js?v=20261226-final"></script>
-  <script src="app.js?v=20261226-seo"></script>
+  <script src="config.js?v=20261227-3d"></script>
+  <script src="data.js?v=20261227-3d"></script>
+  <script src="backup-manager.js?v=20261227-3d"></script>
+  <script src="i18n.js?v=20261227-3d"></script>
+  <script src="security-analytics.js?v=20261227-3d"></script>
+  <script src="app.js?v=20261227-3d"></script>
 </body>
 </html>

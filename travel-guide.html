@@ -79,39 +79,48 @@
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="icon" type="image/png" href="assets/images/logo-phanatvibes.png" />
-  <link rel="stylesheet" href="styles.css?v=20261226-seo" />
+  <link rel="stylesheet" href="styles.css?v=20261227-3d" />
 </head>
 <body id="travel-guide-page">
   <a class="skip-link" href="#main-content" data-i18n="skipLink">ข้ามไปยังเนื้อหาหลัก</a>
 
-  <!-- Sticky Apple Frosted Header -->
+  <!-- Sticky Apple Frosted Header (Left Brand Drawer) -->
   <header class="site-header" id="site-header">
     <div class="container nav-inner">
-      <a class="brand" id="brand-menu-trigger" href="index.html" aria-label="พนัสนิคม คู่มือท่องเที่ยว — กดเพื่อเลือกหน้าต่างบนมือถือ" aria-expanded="false" aria-controls="primary-nav">
+      <a class="brand" id="brand-menu-trigger" href="index.html" aria-label="พนัสนิคม คู่มือท่องเที่ยว — กดเพื่อเปิดแถบเมนูด้านซ้าย" aria-expanded="false" aria-controls="primary-nav">
         <span class="brand-mark">
           <img src="assets/images/logo-phanatvibes.png" alt="โลโก้โครงการ PhanatVibes พนัสนิคม" width="42" height="42" />
         </span>
         <span class="brand-text">
           <span class="brand-title-row">
             <span class="brand-title" data-i18n="brandTitle">พนัสนิคม</span>
-            <span class="brand-menu-cue" aria-hidden="true">▾</span>
+            <span class="brand-menu-cue" aria-hidden="true">☰ ▾</span>
           </span>
           <span class="brand-sub">Travel Guide • เที่ยวเมืองพนัส</span>
         </span>
       </a>
 
-      <nav aria-label="เมนูคู่มือท่องเที่ยวพนัสนิคม">
+      <nav aria-label="เมนูคู่มือท่องเที่ยวพนัสนิคม (แถบด้านซ้าย)">
         <ul class="nav-links" id="primary-nav">
           <li class="mobile-nav-only mobile-nav-header">
             <span data-i18n="mobileMenuTitle">เลือกหน้าต่าง / เมนูนำทาง</span>
+            <button type="button" class="drawer-close-btn" data-close-nav aria-label="ปิดแถบเมนู">&times;</button>
+          </li>
+          <li class="drawer-section-label" data-i18n="drawerSecSpecial">✦ หน้าพิเศษ &amp; ประสบการณ์ 3D</li>
+          <li>
+            <a href="basketry-3d.html" class="nav-link-3d-featured">
+              <span data-i18n="navBasketry3d">🧺 งานศิลป์จักสาน 3D</span>
+              <span class="nav-badge-3d">NEW 3D</span>
+            </a>
           </li>
           <li><a href="index.html" data-i18n="mediaNavBack">← กลับหน้าหลัก</a></li>
-          <li><a href="#one-day-plan">แพลนเที่ยว 1 วัน</a></li>
-          <li><a href="#how-to-go">การเดินทาง &amp; ของฝาก</a></li>
-          <li><a href="news.html" data-i18n="navNews">ข่าว/บทความ</a></li>
-          <li><a href="media.html" data-i18n="navMedia">คลังภาพ/วิดีโอ ↗</a></li>
+          <li><a href="news.html" data-i18n="navNews">📰 ข่าว/บทความ</a></li>
+          <li><a href="media.html" data-i18n="navMedia">📷 คลังภาพ/วิดีโอ ↗</a></li>
+          <li class="drawer-section-label">✦ คู่มือเที่ยวเมืองพนัส</li>
+          <li><a href="#one-day-plan">🗺️ แพลนเที่ยว 1 วัน</a></li>
+          <li><a href="#how-to-go">🚗 การเดินทาง &amp; ของฝาก</a></li>
           <li class="nav-dropdown" data-nav-dropdown>
-            <button type="button" class="nav-dropdown-trigger" aria-expanded="false" aria-haspopup="true">
+            <button type="button" class="nav-dropdown-trigger" aria-expanded="true" aria-haspopup="true">
               <span data-i18n="navRegisterYouth">ลงทะเบียนนักสื่อสารฯ</span>
               <span class="nav-dropdown-caret" aria-hidden="true">▾</span>
             </button>
@@ -142,6 +151,10 @@
       </nav>
 
       <div class="nav-actions">
+        <a class="nav-3d-quick-pill" href="basketry-3d.html">
+          <span aria-hidden="true">🧺</span>
+          <span data-i18n="navBasketry3dPill">จักสาน 3D</span>
+        </a>
         <div class="lang-switcher" role="group" aria-label="เลือกภาษา / Language / 语言">
           <button type="button" class="lang-btn active" data-lang-switch="th" aria-pressed="true">TH</button>
           <button type="button" class="lang-btn" data-lang-switch="en" aria-pressed="false">EN</button>
@@ -338,6 +351,7 @@
           <h4 class="footer-title" data-i18n="newsFooterNavTitle">หน้าต่างเว็บไซต์</h4>
           <ul class="footer-links">
             <li><a href="index.html" data-i18n="mediaNavBack">← กลับหน้าหลัก พนัสนิคม</a></li>
+            <li><a href="basketry-3d.html" data-i18n="footerBasketry3dLink">🧺 งานศิลป์จักสานพนัสนิคม 3D (Interactive Showcase)</a></li>
             <li><a href="news.html" data-i18n="footerNewsPageLink">📰 ข่าวสาร &amp; บทความ SEED Stories</a></li>
             <li><a href="media.html" data-i18n="navMedia">คลังภาพ/วิดีโอ ↗</a></li>
             <li><a href="index.html#visitor-analytics" data-i18n="footerAnalyticsLink">📊 สถิติการเข้าชมเว็บไซต์ &amp; Export CSV</a></li>
@@ -390,10 +404,10 @@
     </div>
   </footer>
 
-  <script src="config.js?v=20261226-seo"></script>
-  <script src="backup-manager.js?v=20261226-seo"></script>
-  <script src="i18n.js?v=20261226-seo"></script>
-  <script src="security-analytics.js?v=20261226-final"></script>
+  <script src="config.js?v=20261227-3d"></script>
+  <script src="backup-manager.js?v=20261227-3d"></script>
+  <script src="i18n.js?v=20261227-3d"></script>
+  <script src="security-analytics.js?v=20261227-3d"></script>
   <script>
     (function () {
       window.PHANAT_I18N?.init();
@@ -402,7 +416,6 @@
       const brandBtn = document.getElementById("brand-menu-trigger");
       const navList = document.getElementById("primary-nav");
       const backdrop = document.getElementById("nav-backdrop");
-      const mobileMq = window.matchMedia("(max-width: 1080px)");
       const onScroll = () => header?.classList.toggle("scrolled", window.scrollY > 24);
       window.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
@@ -418,19 +431,17 @@
       const toggleMenu = () => setMenuOpen(!navList?.classList.contains("is-open"));
       menuBtn?.addEventListener("click", toggleMenu);
       brandBtn?.addEventListener("click", (e) => {
-        if (mobileMq.matches) {
-          e.preventDefault();
-          toggleMenu();
-        }
+        e.preventDefault();
+        toggleMenu();
+      });
+      navList?.querySelectorAll("[data-close-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => setMenuOpen(false));
       });
       backdrop?.addEventListener("click", () => setMenuOpen(false));
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && navList?.classList.contains("is-open")) setMenuOpen(false);
       });
       navList?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenuOpen(false)));
-      mobileMq.addEventListener?.("change", (ev) => {
-        if (!ev.matches) setMenuOpen(false);
-      });
     })();
   </script>
 </body>
