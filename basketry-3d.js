@@ -1025,17 +1025,17 @@ function init3DStudio() {
   scene.environmentIntensity = 0.72;
 
   const camera = new THREE.PerspectiveCamera(34, container.clientWidth / container.clientHeight, 0.1, 40);
-  camera.position.set(1.85, 0.72, 3.25);
+  camera.position.set(2.15, 0.76, 4.18);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.055;
   controls.enablePan = false;
-  controls.minDistance = 1.05;
-  controls.maxDistance = 5.6;
+  controls.minDistance = 1.15;
+  controls.maxDistance = 6.2;
   controls.autoRotate = true;
   controls.autoRotateSpeed = 1.15;
-  controls.target.set(0, 0.12, 0);
+  controls.target.set(0, 0.2, 0);
 
   // Studio Lights
   const hemi = new THREE.HemisphereLight(0xfff9f0, 0x4a3928, 0.85);
@@ -1133,13 +1133,13 @@ function init3DStudio() {
   function applyCameraPreset(preset) {
     const bag = BAG_CATALOG[activeBagIndex];
     if (preset === "hero") {
-      animateCameraTo([1.85, 0.68, 3.25], [0, 0.1, 0]);
+      animateCameraTo([2.15, 0.76, 4.18], [0, 0.2, 0]);
     } else if (preset === "front") {
-      animateCameraTo([0, 0.16, 3.45], [0, 0.1, 0]);
+      animateCameraTo([0, 0.22, 4.45], [0, 0.2, 0]);
     } else if (preset === "macro") {
       animateCameraTo(bag.macroCam, bag.macroTarget, 820);
     } else if (preset === "top") {
-      animateCameraTo([0.45, 3.05, 1.55], [0, 0.28, 0]);
+      animateCameraTo([0.55, 3.65, 1.95], [0, 0.32, 0]);
     }
   }
 

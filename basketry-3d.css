@@ -26,11 +26,14 @@ body.basketry-3d-page {
 }
 
 body.basketry-3d-page .site-header {
-  background: rgba(242, 239, 232, 0.86);
   border-bottom: 1px solid var(--od-line);
 }
 
-body.basketry-3d-page .site-header.scrolled {
+body.basketry-3d-page .site-header::before {
+  background: rgba(242, 239, 232, 0.88);
+}
+
+body.basketry-3d-page .site-header.scrolled::before {
   background: rgba(242, 239, 232, 0.96);
 }
 
@@ -279,16 +282,16 @@ body.basketry-3d-page .site-header.scrolled {
 /* Optional Side-by-Side Real SACIT / TBHC Photo Overlay Drawer inside Viewport */
 .od-real-compare {
   position: absolute;
+  top: 3.65rem;
   right: 1rem;
-  bottom: 4.9rem;
   z-index: 8;
-  width: min(220px, 46%);
+  width: min(215px, 44%);
   border-radius: 18px;
   overflow: hidden;
-  background: rgba(18, 17, 15, 0.94);
+  background: rgba(18, 17, 15, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36);
-  transform: translateY(10px) scale(0.96);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+  transform: translateY(-8px) scale(0.96);
   opacity: 0;
   pointer-events: none;
   transition: transform 0.3s var(--od-ease), opacity 0.26s ease;
@@ -395,15 +398,25 @@ body.basketry-3d-page .site-header.scrolled {
 }
 
 .od-canvas-shell.theme-dark .od-ctrl-btn:not(.active):not(.is-macro) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.18);
-  color: #f4f1ea;
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f6f3ec;
 }
 
-.od-canvas-shell.theme-dark .od-ctrl-btn.active {
+.od-canvas-shell.theme-dark .od-ctrl-btn.active:not(.is-macro) {
   background: #f4f1ea;
   border-color: #f4f1ea;
   color: #151412;
+}
+
+.od-canvas-shell.theme-dark .od-ctrl-btn.is-macro {
+  background: linear-gradient(135deg, #e24c1b 0%, #c86420 100%);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+}
+
+.od-canvas-shell.theme-dark .od-stage-toolbar span {
+  color: rgba(244, 241, 234, 0.72) !important;
 }
 
 /* ==========================================================================
@@ -1065,8 +1078,9 @@ body.basketry-3d-page .site-header.scrolled {
     height: 390px;
   }
   .od-real-compare {
-    width: 170px;
-    bottom: 6.2rem;
+    width: 165px;
+    top: 3.6rem;
+    right: 0.75rem;
   }
   .od-master-card {
     padding: 1.05rem;
