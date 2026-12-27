@@ -54,7 +54,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="theme-color" content="#1d1d1f" />
-  <link rel="stylesheet" href="styles.css?v=20261227-3d2" />
+  <link rel="stylesheet" href="styles.css?v=20261227-navcat" />
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipLink">ข้ามไปยังเนื้อหาหลัก</a>
@@ -81,18 +81,60 @@
             <span data-i18n="mobileMenuTitle">เลือกหน้าต่าง / เมนูนำทาง</span>
             <button type="button" class="drawer-close-btn" data-close-nav aria-label="ปิดแถบเมนู">&times;</button>
           </li>
-          <li class="drawer-section-label" data-i18n="drawerSecSpecial">✦ หน้าพิเศษ &amp; หัตถศิลป์จักสาน</li>
-          <li>
-            <a href="basketry-3d.html" class="nav-link-3d-featured">
-              <span data-i18n="navBasketry3d">🧺 หัตถศิลป์จักสานพนัสนิคม</span>
-              <span class="nav-badge-3d">GI 2548</span>
-            </a>
+          <li class="drawer-cat-card is-featured">
+            <div class="drawer-cat-head">
+              <span class="drawer-cat-badge"><span class="drawer-cat-dot" aria-hidden="true"></span><span data-i18n="drawerSecSpecial">หน้าพิเศษ &amp; นิทรรศการ</span></span>
+              <span class="drawer-cat-count">4</span>
+            </div>
+            <div class="drawer-cat-items">
+              <a href="basketry-3d.html" class="nav-link-3d-featured">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">🧺</span>
+                  <span data-i18n="navBasketry3d">หัตถศิลป์จักสานพนัสนิคม</span>
+                </span>
+                <span class="nav-badge-3d">GI 2548</span>
+              </a>
+              <a href="index.html">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">🏠</span>
+                  <span data-i18n="mediaNavBack">← กลับหน้าหลัก</span>
+                </span>
+              </a>
+              <a href="media.html">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">📷</span>
+                  <span data-i18n="navMedia">คลังภาพ/วิดีโอ ↗</span>
+                </span>
+              </a>
+              <a href="travel-guide.html">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">🗺️</span>
+                  <span data-i18n="navGuideShort">คู่มือเที่ยว 1 วัน</span>
+                </span>
+              </a>
+            </div>
           </li>
-          <li><a href="index.html" data-i18n="mediaNavBack">← กลับหน้าหลัก</a></li>
-          <li><a href="#featured-story" data-i18n="newsNavFeatured">⭐ ข่าวเด่น</a></li>
-          <li><a href="#news-feed-section" data-i18n="newsNavAll">📰 ข่าว &amp; บทความทั้งหมด</a></li>
-          <li><a href="media.html" data-i18n="navMedia">📷 คลังภาพ/วิดีโอ ↗</a></li>
-          <li><a href="travel-guide.html" data-i18n="navGuideShort">🗺️ คู่มือเที่ยว 1 วัน</a></li>
+
+          <li class="drawer-cat-card is-explore">
+            <div class="drawer-cat-head">
+              <span class="drawer-cat-badge"><span class="drawer-cat-dot" aria-hidden="true"></span><span data-i18n="drawerSecInPage">หัวข้อในหน้านี้</span></span>
+              <span class="drawer-cat-count">2</span>
+            </div>
+            <div class="drawer-cat-items">
+              <a href="#featured-story">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">⭐</span>
+                  <span data-i18n="newsNavFeatured">ข่าวเด่น</span>
+                </span>
+              </a>
+              <a href="#news-feed-section">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">📰</span>
+                  <span data-i18n="newsNavAll">ข่าว &amp; บทความทั้งหมด</span>
+                </span>
+              </a>
+            </div>
+          </li>
           <li class="nav-dropdown" data-nav-dropdown>
             <button type="button" class="nav-dropdown-trigger" aria-expanded="true" aria-haspopup="true">
               <span data-i18n="navRegisterYouth">ลงทะเบียนนักสื่อสารฯ</span>
@@ -326,7 +368,7 @@
 
   <script src="config.js?v=20261227-3d"></script>
   <script src="backup-manager.js?v=20261227-3d"></script>
-  <script src="i18n.js?v=20261227-float"></script>
+  <script src="i18n.js?v=20261227-navcat"></script>
   <script src="security-analytics.js?v=20261227-3d"></script>
   <script src="news.js?v=20261227-3d"></script>
 </body>

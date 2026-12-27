@@ -137,7 +137,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="theme-color" content="#1d1d1f" />
-  <link rel="stylesheet" href="styles.css?v=20261227-3d2" />
+  <link rel="stylesheet" href="styles.css?v=20261227-navcat" />
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipLink">ข้ามไปยังเนื้อหาหลัก</a>
@@ -166,27 +166,99 @@
             <span data-i18n="mobileMenuTitle">เลือกหน้าต่าง / เมนูนำทาง</span>
             <button type="button" class="drawer-close-btn" data-close-nav aria-label="ปิดแถบเมนู">&times;</button>
           </li>
-          <li class="drawer-section-label" data-i18n="drawerSecSpecial">✦ หน้าพิเศษ &amp; หัตถศิลป์จักสาน</li>
-          <li>
-            <a href="basketry-3d.html" class="nav-link-3d-featured">
-              <span data-i18n="navBasketry3d">🧺 หัตถศิลป์จักสานพนัสนิคม</span>
-              <span class="nav-badge-3d">GI 2548</span>
-            </a>
+          <li class="drawer-cat-card is-featured">
+            <div class="drawer-cat-head">
+              <span class="drawer-cat-badge"><span class="drawer-cat-dot" aria-hidden="true"></span><span data-i18n="drawerSecSpecial">หน้าพิเศษ &amp; นิทรรศการ</span></span>
+              <span class="drawer-cat-count">4</span>
+            </div>
+            <div class="drawer-cat-items">
+              <a href="basketry-3d.html" class="nav-link-3d-featured">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">🧺</span>
+                  <span data-i18n="navBasketry3d">หัตถศิลป์จักสานพนัสนิคม</span>
+                </span>
+                <span class="nav-badge-3d">GI 2548</span>
+              </a>
+              <a href="travel-guide.html">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">🗺️</span>
+                  <span data-i18n="navGuideShort">คู่มือเที่ยว 1 วัน</span>
+                </span>
+              </a>
+              <a href="news.html">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">📰</span>
+                  <span data-i18n="navNews">ข่าว/บทความ</span>
+                </span>
+              </a>
+              <a href="media.html" target="_blank" rel="noopener noreferrer">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">📷</span>
+                  <span data-i18n="navMedia">คลังภาพ/วิดีโอ ↗</span>
+                </span>
+              </a>
+            </div>
           </li>
-          <li><a href="news.html" data-i18n="navNews">📰 ข่าว/บทความ SEED Stories</a></li>
-          <li><a href="media.html" target="_blank" rel="noopener noreferrer" data-i18n="navMedia">📷 คลังภาพ/วิดีโอ ↗</a></li>
-          <li><a href="travel-guide.html" data-i18n="navGuideShort">🗺️ คู่มือเที่ยว 1 วัน</a></li>
 
-          <li class="drawer-section-label" data-i18n="drawerSecExplore">✦ สำรวจหน้าแรก พนัสนิคม</li>
-          <li><a href="#top" data-i18n="navHome">🏠 หน้าแรก • ภาพรวม</a></li>
-          <li><a href="#fb-voices-showcase" data-i18n="navVoices">🎙️ เสียงสะท้อนเวทีนานาชาติ (3 ท่าน)</a></li>
-          <li><a href="#youth-reels" data-i18n="navReels">🎬 คลิปเยาวชน</a></li>
-          <li><a href="#interactive-map" data-i18n="navMap">📍 แผนที่ 4 ย่าน</a></li>
-          <li><a href="#districts-explorer" data-i18n="navDistricts">🏮 4 ย่านวัฒนธรรม</a></li>
-          <li><a href="#field-reports" data-i18n="navReports">📋 รายงานลงพื้นที่</a></li>
-          <li><a href="#cultural-quiz" data-i18n="navQuiz">🎯 ทายคำคนพนัส</a></li>
-          <li><a href="#newsletter-connect" data-i18n="navSubscribe">✉️ รับข่าวสาร</a></li>
-          <li><a href="#visitor-analytics" data-i18n="navAnalytics">📊 สถิติการเข้าชมเว็บไซต์</a></li>
+          <li class="drawer-cat-card is-explore">
+            <div class="drawer-cat-head">
+              <span class="drawer-cat-badge"><span class="drawer-cat-dot" aria-hidden="true"></span><span data-i18n="drawerSecExplore">สำรวจเมืองพนัสนิคม</span></span>
+              <span class="drawer-cat-count">4</span>
+            </div>
+            <div class="drawer-cat-items">
+              <a href="#top">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">🏠</span>
+                  <span data-i18n="navHome">หน้าแรก • ภาพรวม</span>
+                </span>
+              </a>
+              <a href="#interactive-map">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">📍</span>
+                  <span data-i18n="navMap">แผนที่ 4 ย่าน</span>
+                </span>
+              </a>
+              <a href="#districts-explorer">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">🏮</span>
+                  <span data-i18n="navDistricts">4 ย่านวัฒนธรรม</span>
+                </span>
+              </a>
+              <a href="#youth-reels">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">🎬</span>
+                  <span data-i18n="navReels">คลิปเยาวชน</span>
+                </span>
+              </a>
+            </div>
+          </li>
+
+          <li class="drawer-cat-card is-data">
+            <div class="drawer-cat-head">
+              <span class="drawer-cat-badge"><span class="drawer-cat-dot" aria-hidden="true"></span><span data-i18n="drawerSecData">ข้อมูลพื้นที่ &amp; สถิติ</span></span>
+              <span class="drawer-cat-count">3</span>
+            </div>
+            <div class="drawer-cat-items">
+              <a href="#field-reports">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">📋</span>
+                  <span data-i18n="navReports">รายงานลงพื้นที่</span>
+                </span>
+              </a>
+              <a href="#newsletter-connect">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">✉️</span>
+                  <span data-i18n="navSubscribe">รับข่าวสาร</span>
+                </span>
+              </a>
+              <a href="#visitor-analytics">
+                <span class="drawer-link-left">
+                  <span class="drawer-item-icon" aria-hidden="true">📊</span>
+                  <span data-i18n="navAnalytics">สถิติการเข้าชมเว็บไซต์</span>
+                </span>
+              </a>
+            </div>
+          </li>
 
           <li class="nav-dropdown" data-nav-dropdown>
             <button type="button" class="nav-dropdown-trigger" aria-expanded="true" aria-haspopup="true">
@@ -1327,7 +1399,7 @@
   <script src="config.js?v=20261227-3d"></script>
   <script src="data.js?v=20261227-3d"></script>
   <script src="backup-manager.js?v=20261227-3d"></script>
-  <script src="i18n.js?v=20261227-float"></script>
+  <script src="i18n.js?v=20261227-navcat"></script>
   <script src="security-analytics.js?v=20261227-3d"></script>
   <script src="app.js?v=20261227-3d"></script>
 </body>
