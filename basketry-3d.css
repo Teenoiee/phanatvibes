@@ -1,1091 +1,1299 @@
 /* ==========================================================================
-   PhanatVibes — 3D Basketry Art Showcase (Odama.io-Inspired Kinetic Craft UI)
+   PhanatVibes — Apple Watch Series 12-Inspired Luxury Real-Photo 3D Showcase
+   Pure Obsidian (#000000) -> Charcoal (#101010) -> Pearl Light (#f5f5f7 / #fff)
    ========================================================================== */
 
 :root {
-  --od-bg: #f2efe8;
-  --od-surface: #ffffff;
-  --od-ink: #151412;
-  --od-muted: #5f5b53;
-  --od-line: rgba(21, 20, 18, 0.11);
-  --od-accent: #e24c1b;
-  --od-accent-soft: rgba(226, 76, 27, 0.12);
-  --od-gold: #c68b3c;
-  --od-mono: "JetBrains Mono", "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --od-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ap-black: #000000;
+  --ap-elevated: #101010;
+  --ap-card-dark: #161617;
+  --ap-glass: rgba(34, 34, 37, 0.78);
+  --ap-glass-border: rgba(255, 255, 255, 0.14);
+  --ap-text-light: #f5f5f7;
+  --ap-muted-dark: #86868b;
+  --ap-pearl: #f5f5f7;
+  --ap-ink: #1d1d1f;
+  --ap-muted-light: #6e6e73;
+  --ap-gold: #d6ad5c;
+  --ap-gold-glow: #f5d488;
+  --ap-blue: #0071e3;
+  --ap-green: #30d158;
+  --ap-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body.basketry-3d-page {
-  background-color: var(--od-bg);
-  background-image:
-    linear-gradient(to right, rgba(21, 20, 18, 0.042) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(21, 20, 18, 0.042) 1px, transparent 1px);
-  background-size: 32px 32px;
-  color: var(--od-ink);
+  background: var(--ap-black);
+  color: var(--ap-text-light);
   overflow-x: clip;
 }
 
+/* Dark Apple Frosted Glass Header on Basketry Page */
 body.basketry-3d-page .site-header {
-  border-bottom: 1px solid var(--od-line);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 body.basketry-3d-page .site-header::before {
-  background: rgba(242, 239, 232, 0.88);
+  background: rgba(16, 16, 18, 0.78);
 }
 
 body.basketry-3d-page .site-header.scrolled::before {
-  background: rgba(242, 239, 232, 0.96);
+  background: rgba(16, 16, 18, 0.94);
 }
 
-/* Odama-style Compact Kinetic Preloader Banner (Non-blocking corner HUD) */
-.od-loader-hud {
-  position: fixed;
-  right: 1.15rem;
-  bottom: 1.15rem;
-  z-index: 95;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.48rem 0.85rem;
-  border-radius: 999px;
-  background: rgba(21, 20, 18, 0.92);
-  color: #f6f3ec;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-family: var(--od-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
-  transition: opacity 0.45s var(--od-ease), transform 0.45s var(--od-ease);
+body.basketry-3d-page .brand {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 
-.od-loader-hud.is-done {
-  opacity: 0;
-  transform: translateY(14px);
-  pointer-events: none;
+body.basketry-3d-page .brand:hover,
+body.basketry-3d-page .brand.is-menu-open {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(214, 173, 92, 0.55);
 }
 
-.od-loader-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--od-accent);
-  box-shadow: 0 0 0 3px rgba(226, 76, 27, 0.28);
+body.basketry-3d-page .brand-title {
+  color: #ffffff;
+}
+
+body.basketry-3d-page .brand-sub {
+  color: rgba(245, 245, 247, 0.65);
+}
+
+body.basketry-3d-page .brand-menu-cue {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+body.basketry-3d-page .lang-switcher {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+body.basketry-3d-page .lang-btn {
+  color: rgba(245, 245, 247, 0.72);
+}
+
+body.basketry-3d-page .lang-btn.active {
+  background: #ffffff;
+  color: #000000;
+}
+
+body.basketry-3d-page .media-back-desktop-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+body.basketry-3d-page .media-back-desktop-btn:hover {
+  background: #ffffff;
+  color: #000000;
+}
+
+body.basketry-3d-page .menu-toggle {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
 }
 
 /* ==========================================================================
-   1. Hero + Interactive Ultra-HD 3D Studio Stage
+   1. Flagship Obsidian Hero (Apple Watch Series 12 Cadence)
    ========================================================================== */
-.od-hero {
+.ap-hero {
   position: relative;
-  padding-top: calc(var(--nav-h) + 1.6rem);
+  min-height: min(92vh, 860px);
+  padding-top: calc(var(--nav-h) + 2.4rem);
   padding-bottom: 3rem;
+  background:
+    radial-gradient(ellipse 64% 48% at 50% 42%, rgba(214, 173, 92, 0.16) 0%, rgba(214, 173, 92, 0.03) 45%, #000000 76%),
+    #000000;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
 }
 
-.od-hero-top {
+.ap-hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.35rem;
+}
+
+.ap-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ap-gold-glow);
+}
+
+.ap-hero-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ap-gold);
+  box-shadow: 0 0 12px rgba(214, 173, 92, 0.85);
+}
+
+.ap-hero h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.45rem, 5.4vw, 4.65rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+  max-width: 18ch;
+}
+
+.ap-metallic-text {
+  background: linear-gradient(120deg, #fff6df 0%, #e7be6a 46%, #b9822c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ap-hero-sub {
+  margin: 0;
+  font-size: clamp(1rem, 1.45vw, 1.24rem);
+  line-height: 1.62;
+  color: var(--ap-muted-dark);
+  max-width: 58ch;
+}
+
+.ap-hero-sub strong {
+  color: var(--ap-text-light);
+  font-weight: 600;
+}
+
+/* Floating Real-Photo Hero Showcase with True 3D Perspective Tilt */
+.ap-hero-stage {
+  position: relative;
+  width: min(860px, 100%);
+  margin-top: 0.4rem;
+  perspective: 1400px;
+}
+
+.ap-hero-tilt-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 460px;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  gap: 1.5rem 2.2rem;
-  align-items: end;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--od-line);
-  margin-bottom: 1.5rem;
+  place-items: center;
+  transform-style: preserve-3d;
+  transition: transform 0.22s ease-out;
+  will-change: transform;
 }
 
-.od-kicker-row {
+.ap-hero-tilt-card img {
+  max-width: 92%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 36px 70px rgba(214, 173, 92, 0.2));
+  transform: translateZ(26px);
+  animation: apHeroBreath 8s ease-in-out infinite;
+  user-select: none;
+}
+
+@keyframes apHeroBreath {
+  0%, 100% { transform: translateZ(26px) scale(1); }
+  50% { transform: translateZ(34px) scale(1.028); }
+}
+
+.ap-hero-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.ap-btn-blue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.78rem 1.55rem;
+  border-radius: 999px;
+  background: var(--ap-blue);
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s var(--ap-ease), box-shadow 0.2s;
+}
+
+.ap-btn-blue:hover {
+  background: #0077ed;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 113, 227, 0.38);
+}
+
+.ap-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.76rem 1.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s var(--ap-ease);
+}
+
+.ap-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.42);
+  transform: translateY(-2px);
+}
+
+.ap-hero-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.6rem;
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--ap-muted-dark);
+}
+
+/* ==========================================================================
+   2. Apple Watch "มาดูกันใกล้ๆ" — Interactive Real-Photo 3D Product Viewer
+   ========================================================================== */
+.ap-section-dark {
+  background: var(--ap-black);
+  padding-block: clamp(3.6rem, 6.5vw, 5.8rem);
+}
+
+.ap-section-elevated {
+  background: var(--ap-elevated);
+  padding-block: clamp(3.6rem, 6.5vw, 5.8rem);
+}
+
+.ap-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-bottom: 2.2rem;
+}
+
+.ap-section-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 3.6vw, 3.2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.ap-section-lead {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.62;
+  color: var(--ap-muted-dark);
+  max-width: 48ch;
+}
+
+/* Pure Black Cinema Product Viewer Stage */
+.ap-viewer-shell {
+  position: relative;
+  border-radius: 32px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 64% 50%, rgba(214, 173, 92, 0.12) 0%, rgba(0, 0, 0, 0) 56%),
+    #000000;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  min-height: 620px;
+  display: grid;
+  grid-template-columns: minmax(310px, 390px) minmax(0, 1fr);
+  align-items: center;
+  padding: 2rem;
+  gap: 1.5rem;
+  box-shadow: 0 36px 90px rgba(0, 0, 0, 0.7);
+}
+
+/* Left Vertical Frosted "+" Pill Stack (Exact Apple Watch Series 12 Pattern) */
+.ap-viewer-controls {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+}
+
+.ap-stepper-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.ap-circle-arrow {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(42, 42, 46, 0.8);
+  backdrop-filter: blur(16px);
+  color: #f5f5f7;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.18s, border-color 0.18s;
+}
+
+.ap-circle-arrow:hover {
+  background: rgba(74, 74, 80, 0.95);
+  border-color: rgba(255, 255, 255, 0.34);
+  transform: scale(1.06);
+}
+
+.ap-pill-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.58rem;
+  width: 100%;
+}
+
+.ap-feature-pill {
+  width: auto;
+  max-width: 100%;
+  border-radius: 26px;
+  background: var(--ap-glass);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid var(--ap-glass-border);
+  color: var(--ap-text-light);
+  text-align: left;
+  overflow: hidden;
+  transition: background 0.32s var(--ap-ease), border-color 0.25s, width 0.32s var(--ap-ease), box-shadow 0.32s;
+}
+
+.ap-feature-pill.is-expanded {
+  width: 100%;
+  background: rgba(34, 34, 37, 0.92);
+  border-color: rgba(214, 173, 92, 0.42);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+}
+
+.ap-pill-trigger {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #f5f5f7;
+  padding: 0.72rem 1.08rem 0.72rem 0.82rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ap-pill-plus {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.92rem;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: transform 0.28s var(--ap-ease), background 0.2s, border-color 0.2s;
+}
+
+.ap-feature-pill.is-expanded .ap-pill-plus {
+  transform: rotate(45deg);
+  background: var(--ap-gold);
+  border-color: var(--ap-gold);
+  color: #000000;
+}
+
+.ap-pill-body {
+  display: none;
+  padding: 0 1.1rem 1.05rem;
+  font-size: 0.85rem;
+  line-height: 1.62;
+  color: #c7c7cc;
+}
+
+.ap-feature-pill.is-expanded .ap-pill-body {
+  display: block;
+  animation: apFadeSlide 0.32s var(--ap-ease);
+}
+
+@keyframes apFadeSlide {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ap-pill-body strong {
+  color: #ffffff;
+}
+
+/* Circular Swatch Dots inside Expanded Bag Switcher Card */
+.ap-swatch-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.55rem;
-  margin-bottom: 0.85rem;
+  margin-top: 0.82rem;
 }
 
-.od-mono-pill {
+.ap-swatch-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 2px;
+  background: transparent;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: transform 0.2s var(--ap-ease), border-color 0.2s;
+}
+
+.ap-swatch-btn:hover {
+  transform: scale(1.12);
+}
+
+.ap-swatch-btn.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(214, 173, 92, 0.55);
+}
+
+.ap-swatch-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.35), inset 0 -2px 5px rgba(0, 0, 0, 0.5);
+}
+
+.ap-swatch-caption {
+  margin-top: 0.55rem;
+  font-size: 0.78rem;
+  color: var(--ap-gold-glow);
+  font-weight: 600;
+}
+
+/* Right Stage: Real Photograph with Spatial 3D Tilt + Dynamic Light Glint + 4K Optical Loupe */
+.ap-photo-stage-wrap {
+  position: relative;
+  width: 100%;
+  height: 550px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+}
+
+.ap-stage-top-tools {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ap-stage-chip-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.28rem 0.72rem;
+  gap: 0.36rem;
+  padding: 0.42rem 0.85rem;
   border-radius: 999px;
-  background: var(--od-ink);
-  color: #ffffff;
-  font-family: var(--od-mono);
-  font-size: 0.72rem;
+  background: rgba(42, 42, 46, 0.82);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f5f5f7;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.ap-stage-chip-btn:hover {
+  background: rgba(74, 74, 80, 0.92);
+}
+
+.ap-stage-chip-btn.active {
+  background: var(--ap-gold);
+  border-color: var(--ap-gold);
+  color: #000000;
+}
+
+.ap-real-3d-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transition: transform 0.35s var(--ap-ease);
+  overflow: hidden;
+  border-radius: 22px;
+  cursor: grab;
+}
+
+.ap-real-3d-frame.loupe-active {
+  cursor: crosshair;
+}
+
+.ap-real-3d-frame img {
+  max-width: 92%;
+  max-height: 92%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.65s var(--ap-ease), opacity 0.35s ease;
+  filter: drop-shadow(0 28px 54px rgba(0, 0, 0, 0.85));
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Specular Studio Glint Sweeping Over Real Photograph on 3D Tilt */
+.ap-glint-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle 280px at var(--mx, 50%) var(--my, 50%), rgba(255, 232, 178, 0.14), transparent 72%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ap-real-3d-frame:hover .ap-glint-layer {
+  opacity: 1;
+}
+
+/* Real 4K Optical Magnifier Loupe */
+.ap-loupe-lens {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(245, 212, 136, 0.88);
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.78),
+    inset 0 0 24px rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+  background-color: #000000;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  transition: opacity 0.18s ease, transform 0.18s var(--ap-ease);
+  z-index: 12;
+}
+
+.ap-loupe-lens.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.ap-stage-bottom-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 16px;
+  background: rgba(24, 24, 27, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.8rem;
+  color: rgba(245, 245, 247, 0.88);
+}
+
+.ap-stage-bottom-caption strong {
+  color: var(--ap-gold-glow);
+}
+
+/* ==========================================================================
+   3. Apple Watch "ไฮไลต์เด่น" Horizontal Feature Cards Carousel
+   ========================================================================== */
+.ap-highlights-track {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none;
+}
+
+.ap-highlights-track::-webkit-scrollbar {
+  display: none;
+}
+
+.ap-hl-card {
+  flex: 0 0 min(84vw, 860px);
+  scroll-snap-align: center;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 500px;
+}
+
+.ap-hl-copy {
+  padding: 2rem 2.2rem 1.2rem;
+  text-align: center;
+  max-width: 62ch;
+  margin-inline: auto;
+}
+
+.ap-hl-eyebrow {
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  color: var(--ap-gold);
+  margin-bottom: 0.4rem;
 }
 
-.od-mono-pill.is-accent {
-  background: var(--od-accent);
+.ap-hl-copy h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 2.3vw, 1.95rem);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.24;
 }
 
-.od-mono-pill.is-outline {
-  background: rgba(255, 255, 255, 0.72);
-  color: var(--od-ink);
-  border: 1px solid var(--od-line);
+.ap-hl-copy p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--ap-muted-dark);
 }
 
-.od-hero h1 {
+.ap-hl-copy p strong {
+  color: #f5f5f7;
+}
+
+.ap-hl-media {
+  position: relative;
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.4rem 1.4rem;
+}
+
+.ap-hl-media img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 16px;
+}
+
+.ap-hl-media.is-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Apple Frosted Bottom Pagination Pill + Play/Pause Circle */
+.ap-hl-controls {
+  margin-top: 1.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.ap-hl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 999px;
+  background: rgba(42, 42, 46, 0.78);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ap-hl-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.36);
+  cursor: pointer;
+  transition: width 0.35s var(--ap-ease), background 0.25s;
+}
+
+.ap-hl-dot.active {
+  width: 34px;
+  background: #ffffff;
+}
+
+.ap-hl-play-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(42, 42, 46, 0.78);
+  backdrop-filter: blur(18px);
+  color: #ffffff;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.ap-hl-play-btn:hover {
+  background: rgba(74, 74, 80, 0.94);
+  transform: scale(1.06);
+}
+
+/* ==========================================================================
+   4. Apple Watch "Upgrade Bento" Cadence — Master Komkrit & TBHC 1978
+   ========================================================================== */
+.ap-section-pearl {
+  background: var(--ap-pearl);
+  color: var(--ap-ink);
+  padding-block: clamp(3.6rem, 6.5vw, 5.8rem);
+}
+
+.ap-bento-frame {
+  border-radius: 32px;
+  background: #000000;
+  color: #f5f5f7;
+  padding: clamp(1.6rem, 3.6vw, 3.1rem);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.14);
+}
+
+.ap-bento-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1.5rem 2.4rem;
+  align-items: end;
+  margin-bottom: 2rem;
+}
+
+.ap-bento-head h2 {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(2.1rem, 4.2vw, 3.65rem);
+  font-size: clamp(1.8rem, 3.4vw, 2.95rem);
   font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-  color: var(--od-ink);
+  letter-spacing: -0.03em;
+  line-height: 1.16;
+  color: #ffffff;
 }
 
-.od-accent-word {
-  color: var(--od-accent);
+.ap-bento-head p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.68;
+  color: var(--ap-muted-dark);
 }
 
-.od-hero-side-copy {
+.ap-bento-head p strong {
+  color: #f5f5f7;
+}
+
+.ap-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ap-bento-tile {
+  border-radius: 24px;
+  background: var(--ap-card-dark);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 1.45rem;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 0.85rem;
 }
 
-.od-hero-lead {
+.ap-bento-tile.is-portrait {
+  grid-row: span 2;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  min-height: 430px;
+}
+
+.ap-bento-tile.is-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+}
+
+.ap-portrait-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 2.2rem 1.35rem 1.25rem;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.84) 55%, rgba(0, 0, 0, 0.95) 100%);
+}
+
+.ap-portrait-overlay strong {
+  display: block;
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.ap-portrait-overlay span {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--ap-gold-glow);
+  margin-top: 0.16rem;
+}
+
+.ap-bento-tile.is-quote {
+  grid-column: span 2;
+  background: linear-gradient(135deg, #1a1917 0%, #141416 100%);
+  border-color: rgba(214, 173, 92, 0.24);
+}
+
+.ap-bento-quote {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.06rem, 1.75vw, 1.36rem);
+  font-weight: 600;
+  line-height: 1.62;
+  color: #ffffff;
+}
+
+.ap-bento-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ap-muted-dark);
+}
+
+.ap-bento-big {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.2vw, 2.85rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--ap-gold-glow);
+}
+
+.ap-bento-big.is-green {
+  color: var(--ap-green);
+}
+
+.ap-bento-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.58;
+  color: #a1a1a6;
+}
+
+.ap-bento-desc strong {
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   5. Complete Real-Photo Masterpiece Archive (ALL 15 SACIT + ALL 211 TBHC!)
+   ========================================================================== */
+.ap-archive-section {
+  background: #ffffff;
+  color: var(--ap-ink);
+  padding-block: clamp(3.6rem, 6.5vw, 5.8rem);
+}
+
+.ap-archive-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-bottom: 1.6rem;
+}
+
+.ap-archive-head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 3.4vw, 2.95rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.16;
+  color: var(--ap-ink);
+}
+
+.ap-archive-head p {
   margin: 0;
   font-size: 0.96rem;
-  line-height: 1.72;
-  color: var(--od-muted);
+  line-height: 1.64;
+  color: var(--ap-muted-light);
+  max-width: 52ch;
 }
 
-.od-telemetry-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.55rem;
-}
-
-.od-tele-box {
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid var(--od-line);
-  border-radius: 14px;
-  padding: 0.62rem 0.72rem;
-}
-
-.od-tele-box strong {
-  display: block;
-  font-family: var(--od-mono);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--od-ink);
-  line-height: 1.15;
-}
-
-.od-tele-box span {
-  display: block;
-  margin-top: 0.16rem;
-  font-size: 0.7rem;
-  color: var(--od-muted);
-  line-height: 1.3;
-}
-
-/* Main Split: Left Ultra-HD 3D Canvas Stage | Right Odama [01]-[05] Bag Selector */
-.od-studio-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.88fr);
-  gap: 1.35rem;
-  align-items: start;
-}
-
-.od-canvas-shell {
-  position: sticky;
-  top: calc(var(--nav-h) + 1rem);
-  border-radius: 28px;
-  overflow: hidden;
-  border: 1px solid rgba(21, 20, 18, 0.14);
-  background:
-    radial-gradient(circle at 50% 34%, #ffffff 0%, #ede6d9 58%, #dfd5c3 100%);
-  box-shadow: 0 28px 70px rgba(21, 20, 18, 0.12);
-  transition: background 0.55s var(--od-ease), border-color 0.4s;
-}
-
-.od-canvas-shell.theme-dark {
-  background:
-    radial-gradient(circle at 50% 34%, #2b2723 0%, #151412 62%, #0c0b0a 100%);
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
-.od-canvas-shell.theme-gold {
-  background:
-    radial-gradient(circle at 50% 32%, #fff8ea 0%, #f1dfb8 56%, #d9b578 100%);
-  border-color: rgba(198, 139, 60, 0.42);
-}
-
-.od-stage-hud-top {
-  position: absolute;
-  inset: 0.95rem 0.95rem auto 0.95rem;
-  z-index: 6;
+.ap-archive-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  pointer-events: none;
-}
-
-.od-hud-chip {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  padding: 0.34rem 0.76rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(21, 20, 18, 0.12);
-  font-family: var(--od-mono);
-  font-size: 0.71rem;
-  font-weight: 700;
-  color: var(--od-ink);
-}
-
-.od-canvas-shell.theme-dark .od-hud-chip {
-  background: rgba(24, 23, 21, 0.84);
-  border-color: rgba(255, 255, 255, 0.16);
-  color: #f4f1ea;
-}
-
-.od-hud-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--od-accent);
-  animation: odPulse 1.8s infinite;
-}
-
-@keyframes odPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.8); }
-}
-
-.od-viewport {
-  position: relative;
-  width: 100%;
-  height: clamp(430px, 60vh, 610px);
-  cursor: grab;
-  touch-action: pan-y;
-}
-
-.od-viewport:active {
-  cursor: grabbing;
-}
-
-.od-viewport canvas {
-  width: 100% !important;
-  height: 100% !important;
-  display: block;
-}
-
-/* Optional Side-by-Side Real SACIT / TBHC Photo Overlay Drawer inside Viewport */
-.od-real-compare {
-  position: absolute;
-  top: 3.65rem;
-  right: 1rem;
-  z-index: 8;
-  width: min(215px, 44%);
-  border-radius: 18px;
-  overflow: hidden;
-  background: rgba(18, 17, 15, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
-  transform: translateY(-8px) scale(0.96);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 0.3s var(--od-ease), opacity 0.26s ease;
-}
-
-.od-real-compare.is-open {
-  transform: translateY(0) scale(1);
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.od-real-compare img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  display: block;
-  background: #0d0d0d;
-}
-
-.od-real-compare-cap {
-  padding: 0.55rem 0.7rem 0.65rem;
-  color: #f4f1ea;
-  font-size: 0.72rem;
-  line-height: 1.38;
-}
-
-.od-real-compare-cap strong {
-  display: block;
-  color: #f6c470;
-  font-size: 0.74rem;
-  margin-bottom: 0.14rem;
-}
-
-/* Bottom Controls Toolbar on 3D Canvas */
-.od-stage-toolbar {
-  position: relative;
-  z-index: 6;
-  padding: 0.78rem 0.95rem 0.9rem;
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-top: 1px solid var(--od-line);
-  display: flex;
-  flex-direction: column;
-  gap: 0.58rem;
-}
-
-.od-canvas-shell.theme-dark .od-stage-toolbar {
-  background: rgba(20, 19, 17, 0.88);
-  border-top-color: rgba(255, 255, 255, 0.12);
-}
-
-.od-tool-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.42rem;
-}
-
-.od-tool-group {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.36rem;
-}
-
-.od-ctrl-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.32rem;
-  padding: 0.38rem 0.72rem;
-  border-radius: 999px;
-  border: 1px solid rgba(21, 20, 18, 0.15);
-  background: #ffffff;
-  color: var(--od-ink);
-  font-family: inherit;
-  font-size: 0.76rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.18s;
-}
-
-.od-ctrl-btn:hover {
-  border-color: var(--od-ink);
-  transform: translateY(-1px);
-}
-
-.od-ctrl-btn.active {
-  background: var(--od-ink);
-  border-color: var(--od-ink);
-  color: #ffffff;
-}
-
-.od-ctrl-btn.is-macro {
-  background: linear-gradient(135deg, var(--od-accent) 0%, #c86420 100%);
-  border-color: transparent;
-  color: #ffffff;
-}
-
-.od-ctrl-btn.is-macro:hover {
-  filter: brightness(1.08);
-}
-
-.od-canvas-shell.theme-dark .od-ctrl-btn:not(.active):not(.is-macro) {
-  background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.22);
-  color: #f6f3ec;
-}
-
-.od-canvas-shell.theme-dark .od-ctrl-btn.active:not(.is-macro) {
-  background: #f4f1ea;
-  border-color: #f4f1ea;
-  color: #151412;
-}
-
-.od-canvas-shell.theme-dark .od-ctrl-btn.is-macro {
-  background: linear-gradient(135deg, #e24c1b 0%, #c86420 100%);
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #ffffff;
-}
-
-.od-canvas-shell.theme-dark .od-stage-toolbar span {
-  color: rgba(244, 241, 234, 0.72) !important;
-}
-
-/* ==========================================================================
-   Right Column: Odama Services-Style [01]-[05] Bag & Pattern Switcher
-   ========================================================================== */
-.od-selector-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.od-bag-list {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--od-line);
-}
-
-.od-bag-row {
-  position: relative;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  border-bottom: 1px solid var(--od-line);
-  background: transparent;
-  padding: 0.95rem 0.9rem;
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.72rem;
-  cursor: pointer;
-  overflow: hidden;
-  font-family: inherit;
-  transition: padding-left 0.28s var(--od-ease), color 0.2s;
-}
-
-/* Odama signature sweeping orange/terracotta ASCII weave noise highlight band */
-.od-bag-row::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(226, 76, 27, 0.15) 0%, rgba(226, 76, 27, 0.06) 65%, transparent 100%);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.36s var(--od-ease);
-  z-index: 0;
-}
-
-.od-bag-row::after {
-  content: "/\\*\\#/\\*\\#/\\*\\#/\\*\\#";
-  position: absolute;
-  right: 0.75rem;
-  top: 50%;
-  transform: translateY(-50%);
-  font-family: var(--od-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.18em;
-  color: rgba(226, 76, 27, 0.24);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.28s ease;
-  z-index: 0;
-}
-
-.od-bag-row:hover::before,
-.od-bag-row.active::before {
-  transform: scaleX(1);
-}
-
-.od-bag-row.active::after {
-  opacity: 1;
-}
-
-.od-bag-row.active {
-  padding-left: 1.15rem;
-  border-bottom-color: rgba(226, 76, 27, 0.45);
-}
-
-.od-bag-row > * {
-  position: relative;
-  z-index: 1;
-}
-
-.od-bag-idx {
-  font-family: var(--od-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--od-muted);
-}
-
-.od-bag-row.active .od-bag-idx {
-  color: var(--od-accent);
-}
-
-.od-bag-name {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: 1.02rem;
-  font-weight: 700;
-  color: var(--od-ink);
-  line-height: 1.28;
-}
-
-.od-bag-sub {
-  display: block;
-  margin-top: 0.15rem;
-  font-size: 0.76rem;
-  color: var(--od-muted);
-}
-
-.od-bag-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1.5px solid var(--od-line);
-  transition: background 0.22s, border-color 0.22s, transform 0.22s;
-}
-
-.od-bag-row.active .od-bag-dot {
-  background: var(--od-accent);
-  border-color: var(--od-accent);
-  transform: scale(1.22);
-}
-
-/* Active Bag Spec Card */
-.od-spec-card {
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+  padding: 0.85rem 1rem;
   border-radius: 22px;
-  background: #ffffff;
-  border: 1px solid var(--od-line);
-  padding: 1.2rem 1.25rem;
-  box-shadow: 0 14px 36px rgba(21, 20, 18, 0.05);
+  background: var(--ap-pearl);
+  border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
-.od-spec-head {
+.ap-filter-pills {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  margin-bottom: 0.55rem;
-}
-
-.od-spec-tag {
-  font-family: var(--od-mono);
-  font-size: 0.71rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: var(--od-accent);
-  text-transform: uppercase;
-}
-
-.od-spec-title {
-  margin: 0 0 0.45rem;
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--od-ink);
-  line-height: 1.28;
-}
-
-.od-spec-desc {
-  margin: 0 0 0.95rem;
-  font-size: 0.88rem;
-  line-height: 1.66;
-  color: var(--od-muted);
-}
-
-.od-spec-metrics {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
-}
-
-.od-spec-metric {
-  padding: 0.6rem 0.72rem;
-  border-radius: 12px;
-  background: #f7f4ee;
-  border: 1px solid rgba(21, 20, 18, 0.07);
-}
-
-.od-spec-metric small {
-  display: block;
-  font-family: var(--od-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--od-muted);
-}
-
-.od-spec-metric strong {
-  display: block;
-  margin-top: 0.14rem;
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--od-ink);
-}
-
-/* ==========================================================================
-   2. Kinetic Marquee Strip (Odama Ticker)
-   ========================================================================== */
-.od-ticker-band {
-  border-block: 1px solid var(--od-line);
-  background: var(--od-ink);
-  color: #f4f1ea;
-  overflow: hidden;
-  padding-block: 0.72rem;
-}
-
-.od-ticker-track {
-  display: flex;
-  width: max-content;
-  gap: 2rem;
-  font-family: var(--od-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  animation: odMarquee 30s linear infinite;
-}
-
-.od-ticker-track span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  white-space: nowrap;
-}
-
-.od-ticker-star {
-  color: var(--od-accent);
-}
-
-@keyframes odMarquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-/* ==========================================================================
-   3. Odama Asymmetric Editorial Sections + Animated Halftone Craft Cards
-   ========================================================================== */
-.od-section {
-  padding-block: clamp(3.2rem, 6vw, 5rem);
-  border-bottom: 1px solid var(--od-line);
-}
-
-.od-editorial-split {
-  display: grid;
-  grid-template-columns: minmax(0, 0.34fr) minmax(0, 1fr);
-  gap: 1.4rem 2.6rem;
-  align-items: start;
-}
-
-.od-side-label {
-  font-family: var(--od-mono);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--od-muted);
-  display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 0.45rem;
-  padding-top: 0.35rem;
 }
 
-.od-side-label::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--od-accent);
-  flex-shrink: 0;
+.ap-filter-pill {
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  color: var(--ap-ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
 }
 
-.od-statement-h2 {
-  margin: 0 0 1rem;
-  font-family: var(--font-serif);
-  font-size: clamp(1.55rem, 3vw, 2.45rem);
-  font-weight: 700;
-  line-height: 1.24;
-  letter-spacing: -0.025em;
-  color: var(--od-ink);
+.ap-filter-pill:hover {
+  border-color: var(--ap-ink);
 }
 
-.od-body-p {
-  margin: 0 0 1rem;
-  font-size: 0.98rem;
-  line-height: 1.78;
-  color: #36332e;
+.ap-filter-pill.active {
+  background: var(--ap-ink);
+  border-color: var(--ap-ink);
+  color: #ffffff;
 }
 
-/* 4-Card Kinetic Generative Canvas Process Grid (Odama Our Value Style) */
-.od-craft-grid {
+.ap-archive-count {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ap-muted-light);
+}
+
+.ap-archive-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 2rem;
-}
-
-.od-craft-card {
-  display: flex;
-  flex-direction: column;
-  border-radius: 22px;
-  background: #ffffff;
-  border: 1px solid var(--od-line);
-  overflow: hidden;
-  box-shadow: 0 10px 28px rgba(21, 20, 18, 0.045);
-  transition: transform 0.32s var(--od-ease), box-shadow 0.32s var(--od-ease), border-color 0.25s;
-}
-
-.od-craft-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 22px 46px rgba(21, 20, 18, 0.1);
-  border-color: rgba(226, 76, 27, 0.42);
-}
-
-.od-craft-card-head {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.85rem 1rem 0.72rem;
-  border-bottom: 1px solid rgba(21, 20, 18, 0.07);
-}
-
-.od-craft-num {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: var(--od-ink);
-  color: #ffffff;
-  font-family: var(--od-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  display: inline-grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.od-craft-card-head h3 {
-  margin: 0;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--od-ink);
-  line-height: 1.25;
-}
-
-.od-craft-canvas-box {
-  position: relative;
-  height: 146px;
-  background: #f7f4ee;
-  border-bottom: 1px solid rgba(21, 20, 18, 0.06);
-}
-
-.od-craft-canvas-box canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.od-craft-card-body {
-  padding: 0.95rem 1rem 1.1rem;
-  font-size: 0.84rem;
-  line-height: 1.62;
-  color: var(--od-muted);
-  flex: 1;
-}
-
-/* ==========================================================================
-   4. Master Komkrit Borriboon Profile & Odama Blur-to-Sharp Quote Reveal
-   ========================================================================== */
-.od-master-card {
-  display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-  gap: 1.6rem;
-  align-items: stretch;
-  border-radius: 28px;
-  background: #151412;
-  color: #f4f1ea;
-  padding: 1.5rem;
-  box-shadow: 0 26px 64px rgba(21, 20, 18, 0.22);
-}
-
-.od-master-photo-wrap {
-  position: relative;
-  border-radius: 20px;
-  overflow: hidden;
-  background: #23201c;
-  min-height: 360px;
-}
-
-.od-master-photo-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
-  display: block;
-}
-
-.od-master-badge {
-  position: absolute;
-  left: 0.85rem;
-  bottom: 0.85rem;
-  right: 0.85rem;
-  padding: 0.62rem 0.85rem;
-  border-radius: 14px;
-  background: rgba(18, 17, 15, 0.84);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 0.78rem;
-  line-height: 1.4;
-}
-
-.od-master-badge strong {
-  display: block;
-  color: #f6c470;
-  font-size: 0.86rem;
-}
-
-.od-master-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1.1rem;
-  padding: 0.35rem 0.25rem;
-}
-
-/* Odama Blur-to-Sharp Typewriter Quote */
-.od-quote-box {
-  padding: 1.15rem 1.25rem;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-}
-
-.od-blur-quote {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(1.06rem, 1.8vw, 1.34rem);
-  font-weight: 600;
-  line-height: 1.65;
-  color: #ffffff;
-}
-
-.od-blur-word {
-  display: inline-block;
-  filter: blur(6px);
-  opacity: 0.24;
-  transform: translateY(4px);
-  transition: filter 0.55s var(--od-ease), opacity 0.55s ease, transform 0.55s var(--od-ease);
-  margin-right: 0.2em;
-}
-
-.od-blur-quote.is-sharp .od-blur-word {
-  filter: blur(0);
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.od-cursor-block {
-  display: inline-block;
-  width: 0.62em;
-  height: 1.05em;
-  background: var(--od-accent);
-  vertical-align: -0.14em;
-  margin-left: 0.15rem;
-  animation: odBlink 0.95s steps(1) infinite;
-}
-
-@keyframes odBlink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-
-.od-master-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
-}
-
-.od-master-fact {
-  padding: 0.78rem 0.9rem;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.od-master-fact small {
-  display: block;
-  font-family: var(--od-mono);
-  font-size: 0.67rem;
-  color: #f6c470;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  margin-bottom: 0.2rem;
-}
-
-.od-master-fact p {
-  margin: 0;
-  font-size: 0.83rem;
-  line-height: 1.5;
-  color: rgba(244, 241, 234, 0.88);
-}
-
-/* ==========================================================================
-   5. Real Masterpiece Specimen Gallery (SACIT Archive & TBHC 1978)
-   ========================================================================== */
-.od-specimen-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.05rem;
-  margin-top: 1.65rem;
 }
 
-.od-specimen-card {
-  border-radius: 20px;
+.ap-work-card {
+  border-radius: 22px;
   overflow: hidden;
-  background: #ffffff;
-  border: 1px solid var(--od-line);
-  box-shadow: 0 10px 28px rgba(21, 20, 18, 0.05);
+  background: var(--ap-pearl);
+  border: 1px solid rgba(0, 0, 0, 0.07);
   display: flex;
   flex-direction: column;
-  transition: transform 0.28s var(--od-ease), box-shadow 0.28s var(--od-ease);
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  font-family: inherit;
+  transition: transform 0.28s var(--ap-ease), box-shadow 0.28s var(--ap-ease), border-color 0.22s;
 }
 
-.od-specimen-card:hover {
+.ap-work-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 22px 44px rgba(21, 20, 18, 0.12);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.11);
+  border-color: rgba(198, 139, 60, 0.5);
 }
 
-.od-specimen-media {
+.ap-work-media {
   position: relative;
   aspect-ratio: 4 / 3;
-  background: #141312;
+  background: #0d0d0f;
   overflow: hidden;
+  width: 100%;
 }
 
-.od-specimen-media img {
+.ap-work-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.55s var(--od-ease);
+  transition: transform 0.55s var(--ap-ease);
 }
 
-.od-specimen-media.is-contain img {
+.ap-work-media.is-sacit img {
   object-fit: contain;
-  padding: 0.55rem;
+  padding: 0.45rem;
 }
 
-.od-specimen-card:hover .od-specimen-media img {
-  transform: scale(1.04);
+.ap-work-card:hover .ap-work-media img {
+  transform: scale(1.05);
 }
 
-.od-specimen-src {
+.ap-work-badge {
   position: absolute;
-  top: 0.65rem;
-  left: 0.65rem;
+  top: 0.6rem;
+  left: 0.6rem;
   padding: 0.2rem 0.56rem;
   border-radius: 999px;
-  background: rgba(21, 20, 18, 0.82);
-  color: #f6c470;
-  font-family: var(--od-mono);
-  font-size: 0.66rem;
+  background: rgba(16, 16, 18, 0.84);
+  backdrop-filter: blur(8px);
+  color: var(--ap-gold-glow);
+  font-size: 0.67rem;
   font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
-.od-specimen-body {
-  padding: 0.9rem 1rem 1rem;
+.ap-work-zoom-dot {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: #1d1d1f;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+
+.ap-work-body {
+  padding: 0.85rem 0.95rem 0.95rem;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.24rem;
 }
 
-.od-specimen-body h3 {
+.ap-work-body h3 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 700;
-  color: var(--od-ink);
-  line-height: 1.32;
+  color: var(--ap-ink);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.od-specimen-body p {
+.ap-work-body p {
   margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.5;
-  color: var(--od-muted);
+  font-size: 0.76rem;
+  line-height: 1.46;
+  color: var(--ap-muted-light);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-/* ==========================================================================
-   6. Official Credits & Attribution Card (SACIT + TBHC 1978)
-   ========================================================================== */
-.od-credits-grid {
+.ap-archive-more-row {
+  margin-top: 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Official Source Credits Band */
+.ap-credits-section {
+  background: var(--ap-pearl);
+  color: var(--ap-ink);
+  padding-block: clamp(3rem, 5.5vw, 4.6rem);
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.ap-credits-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.15rem;
-  margin-top: 1.5rem;
+  gap: 1.2rem;
+  margin-top: 1.6rem;
 }
 
-.od-credit-source-card {
-  border-radius: 22px;
+.ap-credit-card {
+  border-radius: 26px;
   background: #ffffff;
-  border: 1px solid var(--od-line);
-  padding: 1.35rem 1.45rem;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  padding: 1.65rem 1.75rem;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  box-shadow: 0 12px 30px rgba(21, 20, 18, 0.045);
+  gap: 0.65rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
 }
 
-.od-credit-source-card h3 {
+.ap-credit-card h3 {
   margin: 0;
-  font-size: 1.06rem;
+  font-size: 1.12rem;
   font-weight: 700;
-  color: var(--od-ink);
+  color: var(--ap-ink);
 }
 
-.od-credit-source-card p {
+.ap-credit-card p {
   margin: 0;
-  font-size: 0.86rem;
-  line-height: 1.64;
-  color: var(--od-muted);
+  font-size: 0.88rem;
+  line-height: 1.66;
+  color: var(--ap-muted-light);
 }
 
-.od-credit-link-row {
+.ap-credit-actions {
   margin-top: auto;
   padding-top: 0.65rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.55rem;
 }
 
-/* Responsive */
-@media (max-width: 1100px) {
-  .od-hero-top,
-  .od-studio-grid,
-  .od-editorial-split,
-  .od-master-card {
+/* ==========================================================================
+   6. Apple Fullscreen 4K Real-Photo Lightbox with Built-in Optical Zoom
+   ========================================================================== */
+.ap-lightbox {
+  width: min(1040px, 95vw);
+  max-height: 94dvh;
+  background: #0a0a0c;
+  color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ap-lb-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  height: min(68dvh, 640px);
+  overflow: hidden;
+  padding: 0.75rem;
+  cursor: zoom-in;
+}
+
+.ap-lb-stage.is-zoomed {
+  cursor: zoom-out;
+}
+
+.ap-lb-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.3s var(--ap-ease);
+  transform-origin: center center;
+}
+
+.ap-lb-stage.is-zoomed img {
+  transform: scale(2.35);
+}
+
+.ap-lb-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding: 1rem 1.3rem;
+  background: #141416;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1120px) {
+  .ap-viewer-shell {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.35rem;
+  }
+  .ap-photo-stage-wrap {
+    order: -1;
+    height: 440px;
+  }
+  .ap-bento-head,
+  .ap-bento-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .od-canvas-shell {
-    position: relative;
-    top: 0;
+  .ap-bento-tile.is-portrait {
+    grid-row: auto;
+    min-height: 360px;
   }
-  .od-craft-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ap-bento-tile.is-quote {
+    grid-column: auto;
   }
-  .od-specimen-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ap-archive-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 680px) {
-  .od-telemetry-strip {
+@media (max-width: 760px) {
+  .ap-archive-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.72rem;
   }
-  .od-craft-grid,
-  .od-specimen-grid,
-  .od-credits-grid,
-  .od-master-facts {
+  .ap-credits-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .od-viewport {
-    height: 390px;
+  .ap-photo-stage-wrap {
+    height: 360px;
   }
-  .od-real-compare {
-    width: 165px;
-    top: 3.6rem;
-    right: 0.75rem;
+  .ap-hl-card {
+    flex: 0 0 88vw;
+    min-height: 430px;
   }
-  .od-master-card {
-    padding: 1.05rem;
+  .ap-hl-copy {
+    padding: 1.35rem 1.2rem 0.9rem;
   }
-  .od-master-photo-wrap {
-    min-height: 290px;
+  .ap-hl-media {
+    height: 240px;
+  }
+  .ap-stepper-col {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .ap-archive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ap-work-body {
+    padding: 0.65rem 0.7rem 0.75rem;
   }
 }
