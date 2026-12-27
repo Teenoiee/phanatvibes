@@ -822,27 +822,28 @@ body.basketry-3d-page .menu-toggle {
 .ap-bag-visual-grid {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-items: stretch;
   gap: 0.85rem;
 }
 
 .ap-bag-thumb-card {
   position: relative;
+  height: 100%;
   border-radius: 20px;
   background: transparent;
   border: 0;
-  padding: 0.35rem 0.35rem 0.72rem;
+  padding: 0.35rem 0.3rem 0.75rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.58rem;
+  justify-content: flex-start;
+  gap: 0.62rem;
   cursor: pointer;
   color: #c7c7cc;
   font-family: inherit;
   text-align: center;
   overflow: visible;
-  transition:
-    transform 0.35s var(--ap-ease),
-    color 0.25s;
+  transition: color 0.25s;
 }
 
 .ap-bag-thumb-card::before {
@@ -851,7 +852,7 @@ body.basketry-3d-page .menu-toggle {
   left: 50%;
   top: 42%;
   width: 92%;
-  height: 70%;
+  height: 66%;
   transform: translate(-50%, -50%) scale(0.82);
   border-radius: 50%;
   background: radial-gradient(circle, rgba(214, 173, 92, 0.26) 0%, rgba(0, 0, 0, 0) 70%);
@@ -891,52 +892,55 @@ body.basketry-3d-page .menu-toggle {
 }
 
 .ap-bag-thumb-card:hover {
-  transform: translateY(-6px);
   color: #ffffff;
 }
 
 .ap-bag-thumb-card.active {
-  transform: translateY(-6px);
   color: var(--ap-gold-glow);
 }
 
+/* Fixed identical shelf height across every card in a row so all bags & labels align pixel-for-pixel */
 .ap-bag-thumb-media {
   position: relative;
   z-index: 1;
   width: 100%;
-  aspect-ratio: 1 / 0.96;
+  height: 132px;
+  flex: 0 0 132px;
   border-radius: 0;
   background: transparent;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   overflow: visible;
-  padding: 0.35rem 0.2rem;
+  padding: 0.45rem 0.2rem 0.15rem;
 }
 
 .ap-bag-thumb-media img {
-  max-width: 94%;
-  max-height: 92%;
-  width: auto;
-  height: 92%;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
+  object-position: center bottom;
+  transform-origin: center bottom;
   display: block;
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.85));
-  transition: transform 0.45s var(--ap-ease), filter 0.35s var(--ap-ease);
+  transition: transform 0.42s var(--ap-ease), filter 0.35s var(--ap-ease);
 }
 
 .ap-bag-thumb-card:hover .ap-bag-thumb-media img,
 .ap-bag-thumb-card.active .ap-bag-thumb-media img {
-  transform: scale(1.06);
+  transform: translateY(-4px) scale(1.06);
   filter:
     drop-shadow(0 16px 24px rgba(0, 0, 0, 0.92))
-    drop-shadow(0 0 18px rgba(247, 219, 160, 0.24));
+    drop-shadow(0 0 18px rgba(247, 219, 160, 0.26));
 }
 
 .ap-bag-thumb-num {
   position: static;
   align-self: flex-start;
   line-height: 1;
+  flex-shrink: 0;
   z-index: 2;
   font-size: 0.64rem;
   font-weight: 800;
@@ -949,7 +953,8 @@ body.basketry-3d-page .menu-toggle {
   z-index: 1;
   font-size: 0.74rem;
   font-weight: 600;
-  line-height: 1.32;
+  line-height: 1.35;
+  min-height: 2.7em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1531,6 +1536,11 @@ body.basketry-3d-page .menu-toggle {
   }
   .ap-bag-visual-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.1rem 0.9rem;
+  }
+  .ap-bag-thumb-media {
+    height: 152px;
+    flex: 0 0 152px;
   }
   .ap-bento-head,
   .ap-bento-grid {
@@ -1565,9 +1575,13 @@ body.basketry-3d-page .menu-toggle {
   .ap-real-loupe-frame { height: 300px; padding: 0.65rem 0.4rem; }
   .ap-bag-visual-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.6rem;
+    gap: 0.85rem 0.55rem;
   }
-  .ap-bag-thumb-card { padding: 0.3rem 0.25rem 0.55rem; gap: 0.45rem; }
+  .ap-bag-thumb-media {
+    height: 118px;
+    flex: 0 0 118px;
+  }
+  .ap-bag-thumb-card { padding: 0.3rem 0.2rem 0.55rem; gap: 0.45rem; }
   .ap-bag-thumb-name { font-size: 0.68rem; }
   .ap-archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.72rem; }
   .ap-credits-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1584,7 +1598,11 @@ body.basketry-3d-page .menu-toggle {
 @media (max-width: 420px) {
   .ap-bag-visual-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.55rem;
+    gap: 0.9rem 0.65rem;
+  }
+  .ap-bag-thumb-media {
+    height: 138px;
+    flex: 0 0 138px;
   }
   .ap-bag-thumb-name { font-size: 0.74rem; }
   .ap-work-body { padding: 0.65rem 0.7rem 0.75rem; }
