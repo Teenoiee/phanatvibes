@@ -120,36 +120,36 @@ body.basketry-3d-page .menu-toggle {
 .ap-delay-3 { transition-delay: 0.24s; }
 
 /* ==========================================================================
-   1. Flagship Obsidian Sliding Showcase Hero (Full Bag, Zero Cropping!)
+   1. Flagship Frameless Floating Obsidian Hero (Zero Box, Giant Full Cutout!)
    ========================================================================== */
 .ap-hero {
   position: relative;
   min-height: auto;
-  padding-top: calc(var(--nav-h) + 0.85rem);
-  padding-bottom: 1.75rem;
+  padding-top: calc(var(--nav-h) + 0.65rem);
+  padding-bottom: 1.85rem;
   background: #000000;
   display: flex;
   align-items: center;
   overflow: hidden;
 }
 
-/* Soft Champagne-Gold Ambient Halo Breathing Behind Active Bag */
+/* Soft Champagne-Gold Studio Spotlight Breathing Behind Floating Bag */
 .ap-hero::before {
   content: "";
   position: absolute;
   left: 50%;
-  top: 56%;
-  width: min(820px, 96vw);
-  height: 460px;
+  top: 54%;
+  width: min(920px, 98vw);
+  height: 540px;
   transform: translate(-50%, -50%);
-  background: radial-gradient(ellipse at center, rgba(214, 173, 92, 0.22) 0%, rgba(214, 173, 92, 0.06) 46%, rgba(0, 0, 0, 0) 74%);
+  background: radial-gradient(ellipse at center, rgba(214, 173, 92, 0.24) 0%, rgba(214, 173, 92, 0.08) 42%, rgba(0, 0, 0, 0) 72%);
   pointer-events: none;
   animation: apHaloPulse 7s ease-in-out infinite;
 }
 
 @keyframes apHaloPulse {
   0%, 100% { opacity: 0.72; transform: translate(-50%, -50%) scale(1); }
-  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.09); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
 }
 
 .ap-hero-inner {
@@ -159,7 +159,7 @@ body.basketry-3d-page .menu-toggle {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0.62rem;
+  gap: 0.5rem;
 }
 
 .ap-hero-eyebrow {
@@ -185,9 +185,9 @@ body.basketry-3d-page .menu-toggle {
 .ap-hero h1 {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: clamp(1.95rem, 3.85vw, 3.28rem);
+  font-size: clamp(1.9rem, 3.6vw, 3.15rem);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.08;
   letter-spacing: -0.035em;
   color: #ffffff;
   max-width: 22ch;
@@ -215,10 +215,10 @@ body.basketry-3d-page .menu-toggle {
 
 .ap-hero-sub {
   margin: 0;
-  font-size: clamp(0.88rem, 1.12vw, 1.02rem);
-  line-height: 1.54;
+  font-size: clamp(0.86rem, 1.08vw, 0.98rem);
+  line-height: 1.5;
   color: var(--ap-muted-dark);
-  max-width: 60ch;
+  max-width: 62ch;
   animation: apHeroRise 1s var(--ap-ease) 0.16s both;
 }
 
@@ -227,45 +227,55 @@ body.basketry-3d-page .menu-toggle {
   font-weight: 600;
 }
 
-/* Luxury Obsidian Sliding Showcase Stage (100% Full Bag Visible, Seamless Pure Black!) */
+/* Completely Frameless Floating Showcase Stage (No Border, No Box, Giant Cutout!) */
 .ap-hero-slider-wrap {
   position: relative;
-  width: min(980px, 100%);
-  margin-top: 0.25rem;
+  width: min(1180px, 100%);
+  margin-top: 0.1rem;
   animation: apHeroRise 1.05s var(--ap-ease) 0.22s both;
 }
 
 .ap-hero-stage-box {
   position: relative;
   width: 100%;
-  height: clamp(295px, 41vh, 385px);
+  height: clamp(385px, 52vh, 515px);
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  border-radius: 30px;
-  background: #000000;
-  border: 1px solid rgba(214, 173, 92, 0.22);
-  box-shadow:
-    0 32px 90px rgba(0, 0, 0, 0.88),
-    0 0 85px rgba(214, 173, 92, 0.14);
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
-/* Seamless Top-Layer Golden Spotlight Sheen (Zero Rectangular Image Seam!) */
-.ap-hero-stage-box::after {
+/* Soft Elliptical Floating Floor Shadow Beneath the Levitating Bag */
+.ap-hero-stage-box::before {
   content: "";
   position: absolute;
-  inset: 0;
+  left: 50%;
+  bottom: 2.35rem;
+  width: min(440px, 68%);
+  height: 36px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(214, 173, 92, 0.26) 0%, rgba(214, 173, 92, 0.08) 45%, rgba(0, 0, 0, 0) 76%);
+  filter: blur(10px);
   pointer-events: none;
-  z-index: 3;
-  background: radial-gradient(ellipse 62% 52% at 50% 46%, rgba(247, 219, 160, 0.08) 0%, rgba(0, 0, 0, 0) 70%);
-  mix-blend-mode: screen;
+  z-index: 1;
+  animation: apFloorBreath 6.2s ease-in-out infinite;
+}
+
+@keyframes apFloorBreath {
+  0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.85; }
+  50% { transform: translateX(-50%) scaleX(0.86); opacity: 0.48; }
 }
 
 .ap-hero-slides {
   position: relative;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
 .ap-hero-slide {
@@ -274,19 +284,19 @@ body.basketry-3d-page .menu-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.85rem 4rem 2.75rem;
+  padding: 0.25rem 4rem 2.75rem;
   opacity: 0;
   pointer-events: none;
-  transform: scale(0.93) translateX(34px);
-  filter: blur(6px);
+  transform: scale(0.9) translateX(42px);
+  filter: blur(7px);
   transition:
-    opacity 0.78s var(--ap-ease),
-    transform 0.9s var(--ap-ease),
-    filter 0.78s var(--ap-ease);
+    opacity 0.8s var(--ap-ease),
+    transform 0.95s var(--ap-ease),
+    filter 0.8s var(--ap-ease);
 }
 
 .ap-hero-slide.is-prev {
-  transform: scale(0.93) translateX(-34px);
+  transform: scale(0.9) translateX(-42px);
 }
 
 .ap-hero-slide.is-active {
@@ -297,6 +307,7 @@ body.basketry-3d-page .menu-toggle {
   z-index: 2;
 }
 
+/* Transparent Cutout Bag Levitating Freely with Silhouette Glow & Drop Shadow */
 .ap-hero-slide img {
   max-width: 100%;
   max-height: 100%;
@@ -305,31 +316,34 @@ body.basketry-3d-page .menu-toggle {
   object-fit: contain;
   display: block;
   cursor: pointer;
-  animation: apGentleFloat 6.8s ease-in-out infinite;
+  animation: apGentleFloat 6.2s ease-in-out infinite;
+  filter:
+    drop-shadow(0 28px 38px rgba(0, 0, 0, 0.92))
+    drop-shadow(0 0 34px rgba(214, 173, 92, 0.2));
   user-select: none;
 }
 
 @keyframes apGentleFloat {
   0%, 100% { transform: translateY(0px) scale(1); }
-  50% { transform: translateY(-6px) scale(1.018); }
+  50% { transform: translateY(-10px) scale(1.022); }
 }
 
 .ap-hero-slide-caption {
   position: absolute;
   left: 50%;
-  bottom: 0.72rem;
+  bottom: 0.15rem;
   transform: translateX(-50%);
   z-index: 4;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.34rem 0.92rem;
+  padding: 0.36rem 1rem;
   border-radius: 999px;
-  background: rgba(24, 24, 28, 0.86);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 0.79rem;
+  background: rgba(24, 24, 28, 0.76);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.8rem;
   color: #f5f5f7;
   max-width: calc(100% - 2rem);
   white-space: nowrap;
@@ -341,17 +355,17 @@ body.basketry-3d-page .menu-toggle {
   color: var(--ap-gold-glow);
 }
 
-/* Luxury Frosted Left / Right Slider Arrows */
+/* Minimal Floating Frosted Left / Right Slider Arrows */
 .ap-slider-arrow {
   position: absolute;
-  top: 50%;
+  top: 46%;
   transform: translateY(-50%);
   z-index: 6;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(28, 28, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(28, 28, 32, 0.56);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   color: #ffffff;
@@ -362,17 +376,17 @@ body.basketry-3d-page .menu-toggle {
 }
 
 .ap-slider-arrow:hover {
-  background: rgba(214, 173, 92, 0.28);
+  background: rgba(214, 173, 92, 0.3);
   border-color: rgba(245, 212, 136, 0.65);
-  transform: translateY(-50%) scale(1.08);
+  transform: translateY(-50%) scale(1.09);
 }
 
-.ap-slider-arrow.is-prev { left: 1rem; }
-.ap-slider-arrow.is-next { right: 1rem; }
+.ap-slider-arrow.is-prev { left: 0.5rem; }
+.ap-slider-arrow.is-next { right: 0.5rem; }
 
 /* Hero Slider Bottom Frosted Controls + Play/Pause */
 .ap-hero-slider-controls {
-  margin-top: 0.72rem;
+  margin-top: 0.7rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -472,25 +486,25 @@ body.basketry-3d-page .menu-toggle {
   max-width: 50ch;
 }
 
-/* Pure Black Cinema Product Viewer Shell */
+/* Frameless Pure Obsidian Cinema Product Stage (Zero Box Borders!) */
 .ap-viewer-shell {
   position: relative;
-  border-radius: 32px;
-  overflow: hidden;
-  background: #000000;
-  border: 1px solid rgba(214, 173, 92, 0.2);
-  padding: 2rem;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  padding: 0.5rem 0 1rem;
   display: flex;
   flex-direction: column;
-  gap: 1.6rem;
-  box-shadow: 0 38px 96px rgba(0, 0, 0, 0.72), 0 0 70px rgba(214, 173, 92, 0.08);
+  gap: 2.1rem;
+  box-shadow: none;
 }
 
 .ap-viewer-top-grid {
   display: grid;
-  grid-template-columns: minmax(300px, 395px) minmax(0, 1fr);
+  grid-template-columns: minmax(290px, 375px) minmax(0, 1fr);
   align-items: center;
-  gap: 1.65rem;
+  gap: 1.5rem;
 }
 
 /* Left Vertical Frosted "+" Pill Stack */
@@ -614,14 +628,27 @@ body.basketry-3d-page .menu-toggle {
 
 .ap-pill-body strong { color: #ffffff; }
 
-/* Right Stage: Real Photography + Crisp 4K Optical Loupe ONLY (No 3D Tilt!) */
+/* Right Stage: Giant Frameless Floating Cutout + Crisp 4K Optical Loupe ONLY */
 .ap-photo-stage-wrap {
   position: relative;
   width: 100%;
-  height: 520px;
+  height: clamp(500px, 63vh, 620px);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.ap-photo-stage-wrap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: min(560px, 85%);
+  height: min(460px, 82%);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center, rgba(214, 173, 92, 0.18) 0%, rgba(214, 173, 92, 0.05) 48%, rgba(0, 0, 0, 0) 74%);
+  pointer-events: none;
+  z-index: 0;
 }
 
 .ap-stage-top-tools {
@@ -666,15 +693,16 @@ body.basketry-3d-page .menu-toggle {
 
 .ap-real-loupe-frame {
   position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 22px;
-  background: #000000;
-  padding: 2.5rem 1.2rem 3.3rem;
+  border-radius: 0;
+  background: transparent;
+  padding: 2.35rem 0.5rem 3.2rem;
 }
 
 .ap-real-loupe-frame.loupe-active {
@@ -689,6 +717,9 @@ body.basketry-3d-page .menu-toggle {
   object-fit: contain;
   display: block;
   transition: transform 0.72s var(--ap-ease), opacity 0.38s var(--ap-ease), filter 0.38s var(--ap-ease);
+  filter:
+    drop-shadow(0 28px 44px rgba(0, 0, 0, 0.9))
+    drop-shadow(0 0 32px rgba(214, 173, 92, 0.18));
   user-select: none;
   pointer-events: none;
 }
@@ -760,10 +791,10 @@ body.basketry-3d-page .menu-toggle {
 
 .ap-stage-bottom-caption strong { color: var(--ap-gold-glow); }
 
-/* 8 Signature Bags — Real Visual Photo Selector Strip (No Tiny Dots!) */
+/* 8 Signature Bags — Frameless Floating Cutout Photo Strip (Larger & Clearer!) */
 .ap-bag-picker-section {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  padding-top: 1.35rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 1.55rem;
 }
 
 .ap-bag-picker-head {
@@ -772,11 +803,11 @@ body.basketry-3d-page .menu-toggle {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 0.95rem;
+  margin-bottom: 1.1rem;
 }
 
 .ap-bag-picker-label {
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 700;
   color: var(--ap-gold-glow);
   letter-spacing: 0.04em;
@@ -790,69 +821,96 @@ body.basketry-3d-page .menu-toggle {
 .ap-bag-visual-grid {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 0.7rem;
+  gap: 0.85rem;
 }
 
 .ap-bag-thumb-card {
   position: relative;
-  border-radius: 18px;
-  background: #0a0a0c;
-  border: 1.5px solid rgba(255, 255, 255, 0.11);
-  padding: 0.5rem 0.45rem 0.62rem;
+  border-radius: 20px;
+  background: transparent;
+  border: 0;
+  padding: 0.45rem 0.35rem 0.7rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.52rem;
   cursor: pointer;
-  color: #d1d1d6;
+  color: #c7c7cc;
   font-family: inherit;
   text-align: center;
-  overflow: hidden;
+  overflow: visible;
   transition:
-    transform 0.32s var(--ap-ease),
-    border-color 0.25s,
-    background 0.25s,
-    box-shadow 0.32s;
+    transform 0.35s var(--ap-ease),
+    color 0.25s;
+}
+
+.ap-bag-thumb-card::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 92%;
+  height: 70%;
+  transform: translate(-50%, -50%) scale(0.82);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(214, 173, 92, 0.26) 0%, rgba(0, 0, 0, 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ap-ease), transform 0.35s var(--ap-ease);
+}
+
+.ap-bag-thumb-card:hover::before {
+  opacity: 0.65;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.ap-bag-thumb-card.active::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.08);
 }
 
 .ap-bag-thumb-card::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, transparent 20%, rgba(247, 219, 160, 0.16) 50%, transparent 80%);
-  transform: translateX(-120%);
-  transition: transform 0.7s var(--ap-ease);
+  left: 22%;
+  right: 22%;
+  bottom: 0.1rem;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, #f5d488 50%, transparent 100%);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transition: opacity 0.3s var(--ap-ease), transform 0.35s var(--ap-ease);
   pointer-events: none;
 }
 
-.ap-bag-thumb-card:hover::after {
-  transform: translateX(120%);
+.ap-bag-thumb-card.active::after {
+  opacity: 1;
+  transform: scaleX(1);
 }
 
 .ap-bag-thumb-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(247, 219, 160, 0.48);
-  background: #121215;
-}
-
-.ap-bag-thumb-card.active {
-  border-color: var(--ap-gold);
-  background: linear-gradient(180deg, #1b1710 0%, #0d0c0a 100%);
-  box-shadow: 0 0 0 1px rgba(247, 219, 160, 0.45), 0 14px 30px rgba(214, 173, 92, 0.22);
-  transform: translateY(-4px);
+  transform: translateY(-6px);
   color: #ffffff;
 }
 
+.ap-bag-thumb-card.active {
+  transform: translateY(-6px);
+  color: var(--ap-gold-glow);
+}
+
 .ap-bag-thumb-media {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  border-radius: 12px;
-  background: #000000;
+  aspect-ratio: 1 / 0.96;
+  border-radius: 0;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  padding: 0.25rem;
+  overflow: visible;
+  padding: 0;
 }
 
 .ap-bag-thumb-media img {
@@ -862,28 +920,35 @@ body.basketry-3d-page .menu-toggle {
   height: 100%;
   object-fit: contain;
   display: block;
-  transition: transform 0.45s var(--ap-ease);
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.85));
+  transition: transform 0.45s var(--ap-ease), filter 0.35s var(--ap-ease);
 }
 
 .ap-bag-thumb-card:hover .ap-bag-thumb-media img,
 .ap-bag-thumb-card.active .ap-bag-thumb-media img {
-  transform: scale(1.07);
+  transform: scale(1.1);
+  filter:
+    drop-shadow(0 16px 24px rgba(0, 0, 0, 0.92))
+    drop-shadow(0 0 18px rgba(247, 219, 160, 0.24));
 }
 
 .ap-bag-thumb-num {
   position: absolute;
-  top: 0.42rem;
-  left: 0.46rem;
-  font-size: 0.62rem;
+  top: 0.1rem;
+  left: 0.25rem;
+  z-index: 2;
+  font-size: 0.64rem;
   font-weight: 800;
-  color: rgba(247, 219, 160, 0.78);
+  color: rgba(247, 219, 160, 0.72);
   letter-spacing: 0.04em;
 }
 
 .ap-bag-thumb-name {
-  font-size: 0.72rem;
+  position: relative;
+  z-index: 1;
+  font-size: 0.74rem;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.32;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -959,11 +1024,12 @@ body.basketry-3d-page .menu-toggle {
 
 .ap-hl-media {
   position: relative;
-  height: 320px;
+  height: 365px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 1.4rem 1.4rem;
+  padding: 0.25rem 1.4rem 1.45rem;
+  background: radial-gradient(ellipse at center 54%, rgba(214, 173, 92, 0.14) 0%, rgba(0, 0, 0, 0) 68%);
 }
 
 .ap-hl-media img {
@@ -972,7 +1038,8 @@ body.basketry-3d-page .menu-toggle {
   width: auto;
   height: 100%;
   object-fit: contain;
-  border-radius: 16px;
+  border-radius: 0;
+  filter: drop-shadow(0 22px 32px rgba(0, 0, 0, 0.85));
 }
 
 /* Apple Frosted Bottom Pagination Pill + Play/Pause Circle */
@@ -1290,9 +1357,14 @@ body.basketry-3d-page .menu-toggle {
   transition: transform 0.6s var(--ap-ease);
 }
 
+.ap-work-media.is-sacit {
+  background: radial-gradient(circle at 50% 50%, #1d1a14 0%, #09090b 78%);
+}
+
 .ap-work-media.is-sacit img {
   object-fit: contain;
-  padding: 0.45rem;
+  padding: 0.4rem;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.78));
 }
 
 .ap-work-card:hover .ap-work-media img { transform: scale(1.06); }
@@ -1469,9 +1541,9 @@ body.basketry-3d-page .menu-toggle {
 }
 
 @media (max-width: 760px) {
-  .ap-viewer-shell { padding: 1.15rem; }
-  .ap-hero-stage-box { height: 300px; }
-  .ap-hero-slide { padding: 0.75rem 2.75rem 2.65rem; }
+  .ap-viewer-shell { padding: 0.25rem 0 0.75rem; }
+  .ap-hero-stage-box { height: 350px; }
+  .ap-hero-slide { padding: 0.35rem 2.6rem 2.7rem; }
   .ap-hero-slide-caption {
     max-width: calc(100% - 1.4rem);
     font-size: 0.72rem;
@@ -1479,20 +1551,20 @@ body.basketry-3d-page .menu-toggle {
     gap: 0.32rem;
   }
   .ap-slider-arrow { width: 36px; height: 36px; }
-  .ap-slider-arrow.is-prev { left: 0.55rem; }
-  .ap-slider-arrow.is-next { right: 0.55rem; }
+  .ap-slider-arrow.is-prev { left: 0.2rem; }
+  .ap-slider-arrow.is-next { right: 0.2rem; }
   .ap-bag-visual-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.48rem;
+    gap: 0.6rem;
   }
-  .ap-bag-thumb-card { padding: 0.35rem 0.3rem 0.48rem; border-radius: 14px; }
-  .ap-bag-thumb-name { font-size: 0.66rem; }
+  .ap-bag-thumb-card { padding: 0.35rem 0.25rem 0.55rem; }
+  .ap-bag-thumb-name { font-size: 0.68rem; }
   .ap-archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.72rem; }
   .ap-credits-grid { grid-template-columns: minmax(0, 1fr); }
-  .ap-photo-stage-wrap { height: 350px; }
-  .ap-hl-card { flex: 0 0 88vw; min-height: 430px; }
+  .ap-photo-stage-wrap { height: 400px; }
+  .ap-hl-card { flex: 0 0 88vw; min-height: 440px; }
   .ap-hl-copy { padding: 1.35rem 1.2rem 0.9rem; }
-  .ap-hl-media { height: 240px; }
+  .ap-hl-media { height: 270px; }
   .ap-stepper-col { display: none; }
 }
 
