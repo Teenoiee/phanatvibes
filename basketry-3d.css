@@ -238,7 +238,7 @@ body.basketry-3d-page .menu-toggle {
 .ap-hero-stage-box {
   position: relative;
   width: 100%;
-  height: clamp(385px, 52vh, 515px);
+  height: clamp(355px, 49vh, 505px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -284,7 +284,7 @@ body.basketry-3d-page .menu-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.25rem 4rem 2.75rem;
+  padding: 0.2rem 4rem 3.1rem;
   opacity: 0;
   pointer-events: none;
   transform: scale(0.9) translateX(42px);
@@ -628,14 +628,16 @@ body.basketry-3d-page .menu-toggle {
 
 .ap-pill-body strong { color: #ffffff; }
 
-/* Right Stage: Giant Frameless Floating Cutout + Crisp 4K Optical Loupe ONLY */
+/* Right Stage: Giant Frameless Floating Cutout + Crisp 4K Optical Loupe ONLY
+   Stacked flex-column layout guarantees ZERO image/text overlap at 1x, 1.65x zoom, and mobile! */
 .ap-photo-stage-wrap {
   position: relative;
   width: 100%;
-  height: clamp(500px, 63vh, 620px);
+  height: auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.9rem;
 }
 
 .ap-photo-stage-wrap::before {
@@ -644,7 +646,7 @@ body.basketry-3d-page .menu-toggle {
   left: 50%;
   top: 48%;
   width: min(560px, 85%);
-  height: min(460px, 82%);
+  height: min(440px, 76%);
   transform: translate(-50%, -50%);
   background: radial-gradient(ellipse at center, rgba(214, 173, 92, 0.18) 0%, rgba(214, 173, 92, 0.05) 48%, rgba(0, 0, 0, 0) 74%);
   pointer-events: none;
@@ -652,12 +654,12 @@ body.basketry-3d-page .menu-toggle {
 }
 
 .ap-stage-top-tools {
-  position: absolute;
-  top: 0;
-  right: 0;
+  position: relative;
   z-index: 9;
+  align-self: flex-end;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 0.45rem;
 }
@@ -695,14 +697,14 @@ body.basketry-3d-page .menu-toggle {
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 100%;
+  height: clamp(390px, 50vh, 510px);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 0;
+  border-radius: 20px;
   background: transparent;
-  padding: 2.35rem 0.5rem 3.2rem;
+  padding: 0.9rem 0.75rem;
 }
 
 .ap-real-loupe-frame.loupe-active {
@@ -771,18 +773,17 @@ body.basketry-3d-page .menu-toggle {
 }
 
 .ap-stage-bottom-caption {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
+  z-index: 4;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0.68rem 1rem;
+  gap: 0.4rem 0.75rem;
+  padding: 0.72rem 1.05rem;
   border-radius: 16px;
-  background: rgba(24, 24, 28, 0.82);
+  background: rgba(24, 24, 28, 0.84);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 0.8rem;
@@ -829,11 +830,11 @@ body.basketry-3d-page .menu-toggle {
   border-radius: 20px;
   background: transparent;
   border: 0;
-  padding: 0.45rem 0.35rem 0.7rem;
+  padding: 0.35rem 0.35rem 0.72rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.52rem;
+  gap: 0.58rem;
   cursor: pointer;
   color: #c7c7cc;
   font-family: inherit;
@@ -910,14 +911,14 @@ body.basketry-3d-page .menu-toggle {
   align-items: center;
   justify-content: center;
   overflow: visible;
-  padding: 0;
+  padding: 0.35rem 0.2rem;
 }
 
 .ap-bag-thumb-media img {
-  max-width: 100%;
-  max-height: 100%;
+  max-width: 94%;
+  max-height: 92%;
   width: auto;
-  height: 100%;
+  height: 92%;
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.85));
@@ -926,21 +927,21 @@ body.basketry-3d-page .menu-toggle {
 
 .ap-bag-thumb-card:hover .ap-bag-thumb-media img,
 .ap-bag-thumb-card.active .ap-bag-thumb-media img {
-  transform: scale(1.1);
+  transform: scale(1.06);
   filter:
     drop-shadow(0 16px 24px rgba(0, 0, 0, 0.92))
     drop-shadow(0 0 18px rgba(247, 219, 160, 0.24));
 }
 
 .ap-bag-thumb-num {
-  position: absolute;
-  top: 0.1rem;
-  left: 0.25rem;
+  position: static;
+  align-self: flex-start;
+  line-height: 1;
   z-index: 2;
   font-size: 0.64rem;
   font-weight: 800;
-  color: rgba(247, 219, 160, 0.72);
-  letter-spacing: 0.04em;
+  color: rgba(247, 219, 160, 0.78);
+  letter-spacing: 0.06em;
 }
 
 .ap-bag-thumb-name {
@@ -1523,7 +1524,10 @@ body.basketry-3d-page .menu-toggle {
   }
   .ap-photo-stage-wrap {
     order: -1;
-    height: 430px;
+    height: auto;
+  }
+  .ap-real-loupe-frame {
+    height: 360px;
   }
   .ap-bag-visual-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1542,8 +1546,8 @@ body.basketry-3d-page .menu-toggle {
 
 @media (max-width: 760px) {
   .ap-viewer-shell { padding: 0.25rem 0 0.75rem; }
-  .ap-hero-stage-box { height: 350px; }
-  .ap-hero-slide { padding: 0.35rem 2.6rem 2.7rem; }
+  .ap-hero-stage-box { height: 345px; }
+  .ap-hero-slide { padding: 0.35rem 2.75rem 2.85rem; }
   .ap-hero-slide-caption {
     max-width: calc(100% - 1.4rem);
     font-size: 0.72rem;
@@ -1553,15 +1557,20 @@ body.basketry-3d-page .menu-toggle {
   .ap-slider-arrow { width: 36px; height: 36px; }
   .ap-slider-arrow.is-prev { left: 0.2rem; }
   .ap-slider-arrow.is-next { right: 0.2rem; }
+  .ap-stage-top-tools {
+    align-self: center;
+    justify-content: center;
+  }
+  .ap-photo-stage-wrap { height: auto; gap: 0.75rem; }
+  .ap-real-loupe-frame { height: 300px; padding: 0.65rem 0.4rem; }
   .ap-bag-visual-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.6rem;
   }
-  .ap-bag-thumb-card { padding: 0.35rem 0.25rem 0.55rem; }
+  .ap-bag-thumb-card { padding: 0.3rem 0.25rem 0.55rem; gap: 0.45rem; }
   .ap-bag-thumb-name { font-size: 0.68rem; }
   .ap-archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.72rem; }
   .ap-credits-grid { grid-template-columns: minmax(0, 1fr); }
-  .ap-photo-stage-wrap { height: 400px; }
   .ap-hl-card { flex: 0 0 88vw; min-height: 440px; }
   .ap-hl-copy { padding: 1.35rem 1.2rem 0.9rem; }
   .ap-hl-media { height: 270px; }
