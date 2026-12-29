@@ -1,9 +1,27 @@
 {
   "schemaVersion": 1,
-  "latestDate": "2026-12-29",
-  "updatedAt": "2026-12-29T07:51:41+07:00",
+  "latestDate": "2026-12-30",
+  "updatedAt": "2026-12-30T05:34:35+07:00",
   "retentionDays": 365,
   "backups": [
+    {
+      "date": "2026-12-30",
+      "file": "site-data/backups/backup-2026-12-30.json",
+      "createdAt": "2026-12-30T05:34:35+07:00",
+      "source": "github-actions+cloudflare-d1-sync",
+      "cmsCounts": {
+        "districts": 4,
+        "spots": 12,
+        "culinaryDirectory": 7,
+        "fieldReports": 4,
+        "quizQuestions": 5,
+        "gallery": 29,
+        "socialHighlights": 4,
+        "youthReels": 4
+      },
+      "totalViews": 659,
+      "uniqueSessions": 223
+    },
     {
       "date": "2026-12-29",
       "file": "site-data/backups/backup-2026-12-29.json",
