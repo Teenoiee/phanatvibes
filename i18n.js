@@ -42,11 +42,33 @@
       pageTitleNews: "ข่าวสาร & บทความ พนัสนิคม เมืองพนัส — อัปเดตจาก IG & FB SEED Stories | PhanatVibes",
       pageTitleGuide: "เที่ยวพนัสนิคม 1 วัน เมืองพนัส ชลบุรีมีอะไรดี? คู่มือท่องเที่ยวครบ 4 ย่าน | PhanatVibes",
       pageTitleBasketry3d: "หัตถศิลป์จักสานพนัสนิคม — คุณคมกฤช บริบูรณ์ & TBHC 1978 | PhanatVibes",
+      pageTitleTrip3d2n: "ทริป 3 วัน 2 คืน พนัสนิคม — คาเฟ่ Lemon8 & แผนที่ 4 ย่าน Interactive | PhanatVibes",
       brandSubBasketry3d: "หัตถศิลป์จักสานพนัสนิคม • TBHC 1978",
+      brandSubTrip3d2n: "ทริป 3 วัน 2 คืน • คาเฟ่ & 4 ย่าน",
       drawerSecSpecial: "หน้าพิเศษ & นิทรรศการ",
       drawerSecExplore: "สำรวจเมืองพนัสนิคม",
       drawerSecData: "ข้อมูลพื้นที่ & สถิติ",
       drawerSecInPage: "หัวข้อในหน้านี้",
+      navTrip3d2n: "ทริป 3 วัน 2 คืน (คาเฟ่ & 4 ย่าน)",
+      heroCtaTrip3d2n: "🗓️ ทริป 3 วัน 2 คืน (คาเฟ่ & 4 ย่าน)",
+      footerTrip3d2nLink: "🗓️ แผนเที่ยวพนัสนิคม 3 วัน 2 คืน (คาเฟ่ Lemon8 & สร้างแผนที่เอง)",
+      t3NavMap: "แผนที่ใหม่ตามจุดที่เลือก",
+      t3NavTimeline: "ตารางเดินทาง 08:00–16:00 น.",
+      t3NavCatalog: "เลือกสถานที่ คาเฟ่ & แบบร่างคอนเทนต์",
+      t3HeroTitleHtml: 'ทริป 3 วัน 2 คืน พนัสนิคม<br /><span>เที่ยวคาเฟ่ &amp; ภาพรวมเมือง 4 ย่าน</span>',
+      t3HeroLead: "เลือกจุดเช็คอิน คาเฟ่ฮิตรีวิวจาก Lemon8 วัดสวย Unseen และครบทั้ง 4 ย่านวัฒนธรรม ระบบสร้างแผนที่เส้นทางใหม่ตามที่คุณเลือกทันที พร้อมคำนวณเวลาเดินทางตั้งต้น 08:00–16:00 น. เว้นเวลาถ่ายรูปเช็คอิน เช็กเวลาเปิด–ปิดจริง และมีแบบร่างคอนเทนต์ถ่ายทำครบทุกจุด",
+      t3Kpi1: "จุดที่เลือกในแผน 3 วันของคุณ",
+      t3Kpi2: "คำนวณเดินทาง + เวลาเปิด–ปิดจริง",
+      t3Kpi3: "เว้นเวลาถ่ายรูปเช็คอินรวม 3 วัน",
+      t3Kpi4: "หัวข้อ + แบบร่างถ่ายทำจริงทุกจุด",
+      t3PresetHeading: "⚡ เลือกเทมเพลตแผนเที่ยวตั้งต้น (แล้วกดปรับเพิ่ม/ลดเองได้อิสระ):",
+      t3MapTitle: "🗺️ แผนที่ใหม่ตามจุดที่คุณเลือก",
+      t3MapModeGps: "📍 แผนที่เส้นทาง GPS จริง",
+      t3MapMode4d: "🧭 แผนที่ 4 ย่านวัฒนธรรม",
+      t3MapHint: "กดเลือก/ยกเลิกสถานที่ด้านล่าง แผนที่และเส้นทาง Google Maps จะอัปเดตให้ใหม่ทันที",
+      t3TimelineTitle: "🕒 ตารางเดินทาง 08:00 – 16:00 น.",
+      t3CatalogTitle: "กดเลือกสถานที่ & คาเฟ่ที่สนใจเข้าทริปของคุณ",
+      t3CatalogSub: "รวมครบทั้ง 4 ย่านวัฒนธรรม ลิสต์เช็คอินพนัสนิคม และคาเฟ่ฮิตที่มีคนรีวิวจริงใน Lemon8 พร้อมเวลาเปิด–ปิด คอมเมนต์จริง และกดดู “แบบร่างคอนเทนต์ถ่ายทำ” ได้ทุกสถานที่",
       navBasketry3d: "หัตถศิลป์จักสานพนัสนิคม",
       navBasketry3dPill: "หัตถศิลป์จักสานพนัสนิคม",
       navGuideShort: "คู่มือเที่ยว 1 วัน",
@@ -454,11 +476,33 @@
       pageTitleNews: "News & Articles — Phanat Nikhom SEED Stories | PhanatVibes",
       pageTitleGuide: "Phanat Nikhom 1-Day Travel Guide — Best Things to Do in Chonburi | PhanatVibes",
       pageTitleBasketry3d: "Phanat Nikhom Basketry Craft — Komkrit Borriboon & TBHC 1978 | PhanatVibes",
+      pageTitleTrip3d2n: "3 Days 2 Nights Phanat Nikhom Trip — Lemon8 Cafes & 4-District Interactive Map | PhanatVibes",
       brandSubBasketry3d: "Phanat Nikhom Basketry • TBHC 1978",
+      brandSubTrip3d2n: "3D2N Trip • Cafes & 4 Districts",
       drawerSecSpecial: "Featured & Exhibitions",
       drawerSecExplore: "Explore Phanat Nikhom",
       drawerSecData: "Reports & Analytics",
       drawerSecInPage: "In This Page",
+      navTrip3d2n: "3D2N Trip Planner (Cafes & 4 Districts)",
+      heroCtaTrip3d2n: "🗓️ 3D2N Trip & Cafe Planner",
+      footerTrip3d2nLink: "🗓️ Phanat Nikhom 3D2N Interactive Trip & Cafe Route Builder",
+      t3NavMap: "Live Custom Route Map",
+      t3NavTimeline: "08:00–16:00 Smart Schedule",
+      t3NavCatalog: "Pick Cafes, Landmarks & Shot Lists",
+      t3HeroTitleHtml: '3 Days 2 Nights Phanat Nikhom<br /><span>Lemon8 Cafes &amp; 4 Cultural Districts</span>',
+      t3HeroLead: "Select your favorite Lemon8-reviewed cafes, unseen temples, and all 4 cultural districts to instantly generate a custom GPS route map with smart 08:00–16:00 timings, dedicated photo check-in buffers, real opening hours, and 4-shot content creator blueprints.",
+      t3Kpi1: "Selected Stops Across 3 Days",
+      t3Kpi2: "Auto Travel & Real Opening Hours",
+      t3Kpi3: "Total Photo Check-in Buffer",
+      t3Kpi4: "Creator Filming Blueprints",
+      t3PresetHeading: "⚡ Start from a curated preset (then add, remove, or reorder freely):",
+      t3MapTitle: "🗺️ Your Custom Generated Route Map",
+      t3MapModeGps: "📍 Live GPS Route Map",
+      t3MapMode4d: "🧭 4-District Cultural Map",
+      t3MapHint: "Select or deselect any stop below—your custom map and Google Maps directions rebuild live.",
+      t3TimelineTitle: "🕒 08:00 – 16:00 Smart Timeline",
+      t3CatalogTitle: "Pick Spots & Lemon8 Cafes for Your Custom Trip",
+      t3CatalogSub: "Includes all 4 cultural districts, curated check-in landmarks, and Lemon8-reviewed cafes with real opening hours, visitor quotes, and step-by-step filming drafts.",
       navBasketry3d: "Phanat Nikhom Basketry Craft",
       navBasketry3dPill: "Phanat Basketry",
       navGuideShort: "1-Day Travel Guide",
@@ -866,11 +910,33 @@
       pageTitleNews: "帕那尼空新闻与文化专栏 — SEED Stories 每日同步 | PhanatVibes",
       pageTitleGuide: "帕那尼空一日游攻略 — 泰国春武里府必去四大街区与美食指南 | PhanatVibes",
       pageTitleBasketry3d: "帕那尼空竹编手工艺 — 孔克里大师与 TBHC 1978 | PhanatVibes",
+      pageTitleTrip3d2n: "帕那尼空 3天2晚行程规划 — Lemon8 网红咖啡与四大街区互动地图 | PhanatVibes",
       brandSubBasketry3d: "帕那尼空竹编手工艺 • TBHC 1978",
+      brandSubTrip3d2n: "3天2晚规划 • 咖啡与四大街区",
       drawerSecSpecial: "特色专栏与展馆",
       drawerSecExplore: "探索帕那尼空",
       drawerSecData: "实地数据与订阅",
       drawerSecInPage: "本页导览",
+      navTrip3d2n: "3天2晚行程规划（咖啡与四大街区）",
+      heroCtaTrip3d2n: "🗓️ 3天2晚咖啡与城市规划",
+      footerTrip3d2nLink: "🗓️ 帕那尼空 3天2晚互动行程与自定义路线地图",
+      t3NavMap: "专属自定义路线地图",
+      t3NavTimeline: "08:00–16:00 智能时刻表",
+      t3NavCatalog: "自由挑选咖啡馆与拍摄脚本",
+      t3HeroTitleHtml: '帕那尼空 3天2晚深度漫游<br /><span>Lemon8 咖啡探店 &amp; 四大文化街区</span>',
+      t3HeroLead: "自由勾选 Lemon8 热门咖啡馆、秘境古寺与四大文化街区，即刻生成专属路线地图与导航链接，自动按 08:00–16:00 计算车程、预留拍照打卡时间、核对真实营业时间，并附每站拍摄选题与分镜脚本。",
+      t3Kpi1: "3天行程已选站点数",
+      t3Kpi2: "智能计算车程与营业时间",
+      t3Kpi3: "3天累计拍照打卡预留",
+      t3Kpi4: "全站拍摄选题与4镜脚本",
+      t3PresetHeading: "⚡ 选择推荐行程模板（随时可自由增删站点）：",
+      t3MapTitle: "🗺️ 根据您所选站点生成的专属地图",
+      t3MapModeGps: "📍 真实 GPS 路线地图",
+      t3MapMode4d: "🧭 四大文化街区总览图",
+      t3MapHint: "在下方勾选或取消任意景点，专属地图与谷歌导航路线将实时重新生成。",
+      t3TimelineTitle: "🕒 08:00 – 16:00 智能行程表",
+      t3CatalogTitle: "勾选心仪景点与 Lemon8 咖啡馆加入行程",
+      t3CatalogSub: "完整收录四大文化街区、必去古寺与 Lemon8 真实口碑咖啡馆，含真实营业时间、游客评价与保姆级拍摄分镜脚本。",
       navBasketry3d: "帕那尼空竹编手工艺",
       navBasketry3dPill: "帕那尼空竹编",
       navGuideShort: "一日游攻略",
@@ -2377,6 +2443,7 @@
     syncPageHref('a[href^="news.html"]', "news.html");
     syncPageHref('a[href^="travel-guide.html"]', "travel-guide.html");
     syncPageHref('a[href^="basketry-3d.html"]', "basketry-3d.html");
+    syncPageHref('a[href^="trip-3d2n.html"]', "trip-3d2n.html");
     syncPageHref('a[href^="index.html"]', "index.html");
 
     // Update switcher button active state
@@ -2391,6 +2458,7 @@
     const isNewsPage = Boolean(document.getElementById("news-grid"));
     const isGuidePage = Boolean(document.getElementById("travel-guide-page"));
     const isBasketry3dPage = Boolean(document.getElementById("basketry-3d-page"));
+    const isTrip3d2nPage = Boolean(document.getElementById("trip-3d2n-page"));
     document.title = isMediaPage
       ? t("pageTitleMedia")
       : isNewsPage
@@ -2399,7 +2467,9 @@
           ? t("pageTitleGuide")
           : isBasketry3dPage
             ? t("pageTitleBasketry3d")
-            : t("pageTitleHome");
+            : isTrip3d2nPage
+              ? t("pageTitleTrip3d2n")
+              : t("pageTitleHome");
   }
 
   function setLang(lang) {
