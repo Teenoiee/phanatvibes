@@ -1025,7 +1025,7 @@ body.trip-3d2n-page {
 
 .t3-timeline-body {
   padding: 0.9rem 1.1rem 1.15rem;
-  max-height: 550px;
+  max-height: 760px;
   overflow-y: auto;
 }
 
@@ -1194,6 +1194,165 @@ body.trip-3d2n-page {
   padding: 0.16rem 0.48rem;
   border-radius: 7px;
   margin-bottom: 0.36rem;
+}
+
+.t3-stop-main {
+  min-width: 0;
+}
+
+.t3-stop-inline-brief {
+  margin: 0.45rem 0 0.52rem;
+  padding: 0.58rem 0.72rem;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #fffdf8 0%, #f7f3ea 100%);
+  border: 1px solid rgba(198, 139, 60, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+}
+
+.t3-inline-brief-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font-size: 0.71rem;
+  font-weight: 800;
+  color: #8f5d1b;
+}
+
+.t3-inline-copy-btn {
+  padding: 0.16rem 0.48rem;
+  border-radius: 999px;
+  border: 1px solid rgba(198, 139, 60, 0.34);
+  background: #ffffff;
+  color: #7c4f14;
+  font: inherit;
+  font-size: 0.67rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.t3-inline-copy-btn:hover {
+  background: #1d1d1f;
+  color: #ffffff;
+  border-color: #1d1d1f;
+}
+
+.t3-inline-brief-script {
+  font-size: 0.76rem;
+  line-height: 1.54;
+  color: #1d1d1f;
+}
+
+.t3-inline-brief-script strong {
+  color: #8f5d1b;
+}
+
+.t3-inline-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.t3-inline-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #1f4d36;
+  background: #ffffff;
+  border: 1px solid rgba(46, 94, 68, 0.22);
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+}
+
+.t3-inline-details {
+  margin-top: 0.12rem;
+  border-top: 1px dashed rgba(198, 139, 60, 0.32);
+  padding-top: 0.34rem;
+}
+
+.t3-inline-details summary {
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1d1d1f;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.t3-inline-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.t3-inline-details summary::after {
+  content: "▾";
+  font-size: 0.8rem;
+  color: #8f5d1b;
+  transition: transform 0.18s ease;
+}
+
+.t3-inline-details[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.t3-inline-details-body {
+  margin-top: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: 0.74rem;
+  line-height: 1.54;
+  color: #2f3136;
+}
+
+.t3-inline-subblock strong {
+  color: #8f5d1b;
+}
+
+.t3-inline-subblock ul,
+.t3-inline-subblock ol {
+  margin: 0.2rem 0 0;
+  padding-left: 1.12rem;
+  display: grid;
+  gap: 0.22rem;
+}
+
+.t3-inline-tip-line {
+  background: rgba(46, 94, 68, 0.08);
+  border: 1px solid rgba(46, 94, 68, 0.18);
+  border-radius: 9px;
+  padding: 0.38rem 0.56rem;
+  color: #1d3b2b;
+}
+
+.t3-inline-outro {
+  background: #1d1d1f;
+  color: #f6f5f1;
+  border-radius: 9px;
+  padding: 0.42rem 0.58rem;
+  font-size: 0.73rem;
+}
+
+.t3-inline-outro strong {
+  color: #f5c57a;
+}
+
+.t3-mini-btn.is-map {
+  text-decoration: none;
+  background: rgba(46, 94, 68, 0.1);
+  border-color: rgba(46, 94, 68, 0.25);
+  color: #1e4b34;
+}
+
+.t3-mini-btn.is-map:hover {
+  background: #2e5e44;
+  color: #ffffff;
+  border-color: #2e5e44;
 }
 
 .t3-stop-actions {
