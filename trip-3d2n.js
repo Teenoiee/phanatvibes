@@ -1,13 +1,13 @@
 /**
- * PhanatVibes — 3 Days 2 Nights Interactive Trip Planner & Live Custom Map Engine
+ * PhanatVibes — 3 Days 2 Nights Interactive Trip Planner & Emoji Route Map Engine (v3)
  * Features:
- *  - Check/Assign any of 15 curated spots (4 Districts + PDF list + Lemon8 Cafes) to Day 1 / Day 2 / Day 3
- *  - Live Leaflet GPS Custom Route Map with color-coded numbered pins & dashed route polylines
- *  - Dual View with official 4-District Cultural Map
- *  - Real 08:00–16:00 Schedule Calculator with Haversine travel times, real opening/closing hours,
- *    photo check-in time buffers, and optional post-16:00 evening bonus
- *  - Dynamic real multi-stop Google Maps Directions URLs per day
- *  - Full Content Creator Blueprint Storyboard Modal (Topics + 4-Shot Script + Light/Outfit Tips)
+ *  - 36 verified spots (Baan San Jai 4 districts + Lemon8 cafes + Breakfast / Lunch / Dinner + PDF spots)
+ *  - 7 full-day lifestyle presets (every day packed 08:00–16:00+ with 3 meals + cafes + sights)
+ *  - 100% Bidirectional Day Sync between Master Bar, Map Controls, and Timeline Day Tabs
+ *  - Custom Emoji Map Markers (☕ 🍳 🍜 🍽️ 🍧 🛕 🧺 🎨 🏮) + OSM / Esri Street / Satellite switcher
+ *  - Real 08:00–16:00+ Schedule Calculator with photo check-in buffers + 3-Meal Completeness Tracker
+ *  - Live Search + Meal / District / Source Filtering across all 36 spots
+ *  - Full TH / EN / 中文 localization synced with PHANAT_I18N
  */
 (function () {
   "use strict";
@@ -15,7 +15,7 @@
   const DATA = window.PHANAT_TRIP_3D2N;
   if (!DATA) return;
 
-  const STORAGE_KEY = "phanat_trip_3d2n_v1";
+  const STORAGE_KEY = "phanat_trip_3d2n_v2";
   const DAY_COLORS = { 1: "#C68B3C", 2: "#2E5E44", 3: "#B9312A" };
   const PLACE_MAP = Object.fromEntries(DATA.places.map((p) => [p.id, p]));
   const I18N = window.PHANAT_I18N;
@@ -29,6 +29,23 @@
     if (!d) return dKey;
     return pick(d.nameTh, d.nameEn, d.nameZh);
   };
+
+  function mealMetaOf(p) {
+    switch (p.mealSlot) {
+      case "breakfast":
+        return { cls: "is-breakfast", label: pick("🍳 มื้อเช้า", "🍳 Breakfast", "🍳 早餐") };
+      case "lunch":
+        return { cls: "is-lunch", label: pick("🍜 มื้อกลางวัน", "🍜 Lunch", "🍜 午餐") };
+      case "dinner":
+        return { cls: "is-dinner", label: pick("🍽️ มื้อเย็น", "🍽️ Dinner", "🍽️ 晚餐") };
+      case "dessert":
+        return { cls: "is-dessert", label: pick("🍧 ของหวาน", "🍧 Dessert", "🍧 甜品") };
+      case "cafe":
+        return { cls: "is-cafe", label: pick("☕ คาเฟ่", "☕ Cafe", "☕ 咖啡") };
+      default:
+        return null;
+    }
+  }
 
   function cloneDays(daysObj) {
     return {
@@ -44,16 +61,17 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.days && Array.isArray(parsed.days[1])) {
-          return {
-            days: {
-              1: parsed.days[1].filter((id) => PLACE_MAP[id]),
-              2: (parsed.days[2] || []).filter((id) => PLACE_MAP[id]),
-              3: (parsed.days[3] || []).filter((id) => PLACE_MAP[id])
-            },
-            activePreset: parsed.activePreset || "custom",
-            startMin: Number(parsed.startMin) || 480,
-            includeEvening: parsed.includeEvening !== false
-          };
+          const d1 = parsed.days[1].filter((id) => PLACE_MAP[id]);
+          const d2 = (parsed.days[2] || []).filter((id) => PLACE_MAP[id]);
+          const d3 = (parsed.days[3] || []).filter((id) => PLACE_MAP[id]);
+          if (d1.length + d2.length + d3.length > 0) {
+            return {
+              days: { 1: d1, 2: d2, 3: d3 },
+              activePreset: parsed.activePreset || "custom",
+              startMin: Number(parsed.startMin) || 480,
+              includeEvening: parsed.includeEvening !== false
+            };
+          }
         }
       }
     } catch (_) {}
@@ -71,9 +89,10 @@
     days: saved.days,
     activePreset: saved.activePreset,
     activeDay: 1,
-    mapDayFilter: "all",
+    mapDayFilter: "1", // Synced with activeDay by default (can switch to "all" anytime)
     mapMode: "gps",
     catalogFilter: "all",
+    searchQuery: "",
     startMin: saved.startMin,
     includeEvening: saved.includeEvening
   };
@@ -102,7 +121,40 @@
   }
 
   /* ==========================================================================
-     Math Helpers: Distance, Travel Time & 08:00–16:00 Schedule Engine
+     Unified Bidirectional Day Sync (Master Bar <-> Map <-> Timeline)
+     ========================================================================== */
+  function setSyncedDay(dayNum, opts) {
+    const d = Math.max(1, Math.min(3, Number(dayNum) || 1));
+    state.activeDay = d;
+    if (!opts || opts.syncMap !== false) {
+      state.mapDayFilter = String(d);
+    }
+    syncDayControlStates();
+    renderTimeline();
+    renderMap();
+  }
+
+  function syncDayControlStates() {
+    // Master Sync Bar
+    document.querySelectorAll("[data-sync-day]").forEach((btn) => {
+      const isAct = Number(btn.getAttribute("data-sync-day")) === state.activeDay;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", String(isAct));
+    });
+    // Map Filter Pills
+    document.querySelectorAll("[data-map-day]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-map-day") === state.mapDayFilter);
+    });
+    // Timeline Day Tabs
+    document.querySelectorAll(".t3-day-tab").forEach((btn) => {
+      const isAct = Number(btn.getAttribute("data-day")) === state.activeDay;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", String(isAct));
+    });
+  }
+
+  /* ==========================================================================
+     Math Helpers: Distance, Travel Time & Full-Day 08:00–16:00+ Schedule Engine
      ========================================================================== */
   function haversineKm(a, b) {
     const toRad = (deg) => (deg * Math.PI) / 180;
@@ -112,108 +164,116 @@
     const s =
       Math.sin(dLat / 2) ** 2 +
       Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
-    return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s)) * 1.32; // road factor
+    return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s)) * 1.32;
   }
 
   function travelMinutes(a, b) {
     const km = haversineKm(a, b);
     if (km < 0.45) return { km: Math.max(0.2, km), min: 4 };
-    if (km < 2.0) return { km, min: Math.max(6, Math.round((km / 22) * 60)) };
-    return { km, min: Math.max(10, Math.round((km / 42) * 60)) };
+    if (km < 1.5) return { km, min: 6 };
+    return { km, min: Math.max(6, Math.round((km / 42) * 60)) };
   }
 
-  function fmtMin(totalMin) {
-    const h = Math.floor(totalMin / 60) % 24;
-    const m = Math.round(totalMin % 60);
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  function fmtMin(m) {
+    const total = Math.max(0, Math.round(m));
+    const hh = Math.floor(total / 60) % 24;
+    const mm = total % 60;
+    return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
   }
 
   function computeDaySchedule(dayNum) {
     const rawIds = state.days[dayNum] || [];
-    const places = rawIds
-      .map((id) => PLACE_MAP[id])
-      .filter((p) => p && (state.includeEvening || !p.isEveningBonus));
+    const ids = rawIds.filter((id) => {
+      const p = PLACE_MAP[id];
+      if (!p) return false;
+      if (!state.includeEvening && (p.openMin >= 960 || p.mealSlot === "dinner")) return false;
+      return true;
+    });
 
     const items = [];
-    let cursor = state.startMin;
+    let cursor = state.startMin; // 08:00 (480) default
+    let prev = null;
     let totalKm = 0;
     let totalTravelMin = 0;
     let totalPhotoMin = 0;
     let daytimeEnd = state.startMin;
-    let prev = null;
 
-    for (let i = 0; i < places.length; i++) {
-      const p = places[i];
-      let leg = null;
+    let hasBreakfast = false;
+    let hasLunch = false;
+    let hasDinner = false;
+
+    ids.forEach((id, idx) => {
+      const p = PLACE_MAP[id];
+      if (p.mealSlot === "breakfast") hasBreakfast = true;
+      if (p.mealSlot === "lunch") hasLunch = true;
+      if (p.mealSlot === "dinner") hasDinner = true;
+
+      let legKm = 0;
+      let legMin = 0;
       if (prev) {
-        leg = travelMinutes(prev, p);
-        cursor += leg.min;
-        totalKm += leg.km;
-        totalTravelMin += leg.min;
+        const leg = travelMinutes(prev, p);
+        legKm = leg.km;
+        legMin = leg.min;
+        cursor += legMin;
+        totalKm += legKm;
+        totalTravelMin += legMin;
       }
 
-      let alert = "";
-      let arrivedMin = cursor;
+      let waitedForOpen = false;
+      const isEvening = p.openMin >= 960 || p.mealSlot === "dinner";
 
-      if (p.isEveningBonus && cursor < p.openMin) {
-        // Evening bonus starts cleanly at 16:00 (or opening time)
-        arrivedMin = p.openMin;
-        alert = pick(
-          `🌆 โบนัสมื้อเย็นพิเศษ (เปิด ${fmtMin(p.openMin)} น. ต่อจากตารางหลัก 08:00–16:00 น.)`,
-          `🌆 Optional evening dinner (opens ${fmtMin(p.openMin)} after 08:00–16:00 daytime plan)`,
-          `🌆 晚间加餐推荐（${fmtMin(p.openMin)} 营业，完美衔接 08:00–16:00 白天行程）`
-        );
+      // Ensure lunch naturally falls around midday if it's late morning & open, and evening starts >= 16:30 if early
+      if (isEvening && cursor < Math.max(p.openMin, 990)) {
+        cursor = Math.max(p.openMin, 990); // 16:30+ evening transition
+        waitedForOpen = true;
       } else if (cursor < p.openMin) {
-        const waitMin = p.openMin - cursor;
-        arrivedMin = p.openMin;
-        alert = pick(
-          `⏳ ร้านเปิด ${fmtMin(p.openMin)} น. (เผื่อเวลาพัก/รอเปิด ~${waitMin} นาที หรือสลับลำดับขึ้น–ลงได้)`,
-          `⏳ Opens at ${fmtMin(p.openMin)} (~${waitMin} min wait, or reorder stops)`,
-          `⏳ ${fmtMin(p.openMin)} 开门（需稍候约 ${waitMin} 分钟或调整顺序）`
-        );
-      } else if (cursor >= p.closeMin) {
-        alert = pick(
-          `⚠️ ถึงหลังเวลาปิด (${fmtMin(p.closeMin)} น.) แนะนำย้ายขึ้นลำดับก่อนหน้า`,
-          `⚠️ Arrives after closing (${fmtMin(p.closeMin)}) — try moving earlier`,
-          `⚠️ 抵达已过打烊时间（${fmtMin(p.closeMin)}），建议调前顺序`
-        );
+        cursor = p.openMin;
+        waitedForOpen = true;
       }
 
-      const stayMin = p.visitMin + p.photoMin;
-      const departMin = arrivedMin + stayMin;
+      const startMin = cursor;
+      const stayMin = (p.visitMin || 35) + (p.photoMin || 20);
+      const endMin = startMin + stayMin;
+      cursor = endMin;
 
-      if (!p.isEveningBonus && departMin > p.closeMin && !alert) {
-        alert = pick(
-          `⚠️ ร้านปิด ${fmtMin(p.closeMin)} น. แนะนำกระชับเวลาเล็กน้อย`,
-          `⚠️ Closes at ${fmtMin(p.closeMin)} — keep visit concise`,
-          `⚠️ 店铺于 ${fmtMin(p.closeMin)} 打烊，建议精简停留时间`
-        );
-      } else if (!p.isEveningBonus && departMin > 975 && !alert) {
-        alert = pick(
-          `⏰ เลยกรอบ 16:00 น. เล็กน้อย (จบ ${fmtMin(departMin)} น.) สามารถย้ายบางจุดไปวันอื่นได้`,
-          `⏰ Slightly past 16:00 target (ends ${fmtMin(departMin)})`,
-          `⏰ 略超 16:00 目标时间（${fmtMin(departMin)} 结束）`
+      totalPhotoMin += p.photoMin || 20;
+      if (!isEvening) daytimeEnd = endMin;
+
+      const alerts = [];
+      if (waitedForOpen && !isEvening) {
+        alerts.push(
+          pick(
+            `รอร้านเปิดเวลา ${fmtMin(p.openMin)} น.`,
+            `Waits for opening at ${fmtMin(p.openMin)}`,
+            `等待营业 ${fmtMin(p.openMin)}`
+          )
         );
       }
-
-      if (p.closedNote && !alert) {
-        alert = `ℹ️ ${p.closedNote}`;
+      if (endMin > p.closeMin) {
+        alerts.push(
+          pick(
+            `ร้านปิด ${fmtMin(p.closeMin)} น. — แนะนำสลับลำดับให้เร็วขึ้น`,
+            `Closes at ${fmtMin(p.closeMin)} — move earlier`,
+            `${fmtMin(p.closeMin)} 打烊，建议提前安排`
+          )
+        );
       }
-
-      totalPhotoMin += p.photoMin;
-      if (!p.isEveningBonus) daytimeEnd = departMin;
+      if (p.closedNote) {
+        alerts.push(p.closedNote);
+      }
 
       items.push({
-        order: i + 1,
+        order: idx + 1,
         place: p,
-        leg,
-        startMin: arrivedMin,
-        endMin: departMin,
-        alert
+        legKm: Math.round(legKm * 10) / 10,
+        legMin,
+        startMin,
+        endMin,
+        isEvening,
+        alerts
       });
-      cursor = departMin;
       prev = p;
-    }
+    });
 
     return {
       dayNum,
@@ -223,7 +283,10 @@
       totalPhotoMin,
       daytimeEnd,
       finalEnd: items.length ? items[items.length - 1].endMin : state.startMin,
-      within16: daytimeEnd <= 975 // <= 16:15 grace
+      within16: daytimeEnd <= 990, // <= 16:30 daytime grace
+      hasBreakfast,
+      hasLunch,
+      hasDinner
     };
   }
 
@@ -256,12 +319,10 @@
 
   function assignPlaceToDay(placeId, targetDay) {
     const current = assignedDayOf(placeId);
-    // Remove from all days first
     for (const d of [1, 2, 3]) {
       state.days[d] = (state.days[d] || []).filter((id) => id !== placeId);
     }
     if (current === targetDay) {
-      // Clicking the already active day removes it (toggle off)
       state.activePreset = "custom";
       persist();
       renderAll();
@@ -271,15 +332,18 @@
     if (targetDay >= 1 && targetDay <= 3) {
       state.days[targetDay].push(placeId);
       state.activeDay = targetDay;
+      if (state.mapDayFilter !== "all") {
+        state.mapDayFilter = String(targetDay);
+      }
       state.activePreset = "custom";
       persist();
       renderAll();
       const p = PLACE_MAP[placeId];
       showToast(
         pick(
-          `เพิ่ม “${p.nameTh}” ลงวันที่ ${targetDay} และอัปเดตแผนที่แล้ว`,
-          `Added “${p.nameEn}” to Day ${targetDay} & updated map`,
-          `已将“${p.nameZh}”加入第 ${targetDay} 天并更新地图`
+          `เพิ่ม ${p.emoji || "📍"} “${p.nameTh}” ลงวันที่ ${targetDay} แล้ว`,
+          `Added ${p.emoji || "📍"} “${p.nameEn}” to Day ${targetDay}`,
+          `已将 ${p.emoji || "📍"}“${p.nameZh}”加入第 ${targetDay} 天`
         )
       );
     }
@@ -296,7 +360,7 @@
   }
 
   /* ==========================================================================
-     Live Leaflet Custom Route Map
+     Live Leaflet Emoji Route Map (OpenStreetMap + Esri Street + Satellite)
      ========================================================================== */
   let map = null;
   let routeLayerGroup = null;
@@ -345,12 +409,27 @@
     routeLayerGroup = L.layerGroup().addTo(map);
   }
 
+  function renderEmojiLegend() {
+    const host = document.getElementById("t3-emoji-legend");
+    if (!host || !DATA.mapEmojiLegend) return;
+    host.innerHTML = DATA.mapEmojiLegend
+      .map(
+        (item) => `
+      <span class="t3-legend-chip">
+        <span aria-hidden="true">${item.emoji}</span>
+        <span>${pick(item.labelTh, item.labelEn, item.labelZh)}</span>
+      </span>
+    `
+      )
+      .join("");
+  }
+
   function renderMap() {
     if (!map || !routeLayerGroup) return;
     routeLayerGroup.clearLayers();
 
-    const daysToDraw =
-      state.mapDayFilter === "all" ? [1, 2, 3] : [Number(state.mapDayFilter)];
+    const showAll = state.mapDayFilter === "all";
+    const daysToDraw = showAll ? [1, 2, 3] : [Number(state.mapDayFilter)];
     const allCoords = [];
 
     daysToDraw.forEach((d) => {
@@ -364,32 +443,46 @@
         latlngs.push(ll);
         allCoords.push(ll);
 
+        const orderLabel = showAll ? `D${d}.${item.order}` : `${item.order}`;
         const icon = L.divIcon({
-          className: "t3-leaflet-custom-icon",
-          html: `<div class="t3-pin-marker" style="background:${color};"><span>D${d}.${item.order}</span></div>`,
-          iconSize: [34, 34],
-          iconAnchor: [17, 34],
-          popupAnchor: [0, -34]
+          className: "t3-leaflet-emoji-icon",
+          html: `
+            <div class="t3-emoji-pin" style="--pin-color:${color};">
+              <span class="t3-emoji-pin-glyph" aria-hidden="true">${p.emoji || "📍"}</span>
+              <span class="t3-emoji-pin-order">${orderLabel}</span>
+            </div>
+          `,
+          iconSize: [42, 42],
+          iconAnchor: [21, 40],
+          popupAnchor: [0, -38]
         });
 
+        const shortName = nameOf(p).split("(")[0].trim();
         const popupHtml = `
           <div class="t3-popup-card">
             <img src="${p.image}" alt="${nameOf(p)}" />
             <div class="t3-popup-body">
-              <span style="display:inline-block;padding:0.12rem 0.45rem;border-radius:999px;background:${color};color:#fff;font-size:0.65rem;font-weight:800;margin-bottom:0.25rem;">
-                วันที่ ${d} • จุดที่ ${item.order} (${fmtMin(item.startMin)}–${fmtMin(item.endMin)})
+              <span style="display:inline-block;padding:0.12rem 0.48rem;border-radius:999px;background:${color};color:#fff;font-size:0.66rem;font-weight:800;margin-bottom:0.25rem;">
+                ${p.emoji || "📍"} ${pick(`วันที่ ${d} • จุดที่ ${item.order}`, `Day ${d} • Stop ${item.order}`, `第${d}天 • 第${item.order}站`)} (${fmtMin(item.startMin)}–${fmtMin(item.endMin)})
               </span>
               <strong>${nameOf(p)}</strong>
               <div class="t3-popup-meta">
                 🕒 ${hoursOf(p)}<br/>
-                📸 เว้นเวลาถ่ายรูปเช็คอิน ${p.photoMin} นาที • ★ ${p.rating}
+                📸 ${pick(`เว้นถ่ายรูปเช็คอิน ${p.photoMin} นาที`, `Photo buffer ${p.photoMin} min`, `预留拍照 ${p.photoMin} 分钟`)} • ★ ${p.rating}
               </div>
-              <button type="button" class="t3-popup-btn" data-open-bp="${p.id}">🎬 ดูแบบร่างถ่ายทำคอนเทนต์</button>
+              <button type="button" class="t3-popup-btn" data-open-bp="${p.id}">🎬 ${pick("ดูแบบร่างถ่ายทำคอนเทนต์", "View Content Script", "查看拍摄脚本")}</button>
             </div>
           </div>
         `;
 
-        const marker = L.marker(ll, { icon }).bindPopup(popupHtml, { maxWidth: 260 });
+        const marker = L.marker(ll, { icon })
+          .bindTooltip(`${p.emoji || ""} ${orderLabel}. ${shortName}`, {
+            direction: "top",
+            offset: [0, -34],
+            className: "t3-pin-tooltip"
+          })
+          .bindPopup(popupHtml, { maxWidth: 265 });
+
         marker.on("popupopen", () => {
           setTimeout(() => {
             document.querySelectorAll("[data-open-bp]").forEach((btn) => {
@@ -411,7 +504,7 @@
     });
 
     if (allCoords.length >= 2) {
-      map.fitBounds(L.latLngBounds(allCoords), { padding: [36, 36], maxZoom: 14 });
+      map.fitBounds(L.latLngBounds(allCoords), { padding: [40, 40], maxZoom: 14 });
     } else if (allCoords.length === 1) {
       map.setView(allCoords[0], 14);
     }
@@ -437,21 +530,23 @@
       }
     });
 
-    // Update 4-District Cultural Map summary legend
-    const legHost = document.getElementById("t3-4dist-legend");
-    if (legHost) {
-      const selectedIds = [...state.days[1], ...state.days[2], ...state.days[3]];
-      const keys = ["oldtown", "engkor", "basketry", "food", "cafe", "temple"];
-      legHost.innerHTML = keys
-        .map((k) => {
-          const dInfo = DATA.districts[k];
-          const chosen = selectedIds
-            .map((id) => PLACE_MAP[id])
-            .filter((p) => p && p.district === k);
+    // Render 4-District Cultural Map Legend
+    const d4Legend = document.getElementById("t3-4dist-legend");
+    if (d4Legend) {
+      const counts = { oldtown: 0, engkor: 0, basketry: 0, food: 0 };
+      [1, 2, 3].forEach((d) => {
+        (state.days[d] || []).forEach((id) => {
+          const p = PLACE_MAP[id];
+          if (p && counts[p.district] !== undefined) counts[p.district]++;
+        });
+      });
+      d4Legend.innerHTML = ["oldtown", "engkor", "basketry", "food"]
+        .map((key) => {
+          const dist = DATA.districts[key];
           return `
-            <div class="t3-4dist-chip">
-              <strong><span class="t3-day-dot" style="background:${dInfo.color};"></span>${distNameOf(k)} (${chosen.length})</strong>
-              <span style="color:#5c5c63;">${chosen.length ? chosen.map((p) => nameOf(p)).join(" • ") : pick("ยังไม่ได้เลือกจุดในโซนนี้", "No stops selected yet", "暂未选择该区站点")}</span>
+            <div class="t3-dist-badge-card">
+              <strong style="color:${dist.color};">${dist.emoji} ${distNameOf(key)}</strong>
+              <span>${pick(`เลือกไว้ในแผนของคุณ ${counts[key]} จุด`, `${counts[key]} selected stops`, `已加入 ${counts[key]} 个站点`)}</span>
             </div>
           `;
         })
@@ -460,55 +555,57 @@
   }
 
   /* ==========================================================================
-     Render Presets, KPIs, Timeline & Catalog
+     Render UI: 7 Presets, KPIs, Synced Day Timeline, 3-Meal Bar & 36-Spot Grid
      ========================================================================== */
   function renderPresetsAndKpis() {
-    const presetHost = document.getElementById("t3-preset-pills");
-    const descEl = document.getElementById("t3-preset-desc");
+    const pillsHost = document.getElementById("t3-preset-pills");
+    const descHost = document.getElementById("t3-preset-desc");
     const inspoHost = document.getElementById("t3-inspo-links");
 
-    if (presetHost) {
-      presetHost.innerHTML =
-        DATA.presets
-          .map(
-            (pr) => `
-          <button type="button" class="t3-preset-btn ${state.activePreset === pr.id ? "active" : ""}" data-preset-id="${pr.id}">
-            ${pick(pr.nameTh, pr.nameEn, pr.nameZh)}
-          </button>
-        `
-          )
-          .join("") +
-        `<button type="button" class="t3-preset-btn is-danger" id="t3-clear-all">${pick("🧹 ล้างเลือกใหม่ทั้งหมด", "🧹 Clear All", "🧹 清空自选")}</button>`;
+    if (pillsHost) {
+      pillsHost.innerHTML = DATA.presets
+        .map(
+          (pr) => `
+        <button type="button" class="t3-preset-card ${state.activePreset === pr.id ? "active" : ""}" data-preset="${pr.id}">
+          <span class="t3-preset-ico" aria-hidden="true">${pr.icon}</span>
+          <span class="t3-preset-copy">
+            <strong>${pick(pr.nameTh, pr.nameEn, pr.nameZh)}</strong>
+            <small>${pr.tagTh}</small>
+          </span>
+        </button>
+      `
+        )
+        .join("");
 
-      presetHost.querySelectorAll("[data-preset-id]").forEach((btn) => {
+      pillsHost.querySelectorAll("[data-preset]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const pr = DATA.presets.find((x) => x.id === btn.getAttribute("data-preset-id"));
+          const pr = DATA.presets.find((x) => x.id === btn.getAttribute("data-preset"));
           if (!pr) return;
           state.days = cloneDays(pr.days);
           state.activePreset = pr.id;
+          state.activeDay = 1;
+          state.mapDayFilter = "1";
           persist();
           renderAll();
-          showToast(pick("โหลดแผนเที่ยวและสร้างแผนที่ใหม่เรียบร้อย!", "Preset loaded & custom map rebuilt!", "已载入行程并生成专属地图！"));
+          showToast(
+            pick(
+              `โหลดเทมเพลต “${pr.nameTh}” เต็มวัน 3 วันเรียบร้อยแล้ว`,
+              `Loaded full-day preset “${pr.nameEn}”`,
+              `已载入全天模板“${pr.nameZh}”`
+            )
+          );
         });
-      });
-
-      document.getElementById("t3-clear-all")?.addEventListener("click", () => {
-        state.days = { 1: [], 2: [], 3: [] };
-        state.activePreset = "custom";
-        persist();
-        renderAll();
-        showToast(pick("ล้างรายการทั้งหมดแล้ว — กดเลือกสถานที่ด้านล่างเพื่อจัดทริปเองได้เลย", "Cleared all stops — pick your own below", "已清空行程，请在下方自由挑选站点"));
       });
     }
 
-    if (descEl) {
-      const cur = DATA.presets.find((x) => x.id === state.activePreset);
-      descEl.textContent = cur
-        ? cur.descTh
+    if (descHost) {
+      const activePr = DATA.presets.find((x) => x.id === state.activePreset);
+      descHost.textContent = activePr
+        ? pick(activePr.descTh, activePr.descEn, activePr.descZh)
         : pick(
-            "แผนเที่ยวแบบกำหนดเอง (Custom Plan) — คุณสามารถปรับเพิ่ม ลด หรือสลับวันได้ตามต้องการ แผนที่และเวลาเดินทางจะอัปเดตอัตโนมัติ",
-            "Custom Plan active — add, remove, or reorder spots freely; map & timings recalculate live.",
-            "当前为自定义行程 — 可随时增删或调整天数，地图与时刻表实时更新。"
+            "แผนเที่ยวแบบกำหนดเอง (Custom Plan) — ปรับเพิ่ม ลด หรือสลับวันได้อิสระ แผนที่อิโมจิและตารางเวลาจะซิงค์อัปเดตทันที",
+            "Custom Plan active — add, remove, or reorder freely; emoji map & timings sync live.",
+            "当前为自定义行程 — 可自由增删或调整天数，表情符号地图与时刻表实时同步。"
           );
     }
 
@@ -541,98 +638,156 @@
 
   function renderTimeline() {
     const dayLabels = {
-      1: pick("วันที่ 1 • เมืองเก่า & อาร์ต", "Day 1 • Old Town & Art", "第1天 • 老城与街艺"),
-      2: pick("วันที่ 2 • จักสาน & คาเฟ่", "Day 2 • Basketry & Cafes", "第2天 • 竹编与咖啡馆"),
-      3: pick("วันที่ 3 • วัดสวย & เรือนกระจก", "Day 3 • Temples & Glasshouse", "第3天 • 寺庙与玻璃房")
+      1: pick("วันที่ 1 • เมืองเก่า & คาเฟ่", "Day 1 • Old Town & Cafes", "第1天 • 老城与咖啡"),
+      2: pick("วันที่ 2 • จักสาน & สวน", "Day 2 • Basketry & Gardens", "第2天 • 竹编与花园"),
+      3: pick("วันที่ 3 • วัดสวย & ขนมหวาน", "Day 3 • Temples & Sweets", "第3天 • 寺庙与甜品")
     };
-    // Update Day tab subtitles & active state
+    const shortLabels = {
+      1: pick("วันที่ 1", "Day 1", "第 1 天"),
+      2: pick("วันที่ 2", "Day 2", "第 2 天"),
+      3: pick("วันที่ 3", "Day 3", "第 3 天")
+    };
+
+    // Update BOTH Timeline Tabs & Master Sync Bar metadata in lockstep
     [1, 2, 3].forEach((d) => {
       const sched = computeDaySchedule(d);
       const tab = document.querySelector(`.t3-day-tab[data-day="${d}"]`);
       const strong = tab?.querySelector("strong");
       const meta = document.getElementById(`t3-tab-meta-${d}`);
-      if (tab) {
-        tab.classList.toggle("active", state.activeDay === d);
-        tab.setAttribute("aria-selected", String(state.activeDay === d));
-      }
+      const syncTitle = document.getElementById(`t3-sync-title-${d}`);
+      const syncMeta = document.getElementById(`t3-sync-meta-${d}`);
+
+      const metaText = sched.items.length
+        ? pick(
+            `${sched.items.length} จุด • ${fmtMin(state.startMin)}–${fmtMin(sched.finalEnd)}`,
+            `${sched.items.length} stops • ${fmtMin(state.startMin)}–${fmtMin(sched.finalEnd)}`,
+            `${sched.items.length} 站 • ${fmtMin(state.startMin)}–${fmtMin(sched.finalEnd)}`
+          )
+        : pick("ยังไม่ได้เลือกจุด", "0 stops", "0 站");
+
       if (strong) strong.textContent = dayLabels[d];
-      if (meta) {
-        meta.textContent = sched.items.length
-          ? pick(
-              `${sched.items.length} จุด • ${fmtMin(state.startMin)}–${fmtMin(sched.finalEnd)}`,
-              `${sched.items.length} stops • ${fmtMin(state.startMin)}–${fmtMin(sched.finalEnd)}`,
-              `${sched.items.length} 站 • ${fmtMin(state.startMin)}–${fmtMin(sched.finalEnd)}`
-            )
-          : pick("ยังไม่ได้เลือกจุด", "0 stops", "0 站");
-      }
+      if (meta) meta.textContent = metaText;
+      if (syncTitle) syncTitle.textContent = shortLabels[d];
+      if (syncMeta) syncMeta.textContent = metaText;
     });
+
+    syncDayControlStates();
 
     const sched = computeDaySchedule(state.activeDay);
     const summaryEl = document.getElementById("t3-day-summary");
+    const mealEl = document.getElementById("t3-meal-tracker");
     const bodyEl = document.getElementById("t3-timeline-body");
 
     if (summaryEl) {
       const statusHtml = !sched.items.length
-        ? `<span class="t3-status-pill is-warn">เลือกสถานที่ด้านล่าง</span>`
+        ? `<span class="t3-status-pill is-warn">${pick("เลือกสถานที่ด้านล่าง", "Pick spots below", "请在下方选择站点")}</span>`
         : sched.within16
-        ? `<span class="t3-status-pill is-ok">✓ พอดีกรอบ 08:00–16:00 น.</span>`
-        : `<span class="t3-status-pill is-warn">⏰ ช่วงกลางวันจบ ${fmtMin(sched.daytimeEnd)} น.</span>`;
+        ? `<span class="t3-status-pill is-ok">✓ ${pick("เต็มวันพอดีกรอบ 08:00–16:00+", "Full day fits 08:00–16:00+", "全天节奏刚好 08:00–16:00+")}</span>`
+        : `<span class="t3-status-pill is-warn">⏰ ${pick(`ช่วงกลางวันจบ ${fmtMin(sched.daytimeEnd)} น.`, `Daytime ends ${fmtMin(sched.daytimeEnd)}`, `日间行程至 ${fmtMin(sched.daytimeEnd)}`)}</span>`;
 
       summaryEl.innerHTML = `
         <div>
-          <strong>วันที่ ${state.activeDay}</strong> • ${sched.items.length} จุด • ระยะทาง ~<strong>${sched.totalKm} กม.</strong> • เว้นถ่ายรูป <strong>${sched.totalPhotoMin} นาที</strong>
+          <strong>${shortLabels[state.activeDay]}</strong> • ${sched.items.length} ${pick("จุด", "stops", "站")} • ~<strong>${sched.totalKm} ${pick("กม.", "km", "公里")}</strong> • 📸 <strong>${sched.totalPhotoMin} ${pick("นาที", "min", "分钟")}</strong>
         </div>
         ${statusHtml}
       `;
+    }
+
+    // Interactive 3-Meal Completeness Bar
+    if (mealEl) {
+      const meals = [
+        { key: "breakfast", has: sched.hasBreakfast, ok: pick("🍳 มื้อเช้า ✓", "🍳 Breakfast ✓", "🍳 早餐 ✓"), miss: pick("🍳 + เพิ่มมื้อเช้า", "🍳 + Add Breakfast", "🍳 + 添加早餐") },
+        { key: "lunch", has: sched.hasLunch, ok: pick("🍜 มื้อกลางวัน ✓", "🍜 Lunch ✓", "🍜 午餐 ✓"), miss: pick("🍜 + เพิ่มมื้อกลางวัน", "🍜 + Add Lunch", "🍜 + 添加午餐") },
+        { key: "dinner", has: sched.hasDinner, ok: pick("🍽️ มื้อเย็น ✓", "🍽️ Dinner ✓", "🍽️ 晚餐 ✓"), miss: pick("🍽️ + เพิ่มมื้อเย็น", "🍽️ + Add Dinner", "🍽️ + 添加晚餐") }
+      ];
+      mealEl.innerHTML = `
+        <span class="t3-meal-label">${pick("เช็กอาหาร 3 มื้อ:", "3 Meals Check:", "三餐检查:")}</span>
+        ${meals
+          .map(
+            (m) => `
+          <button type="button" class="t3-meal-pill ${m.has ? "is-has" : "is-miss"}" data-jump-meal="${m.key}">
+            ${m.has ? m.ok : m.miss}
+          </button>
+        `
+          )
+          .join("")}
+      `;
+      mealEl.querySelectorAll("[data-jump-meal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.catalogFilter = btn.getAttribute("data-jump-meal");
+          state.searchQuery = "";
+          const searchInput = document.getElementById("t3-catalog-search");
+          if (searchInput) searchInput.value = "";
+          renderCatalogGrid();
+          document.getElementById("places-catalog")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
     }
 
     if (!bodyEl) return;
     if (!sched.items.length) {
       bodyEl.innerHTML = `
         <div class="t3-empty-day">
-          ยังไม่มีสถานที่ใน <strong>วันที่ ${state.activeDay}</strong><br />
-          เลื่อนลงไปกดปุ่ม <strong>“+ วันที่ ${state.activeDay}”</strong> ที่การ์ดสถานที่หรือคาเฟ่ด้านล่างได้เลยครับ
+          ${pick(
+            `ยังไม่มีสถานที่ใน <strong>วันที่ ${state.activeDay}</strong><br/>เลื่อนลงไปกดปุ่ม <strong>“+ วันที่ ${state.activeDay}”</strong> ที่การ์ดสถานที่ คาเฟ่ หรือร้านอาหาร 3 มื้อด้านล่างได้เลยครับ`,
+            `No stops in <strong>Day ${state.activeDay}</strong> yet.<br/>Scroll down and tap <strong>“+ Day ${state.activeDay}”</strong> on any spot below.`,
+            `<strong>第 ${state.activeDay} 天</strong>暂未选择站点。<br/>请在下方景点与美食卡片上点击 <strong>“+ 第 ${state.activeDay} 天”</strong>。`
+          )}
         </div>
       `;
       return;
     }
 
     const dayColor = DAY_COLORS[state.activeDay];
+    let eveningDividerShown = false;
+
     bodyEl.innerHTML = sched.items
       .map((item, idx) => {
         const p = item.place;
-        const travelHtml = item.leg
-          ? `
-          <div class="t3-travel-connector">
-            <span class="t3-travel-line" aria-hidden="true"></span>
-            <span>🚗 เดินทางประมาณ ${item.leg.min} นาที (${item.leg.km.toFixed(1)} กม.)</span>
-          </div>
-        `
-          : "";
+        const meal = mealMetaOf(p);
+        let dividerHtml = "";
+        if (item.isEvening && !eveningDividerShown) {
+          eveningDividerShown = true;
+          dividerHtml = `<div class="t3-evening-divider">🌆 ${pick("ช่วงเย็น & มื้อค่ำ (หลัง 16:00 น.)", "Evening & Dinner (After 16:00)", "傍晚与晚餐时段（16:00 后）")}</div>`;
+        }
+
+        const legHtml =
+          idx > 0
+            ? `<div class="t3-travel-leg">🚗 ${pick(`เดินทางประมาณ ${item.legMin} นาที (${item.legKm} กม.)`, `Drive ~${item.legMin} min (${item.legKm} km)`, `车程约 ${item.legMin} 分钟 (${item.legKm} 公里)`)}</div>`
+            : "";
+
+        const alertsHtml = item.alerts
+          .map((a) => `<div class="t3-stop-alert">ℹ️ ${a}</div>`)
+          .join("");
 
         return `
-          ${travelHtml}
-          <article class="t3-stop-item ${p.isEveningBonus ? "is-evening" : ""}">
+          ${dividerHtml}
+          ${legHtml}
+          <article class="t3-stop-card">
             <div class="t3-stop-thumb-col">
-              <img class="t3-stop-thumb" src="${p.image}" alt="${nameOf(p)}" loading="lazy" />
-              <span class="t3-stop-order-badge" style="background:${dayColor};">D${state.activeDay}.${item.order}</span>
+              <div class="t3-stop-thumb-wrap">
+                <img class="t3-stop-thumb" src="${p.image}" alt="${nameOf(p)}" loading="lazy" />
+                <span class="t3-stop-emoji-corner" aria-hidden="true">${p.emoji || "📍"}</span>
+              </div>
+              <span class="t3-stop-num" style="background:${dayColor};">D${state.activeDay}.${item.order}</span>
             </div>
-            <div class="t3-stop-main">
-              <div class="t3-stop-time-row">
-                <span class="t3-time-badge">🕒 ${fmtMin(item.startMin)} – ${fmtMin(item.endMin)} น.</span>
-                <span class="t3-photo-buffer-pill">📸 ถ่ายรูปเช็คอิน ${p.photoMin} นาที</span>
+            <div>
+              <div class="t3-stop-top">
+                <div class="t3-stop-badges-left">
+                  <span class="t3-time-badge">🕒 ${fmtMin(item.startMin)} – ${fmtMin(item.endMin)}</span>
+                  ${meal ? `<span class="t3-meal-tag ${meal.cls}">${meal.label}</span>` : ""}
+                </div>
+                <span class="t3-photo-pill">📸 ${pick(`ถ่ายรูป ${p.photoMin} นาที`, `${p.photoMin}m photo`, `拍照 ${p.photoMin}分`)}</span>
               </div>
-              <h3 class="t3-stop-title">${nameOf(p)}</h3>
-              <div class="t3-stop-hours">
-                ${hoursOf(p)} • เที่ยว/ชิม ${p.visitMin} นาที + ถ่ายรูป ${p.photoMin} นาที
-              </div>
-              ${item.alert ? `<div class="t3-stop-alert">${item.alert}</div>` : ""}
+              <h3 class="t3-stop-name">${nameOf(p)}</h3>
+              <div class="t3-stop-hours">${hoursOf(p)} • ${pick(`เที่ยว/ทาน ${p.visitMin} นาที + ถ่ายรูป ${p.photoMin} นาที`, `Visit ${p.visitMin}m + Photo ${p.photoMin}m`, `游览/用餐 ${p.visitMin}分 + 拍照 ${p.photoMin}分`)}</div>
+              ${alertsHtml}
               <div class="t3-stop-actions">
-                <button type="button" class="t3-mini-btn is-script" data-open-bp="${p.id}">🎬 แบบร่างถ่ายทำ</button>
-                <div class="t3-mini-btn-group">
-                  <button type="button" class="t3-mini-btn" data-move-up="${idx}" ${idx === 0 ? "disabled" : ""} title="เลื่อนขึ้น">↑</button>
-                  <button type="button" class="t3-mini-btn" data-move-down="${idx}" ${idx === sched.items.length - 1 ? "disabled" : ""} title="เลื่อนลง">↓</button>
-                  <button type="button" class="t3-mini-btn is-remove" data-remove-id="${p.id}" title="นำออกจากวัน">✕ นำออก</button>
+                <button type="button" class="t3-mini-btn is-script" data-open-bp="${p.id}">🎬 ${pick("แบบร่างถ่ายทำ", "Content Script", "拍摄脚本")}</button>
+                <div style="display:flex;gap:0.28rem;">
+                  <button type="button" class="t3-mini-btn" data-move-up="${idx}" ${idx === 0 ? "disabled" : ""} aria-label="เลื่อนขึ้น">↑</button>
+                  <button type="button" class="t3-mini-btn" data-move-down="${idx}" ${idx === sched.items.length - 1 ? "disabled" : ""} aria-label="เลื่อนลง">↓</button>
+                  <button type="button" class="t3-mini-btn" data-remove-id="${p.id}" aria-label="นำออก">✕ ${pick("นำออก", "Remove", "移除")}</button>
                 </div>
               </div>
             </div>
@@ -655,111 +810,159 @@
     });
   }
 
-  function renderCatalogFilters() {
-    const host = document.getElementById("t3-catalog-filters");
-    if (!host) return;
-    const filters = [
-      { id: "all", label: `ทั้งหมด (${DATA.places.length})` },
-      { id: "cafe", label: `☕ คาเฟ่ Lemon8 (${DATA.places.filter((p) => p.category === "cafe").length})` },
-      { id: "oldtown", label: "🏛️ ย่านเมืองเก่า & สตรีทอาร์ต" },
-      { id: "engkor", label: "🏮 ถนนเอ็งกอ" },
-      { id: "basketry", label: "🧺 ตลาดจักสาน & TBHC" },
-      { id: "food", label: "🍜 พนัสชวนชิม & สเต็ก 80's" },
-      { id: "temple", label: "🙏 วัดสวย Unseen" }
-    ];
-
-    host.innerHTML = filters
-      .map(
-        (f) => `
-      <button type="button" class="t3-filter-btn ${state.catalogFilter === f.id ? "active" : ""}" data-cat-filter="${f.id}">
-        ${f.label}
-      </button>
-    `
-      )
-      .join("");
-
-    host.querySelectorAll("[data-cat-filter]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.catalogFilter = btn.getAttribute("data-cat-filter");
-        renderCatalogFilters();
-        renderCatalogGrid();
-      });
-    });
+  function matchesFilter(p, filterKey) {
+    if (filterKey === "all") return true;
+    if (filterKey === "breakfast") return p.mealSlot === "breakfast";
+    if (filterKey === "lunch") return p.mealSlot === "lunch";
+    if (filterKey === "dinner") return p.mealSlot === "dinner";
+    if (filterKey === "cafe") return p.mealSlot === "cafe" || p.mealSlot === "dessert";
+    if (filterKey === "sight") return p.mealSlot === "sight";
+    if (filterKey === "baansanjai") return (p.sourceTag || "").includes("บ้านสานใจ");
+    if (filterKey === "lemon8") return (p.sourceTag || "").includes("Lemon8") || (p.reviewSource || "").includes("Lemon8");
+    if (filterKey === "pdf") return (p.sourceTag || "").includes("PDF") || Boolean(p.tiktokUrl);
+    if (filterKey === "unassigned") return assignedDayOf(p.id) === 0;
+    return true;
   }
 
   function renderCatalogGrid() {
-    const host = document.getElementById("t3-catalog-grid");
-    if (!host) return;
+    const filtersEl = document.getElementById("t3-catalog-filters");
+    const gridEl = document.getElementById("t3-places-grid");
+    const countEl = document.getElementById("t3-search-count");
 
+    const filterDefs = [
+      { key: "all", label: pick("✨ ทั้งหมด", "✨ All", "✨ 全部") },
+      { key: "breakfast", label: pick("🍳 อาหารเช้า", "🍳 Breakfast", "🍳 早餐") },
+      { key: "lunch", label: pick("🍜 อาหารกลางวัน", "🍜 Lunch", "🍜 午餐") },
+      { key: "dinner", label: pick("🍽️ อาหารเย็น", "🍽️ Dinner", "🍽️ 晚餐") },
+      { key: "cafe", label: pick("☕ คาเฟ่ & ขนมหวาน", "☕ Cafes & Sweets", "☕ 咖啡甜品") },
+      { key: "sight", label: pick("🛕 วัด & 4 ย่าน", "🛕 Temples & 4 Districts", "🛕 寺庙与街区") },
+      { key: "baansanjai", label: pick("🏡 แนะนำจากบ้านสานใจ", "🏡 Baan San Jai Picks", "🏡 社区推荐") },
+      { key: "lemon8", label: pick("🍋 รีวิวจาก Lemon8", "🍋 Lemon8 Hits", "🍋 Lemon8 热门") },
+      { key: "pdf", label: pick("📋 ลิสต์ PDF", "📋 PDF List", "📋 PDF 清单") },
+      { key: "unassigned", label: pick("➕ ยังไม่ได้เลือก", "➕ Not in Plan Yet", "➕ 尚未加入") }
+    ];
+
+    if (filtersEl) {
+      filtersEl.innerHTML = filterDefs
+        .map((f) => {
+          const cnt = DATA.places.filter((p) => matchesFilter(p, f.key)).length;
+          return `
+            <button type="button" class="t3-filter-pill ${state.catalogFilter === f.key ? "active" : ""}" data-cat-filter="${f.key}">
+              ${f.label} (${cnt})
+            </button>
+          `;
+        })
+        .join("");
+
+      filtersEl.querySelectorAll("[data-cat-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.catalogFilter = btn.getAttribute("data-cat-filter");
+          renderCatalogGrid();
+        });
+      });
+    }
+
+    if (!gridEl) return;
+    const q = (state.searchQuery || "").trim().toLowerCase();
     const list = DATA.places.filter((p) => {
-      if (state.catalogFilter === "all") return true;
-      if (state.catalogFilter === "cafe") return p.category === "cafe";
-      return p.district === state.catalogFilter;
+      if (!matchesFilter(p, state.catalogFilter)) return false;
+      if (!q) return true;
+      const hay = [
+        p.nameTh,
+        p.nameEn,
+        p.nameZh,
+        p.areaTh,
+        p.sourceTag,
+        ...(p.badges || []),
+        ...(p.highlights || []),
+        ...(p.comments || [])
+      ]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
     });
 
-    host.innerHTML = list
+    if (countEl) {
+      countEl.textContent = pick(
+        `แสดง ${list.length} / ${DATA.places.length} พิกัด`,
+        `Showing ${list.length} / ${DATA.places.length} spots`,
+        `显示 ${list.length} / ${DATA.places.length} 处`
+      );
+    }
+
+    if (!list.length) {
+      gridEl.innerHTML = `
+        <div class="t3-empty-search">
+          ${pick("ไม่พบสถานที่ที่ตรงกับคำค้นหา — ลองเปลี่ยนคำค้นหรือกด “✨ ทั้งหมด” เพื่อดูครบทั้ง 36 พิกัดครับ", "No matching spots found — clear search or select 'All' to browse all 36 spots.", "未找到匹配地点 — 请清空搜索或点击“全部”浏览 36 处精选。")}
+        </div>
+      `;
+      return;
+    }
+
+    gridEl.innerHTML = list
       .map((p) => {
-        const pickedDay = assignedDayOf(p.id);
-        const distInfo = DATA.districts[p.district] || { color: "#C68B3C" };
-        const pickedCls = pickedDay ? `is-picked-${pickedDay}` : "";
+        const assigned = assignedDayOf(p.id);
+        const ribbonHtml = assigned
+          ? `<span class="t3-card-day-ribbon" style="background:${DAY_COLORS[assigned]};">✓ ${pick(`อยู่ในวันที่ ${assigned}`, `In Day ${assigned}`, `已选第 ${assigned} 天`)}</span>`
+          : "";
 
         return `
-          <article class="t3-place-card ${pickedCls}" data-place-id="${p.id}">
+          <article class="t3-place-card ${assigned ? "is-selected" : ""}">
             <div class="t3-card-media">
               <img src="${p.image}" alt="${nameOf(p)}" loading="lazy" />
+              <span class="t3-card-emoji-badge" aria-hidden="true">${p.emoji || "📍"}</span>
               <div class="t3-card-badges">
-                <div class="t3-card-badge-group">
-                  ${p.badges.map((b, i) => `<span class="t3-badge ${i === 0 ? "is-gold" : ""}">${b}</span>`).join("")}
-                </div>
-                ${pickedDay ? `<span class="t3-badge" style="background:${DAY_COLORS[pickedDay]};">✓ อยู่ในวันที่ ${pickedDay}</span>` : ""}
+                ${p.badges
+                  .slice(0, 2)
+                  .map((b, i) => `<span class="t3-badge ${i === 0 ? "is-gold" : ""}">${b}</span>`)
+                  .join("")}
               </div>
-              <span class="t3-photo-note">${p.imageSourceNote}</span>
+              <span class="t3-rating-chip">★ ${p.rating}</span>
+              ${ribbonHtml}
             </div>
 
             <div class="t3-card-body">
-              <span class="t3-card-district">
-                <span class="t3-day-dot" style="background:${distInfo.color};"></span>
-                <span>${distNameOf(p.district)} • ${p.areaTh}</span>
-              </span>
-
+              <div class="t3-card-area">${p.areaTh}</div>
               <h3 class="t3-card-title">${nameOf(p)}</h3>
 
-              <div class="t3-card-meta-box">
-                <div class="t3-rating-line">
-                  <span><span class="t3-stars">★ ${p.rating.toFixed(1)}</span> • ${p.reviewCountText}</span>
+              <div class="t3-card-meta-list">
+                <span>🕒 <strong>${hoursOf(p)}</strong></span>
+                <span>📸 ${pick(`เว้นเวลาถ่ายรูปเช็คอิน ${p.photoMin} นาที`, `Photo buffer: ${p.photoMin} min`, `预留拍照 ${p.photoMin} 分钟`)} • ⏱ ${pick(`เที่ยว/ทาน ${p.visitMin} นาที`, `Visit ${p.visitMin} min`, `停留 ${p.visitMin} 分钟`)}</span>
+              </div>
+
+              <div class="t3-review-box">
+                <div class="t3-review-head">
+                  <span>💬 ${p.reviewCountText}</span>
+                  <span>${p.reviewSource}</span>
                 </div>
-                <div>🕒 <strong>เวลาเปิด–ปิด:</strong> ${hoursOf(p)}</div>
-                <div>📸 <strong>เวลาแนะนำ:</strong> เที่ยว/ชิม ${p.visitMin} นาที + <strong>เว้นถ่ายรูปเช็คอิน ${p.photoMin} นาที</strong></div>
+                <div>${p.comments[0]}</div>
               </div>
 
-              <div class="t3-comments-box">
-                ${p.comments.map((c) => `<p class="t3-comment-quote">${c}</p>`).join("")}
+              <div class="t3-content-teaser">
+                <strong>🎬 ${pick("หัวข้อคอนเทนต์แนะนำ:", "Recommended Creator Hook:", "推荐短视频主题:")}</strong>
+                <div>${p.content.topics[0]}</div>
               </div>
 
-              <div class="t3-content-box">
-                <div class="t3-content-box-head">
-                  <span>🎬 ไอเดียหัวข้อคอนเทนต์แนะนำ</span>
-                  <span>4-Shot Draft</span>
+              <div class="t3-card-footer">
+                <div class="t3-assign-row" role="group" aria-label="เลือกวันลงแผนเที่ยว">
+                  ${[1, 2, 3]
+                    .map(
+                      (d) => `
+                    <button type="button" class="t3-assign-btn is-d${d} ${assigned === d ? "active" : ""}" data-assign-id="${p.id}" data-assign-day="${d}">
+                      ${assigned === d ? `✓ ${pick(`วันที่ ${d}`, `Day ${d}`, `第${d}天`)}` : `+ ${pick(`วันที่ ${d}`, `Day ${d}`, `第${d}天`)}`}
+                    </button>
+                  `
+                    )
+                    .join("")}
                 </div>
-                <p class="t3-content-hook">“${p.content.topics[0]}”</p>
-                <button type="button" class="t3-blueprint-btn" data-open-bp="${p.id}">
-                  ดูแบบร่างถ่ายทำครบ 4 ช็อต + แสง/การแต่งตัว →
-                </button>
-              </div>
 
-              <div class="t3-ext-links">
-                <a class="t3-ext-link" href="${p.mapsUrl}" target="_blank" rel="noopener noreferrer">📍 Google Maps ↗</a>
-                ${p.reviewUrl ? `<a class="t3-ext-link" href="${p.reviewUrl}" target="${p.reviewUrl.startsWith("http") ? "_blank" : "_self"}" rel="noopener noreferrer">💬 รีวิว (${p.reviewSource}) ↗</a>` : ""}
-                ${p.tiktokUrl ? `<a class="t3-ext-link" href="${p.tiktokUrl}" target="_blank" rel="noopener noreferrer">🎵 คลิป TikTok ↗</a>` : ""}
-                ${p.extraLinkUrl ? `<a class="t3-ext-link" href="${p.extraLinkUrl}" target="_blank" rel="noopener noreferrer">🎵 ${p.extraLinkLabel}</a>` : ""}
-              </div>
-
-              <div class="t3-card-pick-bar">
-                <span class="t3-pick-label">กดเลือกเพิ่ม/ย้ายเข้าแผนที่ทริปของคุณ (กดซ้ำเพื่อเอาออก):</span>
-                <div class="t3-pick-btns">
-                  <button type="button" class="t3-pick-btn ${pickedDay === 1 ? "active" : ""}" data-assign-id="${p.id}" data-assign-day="1">${pickedDay === 1 ? "✓ วันที่ 1" : "+ วันที่ 1"}</button>
-                  <button type="button" class="t3-pick-btn ${pickedDay === 2 ? "active" : ""}" data-assign-id="${p.id}" data-assign-day="2">${pickedDay === 2 ? "✓ วันที่ 2" : "+ วันที่ 2"}</button>
-                  <button type="button" class="t3-pick-btn ${pickedDay === 3 ? "active" : ""}" data-assign-id="${p.id}" data-assign-day="3">${pickedDay === 3 ? "✓ วันที่ 3" : "+ วันที่ 3"}</button>
+                <div class="t3-card-links">
+                  <button type="button" class="t3-card-link-btn is-blueprint" data-open-bp="${p.id}">🎬 ${pick("แบบร่างคอนเทนต์", "Content Draft", "拍摄脚本")}</button>
+                  ${
+                    p.tiktokUrl
+                      ? `<a class="t3-card-link-btn" href="${p.tiktokUrl}" target="_blank" rel="noopener noreferrer">🎵 TikTok ↗</a>`
+                      : `<a class="t3-card-link-btn" href="${p.mapsUrl}" target="_blank" rel="noopener noreferrer">📍 Google Maps ↗</a>`
+                  }
                 </div>
               </div>
             </div>
@@ -768,13 +971,13 @@
       })
       .join("");
 
-    host.querySelectorAll("[data-assign-id]").forEach((btn) => {
+    gridEl.querySelectorAll("[data-assign-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
         assignPlaceToDay(btn.getAttribute("data-assign-id"), Number(btn.getAttribute("data-assign-day")));
       });
     });
 
-    host.querySelectorAll("[data-open-bp]").forEach((btn) => {
+    gridEl.querySelectorAll("[data-open-bp]").forEach((btn) => {
       btn.addEventListener("click", () => openBlueprintModal(btn.getAttribute("data-open-bp")));
     });
   }
@@ -785,53 +988,52 @@
   function openBlueprintModal(placeId) {
     const p = PLACE_MAP[placeId];
     const dlg = document.getElementById("content-blueprint-dialog");
-    const titleEl = document.getElementById("t3-bp-title");
-    const bodyEl = document.getElementById("t3-bp-content");
-    if (!p || !dlg || !bodyEl) return;
+    const content = document.getElementById("t3-bp-content");
+    const title = document.getElementById("t3-bp-title");
+    if (!p || !dlg || !content) return;
 
-    if (titleEl) titleEl.textContent = `🎬 แบบร่างคอนเทนต์: ${nameOf(p)}`;
+    if (title) {
+      title.textContent = `🎬 ${p.emoji || ""} ${pick("แบบร่างคอนเทนต์:", "Content Blueprint:", "拍摄分镜脚本:")} ${nameOf(p)}`;
+    }
 
-    bodyEl.innerHTML = `
+    const assigned = assignedDayOf(p.id);
+    content.innerHTML = `
       <div class="t3-bp-hero">
-        <img src="${p.image}" alt="${nameOf(p)}" />
+        <img src="${p.secondaryImage || p.image}" alt="${nameOf(p)}" />
         <div>
-          <span style="font-size:0.74rem;font-weight:800;color:#8f5d1b;">${distNameOf(p.district)} • ${p.areaTh}</span>
-          <h4 style="margin:0.2rem 0 0.35rem;font-size:1.1rem;">${nameOf(p)}</h4>
-          <div style="font-size:0.8rem;color:#5c5c63;line-height:1.55;">
+          <div style="font-size:0.75rem;font-weight:700;color:#8f5d1b;margin-bottom:0.2rem;">${p.areaTh} • ${p.sourceTag || ""}</div>
+          <h3 style="margin:0 0 0.35rem;font-size:1.05rem;">${p.emoji || ""} ${nameOf(p)}</h3>
+          <div style="font-size:0.8rem;color:#555;line-height:1.5;">
             🕒 ${hoursOf(p)}<br/>
-            📸 เว้นเวลาถ่ายรูปเช็คอิน <strong>${p.photoMin} นาที</strong> (รวมอยู่ในสถานที่ ${p.visitMin + p.photoMin} นาที)<br/>
-            ⭐ ${p.rating.toFixed(1)} (${p.reviewCountText})
+            📸 ${pick(`แนะนำเว้นเวลาถ่ายรูปเช็คอิน ${p.photoMin} นาที`, `Recommended photo buffer: ${p.photoMin} min`, `建议预留拍照 ${p.photoMin} 分钟`)} • ★ ${p.rating} (${p.reviewCountText})
           </div>
         </div>
       </div>
 
-      <div>
-        <h5 style="margin:0 0 0.45rem;font-size:0.86rem;">🔥 แนะนำหัวข้อคอนเทนต์ / Hook เปิดคลิป (เลือกใช้ได้เลย)</h5>
+      <div class="t3-bp-section">
+        <h4>🔥 ${pick("หัวข้อคอนเทนต์แนะนำ (เอาไปตั้งชื่อคลิป / แคปชันได้เลย)", "Suggested Viral Hooks & Titles", "推荐爆款选题与标题")}</h4>
         <div class="t3-bp-topics">
-          ${p.content.topics.map((t, i) => `<div class="t3-bp-topic-item">หัวข้อที่ ${i + 1}: “${t}”</div>`).join("")}
+          ${p.content.topics.map((t, i) => `<div class="t3-bp-topic-item">หัวข้อที่ ${i + 1}: ${t}</div>`).join("")}
         </div>
       </div>
 
-      <div class="t3-bp-tips-grid">
-        <div class="t3-bp-tip">
-          <strong>☀️ ช่วงแสงถ่ายรูปสวยที่สุด</strong>
-          ${p.content.bestLight}
-        </div>
-        <div class="t3-bp-tip">
-          <strong>👗 แนะนำการแต่งตัว &amp; พร็อพ</strong>
-          ${p.content.outfitTip}
+      <div class="t3-bp-section">
+        <h4>☀️ ${pick("ทิศทางแสงสวย & การแต่งตัวให้เข้าโลเคชันจริง", "Best Lighting & Outfit Guide", "最佳光线与穿搭建议")}</h4>
+        <div class="t3-bp-tips">
+          <div class="t3-bp-tip-card"><strong>☀️ แสงที่สวยที่สุด:</strong><br/>${p.content.bestLight}</div>
+          <div class="t3-bp-tip-card"><strong>👗 แนะนำการแต่งตัว / พร็อพ:</strong><br/>${p.content.outfitTip}</div>
         </div>
       </div>
 
-      <div>
-        <h5 style="margin:0 0 0.5rem;font-size:0.86rem;">🎥 แบบร่างลำดับช็อตถ่ายทำจริง (Shot List — ไปถึงแล้วถ่ายอะไร ทำอะไรดี)</h5>
+      <div class="t3-bp-section">
+        <h4>🎥 ${pick("แบบร่างถ่ายทำ 4 ช็อต (นึกภาพตามตอนไปสถานที่จริงได้เลย)", "4-Shot Storyboard Plan (On-Location)", "实地 4 镜头分镜清单")}</h4>
         <div class="t3-shots-list">
           ${p.content.shots
             .map(
-              (s) => `
-            <div class="t3-shot-row">
-              <strong>${s.step}</strong>
-              <div>${s.detail}</div>
+              (s, i) => `
+            <div class="t3-shot-item">
+              <span class="t3-shot-idx">${i + 1}</span>
+              <div><strong>${s.step}</strong><br/>${s.detail}</div>
             </div>
           `
             )
@@ -839,62 +1041,86 @@
         </div>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;padding-top:0.5rem;border-top:1px solid rgba(0,0,0,0.08);">
-        <a class="btn btn-outline btn-sm" href="${p.mapsUrl}" target="_blank" rel="noopener noreferrer">📍 เปิดพิกัด Google Maps ↗</a>
-        <button type="button" class="btn btn-navy btn-sm" id="t3-copy-single-script">📋 คัดลอกแบบร่างถ่ายทำจุดนี้</button>
+      <div class="t3-bp-section">
+        <h4>💬 ${pick("รีวิว & คอมเมนต์จริงจากผู้ไปเยือน", "Verified Visitor Comments", "真实游客评论参考")}</h4>
+        <div style="display:grid;gap:0.45rem;font-size:0.81rem;color:#333;line-height:1.55;">
+          ${p.comments.map((c) => `<div style="background:#f9f8f4;padding:0.55rem 0.72rem;border-radius:10px;">${c}</div>`).join("")}
+        </div>
+      </div>
+
+      <div class="t3-bp-footer-actions">
+        <a class="t3-util-btn" href="${p.mapsUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">📍 เปิดพิกัด Google Maps ↗</a>
+        ${p.tiktokUrl ? `<a class="t3-util-btn" href="${p.tiktokUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🎵 ดูคลิปอ้างอิง TikTok ↗</a>` : ""}
+        <button type="button" class="t3-util-btn" id="t3-bp-copy-one">📋 คัดลอกสคริปต์จุดนี้</button>
+        ${assigned ? `<span style="font-size:0.78rem;font-weight:700;color:#2E5E44;align-self:center;">✓ อยู่ในแผนวันที่ ${assigned} แล้ว</span>` : ""}
       </div>
     `;
 
-    document.getElementById("t3-copy-single-script")?.addEventListener("click", () => {
-      const text = [
-        `🎬 แบบร่างคอนเทนต์: ${p.nameTh}`,
-        `📍 พิกัด: ${p.areaTh} | เวลาเปิด–ปิด: ${p.hoursTextTh}`,
+    content.querySelector("#t3-bp-copy-one")?.addEventListener("click", () => {
+      const txt = [
+        `📍 ${p.emoji || ""} ${p.nameTh} (${p.areaTh})`,
+        `🕒 ${p.hoursTextTh}`,
         `📸 เว้นเวลาถ่ายรูปเช็คอิน: ${p.photoMin} นาที`,
-        `🔥 หัวข้อแนะนำ:\n- ${p.content.topics.join("\n- ")}`,
-        `☀️ ช่วงแสงสวย: ${p.content.bestLight}`,
+        `🔥 หัวข้อคอนเทนต์:`,
+        ...p.content.topics.map((t, i) => `  ${i + 1}. ${t}`),
+        `☀️ แสงสวย: ${p.content.bestLight}`,
         `👗 การแต่งตัว: ${p.content.outfitTip}`,
-        `🎥 ลำดับช็อตถ่ายทำ:\n${p.content.shots.map((s) => `• ${s.step}: ${s.detail}`).join("\n")}`
-      ].join("\n\n");
-      navigator.clipboard?.writeText(text);
-      showToast("คัดลอกแบบร่างถ่ายทำลงคลิปบอร์ดแล้วครับ!");
+        `🎥 แบบร่างถ่ายทำ 4 ช็อต:`,
+        ...p.content.shots.map((s) => `  - ${s.step}: ${s.detail}`),
+        `🗺️ Google Maps: ${p.mapsUrl}`
+      ].join("\n");
+      navigator.clipboard?.writeText(txt).then(() => {
+        showToast(pick("คัดลอกสคริปต์ถ่ายทำจุดนี้แล้ว!", "Copied script!", "已复制本站拍摄脚本！"));
+      });
     });
 
-    dlg.showModal();
+    if (typeof dlg.showModal === "function") dlg.showModal();
+    else dlg.setAttribute("open", "");
   }
 
+  /* ==========================================================================
+     Copy Complete 3-Day Plan + Maps + Storyboard Summary
+     ========================================================================== */
   function copyFullPlanToClipboard() {
     const lines = [
-      "🗺️ แผนเที่ยวพนัสนิคม 3 วัน 2 คืน (คาเฟ่ Lemon8 & ภาพรวมเมือง 4 ย่าน) — PhanatVibes",
-      `⏰ เวลาเริ่มตั้งต้น: ${fmtMin(state.startMin)} น. (กรอบกลางวัน 08:00–16:00 น.)`,
-      ""
+      "🗺️ แผนเที่ยวพนัสนิคม 3 วัน 2 คืนแบบเต็มวัน (คาเฟ่ Lemon8 & 4 ย่านบ้านสานใจ) — PhanatVibes",
+      "=================================================="
     ];
     [1, 2, 3].forEach((d) => {
       const sched = computeDaySchedule(d);
-      lines.push(`========== วันที่ ${d} (${sched.items.length} จุด | ~${sched.totalKm} กม. | ถ่ายรูป ${sched.totalPhotoMin} นาที) ==========`);
+      lines.push(`\n📅 วันที่ ${d} (${sched.items.length} จุด | ระยะทาง ~${sched.totalKm} กม. | เว้นถ่ายรูป ${sched.totalPhotoMin} นาที)`);
       sched.items.forEach((it) => {
         lines.push(
-          `${it.order}. [${fmtMin(it.startMin)}–${fmtMin(it.endMin)} น.] ${it.place.nameTh} (${it.place.hoursTextTh}) | เว้นถ่ายรูป ${it.place.photoMin} นาที`
+          `  ${it.order}. ${it.place.emoji || "📍"} [${fmtMin(it.startMin)}–${fmtMin(it.endMin)}] ${it.place.nameTh} (📸 ถ่ายรูป ${it.place.photoMin} นาที)`
         );
-        lines.push(`   🎬 หัวข้อคอนเทนต์: ${it.place.content.topics[0]}`);
+        lines.push(`     🕒 ${it.place.hoursTextTh}`);
+        lines.push(`     🎬 หัวข้อคอนเทนต์: ${it.place.content.topics[0]}`);
       });
-      const dir = buildGoogleMapsDirUrl(d);
-      if (dir) lines.push(`   🧭 เส้นทาง Google Maps วันที่ ${d}: ${dir}`);
-      lines.push("");
+      const gUrl = buildGoogleMapsDirUrl(d);
+      if (gUrl) lines.push(`  🧭 นำทาง Google Maps วันที่ ${d}: ${gUrl}`);
     });
-    navigator.clipboard?.writeText(lines.join("\n"));
-    showToast("คัดลอกแผน 3 วัน + ลิงก์เส้นทาง Google Maps + หัวข้อคอนเทนต์เรียบร้อย!");
+    lines.push("\n🌐 วางแผนและดูแบบร่างถ่ายทำเพิ่มเติม: https://phanatvibes.com/trip-3d2n.html");
+
+    navigator.clipboard
+      ?.writeText(lines.join("\n"))
+      .then(() => {
+        showToast(pick("คัดลอกแผนเต็มวัน 3 วัน + ลิงก์ Google Maps + สคริปต์แล้ว!", "Copied full 3-day plan!", "已复制完整3天行程与导航链接！"));
+      })
+      .catch(() => {
+        showToast(pick("กรุณากดพิมพ์ / บันทึก PDF แทน", "Please use Print / PDF instead", "请使用打印 / PDF 导出"));
+      });
   }
 
   function renderAll() {
     renderPresetsAndKpis();
+    renderEmojiLegend();
     renderTimeline();
-    renderCatalogFilters();
     renderCatalogGrid();
     renderMap();
   }
 
   /* ==========================================================================
-     Universal Left Drawer, Controls & Bootstrap
+     Universal Left Drawer, Synced Controls & Bootstrap
      ========================================================================== */
   function initDrawerAndControls() {
     const header = document.getElementById("site-header");
@@ -929,7 +1155,25 @@
       { passive: true }
     );
 
-    // Map Mode Toggle (Live GPS vs 4-District Cultural Map)
+    // Reset to flagship full-day preset
+    document.getElementById("t3-reset-default")?.addEventListener("click", () => {
+      const def = DATA.presets[0];
+      state.days = cloneDays(def.days);
+      state.activePreset = def.id;
+      state.startMin = 480;
+      state.includeEvening = true;
+      state.activeDay = 1;
+      state.mapDayFilter = "1";
+      const startSel = document.getElementById("t3-start-time");
+      if (startSel) startSel.value = "480";
+      const eveChk = document.getElementById("t3-include-evening");
+      if (eveChk) eveChk.checked = true;
+      persist();
+      renderAll();
+      showToast(pick("รีเซ็ตเป็นแผนแนะนำเต็มวันครบ 3 มื้อแล้ว", "Reset to full-day flagship plan", "已重置为全天经典行程"));
+    });
+
+    // Map Mode Toggle (Live Emoji GPS vs 4-District Cultural Map)
     document.querySelectorAll("[data-map-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.mapMode = btn.getAttribute("data-map-mode");
@@ -941,10 +1185,12 @@
         const gpsEl = document.getElementById("t3-leaflet-map");
         const d4El = document.getElementById("t3-4dist-view");
         const gpsCtrl = document.getElementById("t3-gps-controls");
+        const legendEl = document.getElementById("t3-emoji-legend");
         if (state.mapMode === "gps") {
           if (gpsEl) gpsEl.style.display = "block";
           d4El?.classList.remove("is-visible");
           if (gpsCtrl) gpsCtrl.style.display = "flex";
+          if (legendEl) legendEl.style.display = "flex";
           setTimeout(() => {
             map?.invalidateSize();
             renderMap();
@@ -953,30 +1199,40 @@
           if (gpsEl) gpsEl.style.display = "none";
           d4El?.classList.add("is-visible");
           if (gpsCtrl) gpsCtrl.style.display = "none";
+          if (legendEl) legendEl.style.display = "none";
         }
       });
     });
 
-    // Map Day Filter Pills
+    // 1. Master Sync Day Bar -> Syncs BOTH Map & Timeline
+    document.querySelectorAll("[data-sync-day]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setSyncedDay(Number(btn.getAttribute("data-sync-day")), { syncMap: true });
+      });
+    });
+
+    // 2. Map Day Filter Pills -> Clicking Day 1/2/3 ALSO syncs Timeline! Clicking "all" keeps activeDay while showing all 3 days on map!
     document.querySelectorAll("[data-map-day]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.mapDayFilter = btn.getAttribute("data-map-day");
-        document.querySelectorAll("[data-map-day]").forEach((b) => {
-          b.classList.toggle("active", b.getAttribute("data-map-day") === state.mapDayFilter);
-        });
-        renderMap();
+        const val = btn.getAttribute("data-map-day");
+        if (val === "all") {
+          state.mapDayFilter = "all";
+          syncDayControlStates();
+          renderMap();
+        } else {
+          setSyncedDay(Number(val), { syncMap: true });
+        }
+      });
+    });
+
+    // 3. Timeline Day Tabs -> ALSO syncs Map to that exact day!
+    document.querySelectorAll(".t3-day-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setSyncedDay(Number(btn.getAttribute("data-day")), { syncMap: true });
       });
     });
 
     document.getElementById("t3-fit-bounds")?.addEventListener("click", () => renderMap());
-
-    // Timeline Day Tabs
-    document.querySelectorAll(".t3-day-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.activeDay = Number(btn.getAttribute("data-day"));
-        renderTimeline();
-      });
-    });
 
     // Start Time & Evening Bonus controls
     const startSel = document.getElementById("t3-start-time");
@@ -996,6 +1252,15 @@
         state.includeEvening = eveChk.checked;
         persist();
         renderAll();
+      });
+    }
+
+    // Live Search Input across 36 places
+    const searchInput = document.getElementById("t3-catalog-search");
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        state.searchQuery = searchInput.value;
+        renderCatalogGrid();
       });
     }
 
