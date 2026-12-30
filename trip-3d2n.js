@@ -309,10 +309,39 @@
       zoom: 12,
       scrollWheelZoom: false
     });
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
-      maxZoom: 18
-    }).addTo(map);
+
+    const osmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 19
+    });
+    const esriStreet = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 19
+      }
+    );
+    const esriSat = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Tiles &copy; Esri, Maxar, Earthstar Geographics",
+        maxZoom: 19
+      }
+    );
+
+    osmLayer.addTo(map);
+    L.control
+      .layers(
+        {
+          "🗺️ แผนที่ถนน (OSM ไทย)": osmLayer,
+          "🛣️ Esri Street": esriStreet,
+          "🛰️ ดาวเทียม (Satellite)": esriSat
+        },
+        null,
+        { position: "topright" }
+      )
+      .addTo(map);
+
     routeLayerGroup = L.layerGroup().addTo(map);
   }
 
@@ -504,23 +533,36 @@
 
     const kpiSel = document.getElementById("t3-kpi-selected");
     const kpiPho = document.getElementById("t3-kpi-photo");
+    const kpiScr = document.getElementById("t3-kpi-scripts");
     if (kpiSel) kpiSel.textContent = pick(`${totalStops} จุด`, `${totalStops} Stops`, `${totalStops} 站`);
     if (kpiPho) kpiPho.textContent = pick(`${totalPhoto} นาที`, `${totalPhoto} min`, `${totalPhoto} 分钟`);
+    if (kpiScr) kpiScr.textContent = pick(`${DATA.places.length} สคริปต์`, `${DATA.places.length} Scripts`, `${DATA.places.length} 套脚本`);
   }
 
   function renderTimeline() {
+    const dayLabels = {
+      1: pick("วันที่ 1 • เมืองเก่า & อาร์ต", "Day 1 • Old Town & Art", "第1天 • 老城与街艺"),
+      2: pick("วันที่ 2 • จักสาน & คาเฟ่", "Day 2 • Basketry & Cafes", "第2天 • 竹编与咖啡馆"),
+      3: pick("วันที่ 3 • วัดสวย & เรือนกระจก", "Day 3 • Temples & Glasshouse", "第3天 • 寺庙与玻璃房")
+    };
     // Update Day tab subtitles & active state
     [1, 2, 3].forEach((d) => {
       const sched = computeDaySchedule(d);
       const tab = document.querySelector(`.t3-day-tab[data-day="${d}"]`);
+      const strong = tab?.querySelector("strong");
       const meta = document.getElementById(`t3-tab-meta-${d}`);
       if (tab) {
         tab.classList.toggle("active", state.activeDay === d);
         tab.setAttribute("aria-selected", String(state.activeDay === d));
       }
+      if (strong) strong.textContent = dayLabels[d];
       if (meta) {
         meta.textContent = sched.items.length
-          ? `${sched.items.length} จุด • ${fmtMin(state.startMin)}–${fmtMin(sched.finalEnd)}`
+          ? pick(
+              `${sched.items.length} จุด • ${fmtMin(state.startMin)}–${fmtMin(sched.finalEnd)}`,
+              `${sched.items.length} stops • ${fmtMin(state.startMin)}–${fmtMin(sched.finalEnd)}`,
+              `${sched.items.length} 站 • ${fmtMin(state.startMin)}–${fmtMin(sched.finalEnd)}`
+            )
           : pick("ยังไม่ได้เลือกจุด", "0 stops", "0 站");
       }
     });
@@ -971,10 +1013,12 @@
     });
 
     // Re-render when language switches
+    window.PHANAT_I18N?.onChange(renderAll);
     window.addEventListener("phanat:langchange", renderAll);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    window.PHANAT_I18N?.init();
     initDrawerAndControls();
     initLeafletMap();
     renderAll();
