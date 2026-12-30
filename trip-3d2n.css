@@ -1711,6 +1711,105 @@ dialog.t3-blueprint-dialog::backdrop {
   gap: 0.5rem;
 }
 
+/* Ready-to-Speak Creator Brief Card inside Modal */
+.t3-brief-box {
+  background: linear-gradient(145deg, #fffdf8 0%, #f7f3ea 100%);
+  border: 1.5px solid rgba(198, 139, 60, 0.34);
+  border-radius: 18px;
+  padding: 1rem 1.08rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+
+.t3-brief-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.t3-brief-head-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.68rem;
+  border-radius: 999px;
+  background: #1d1d1f;
+  color: #ffffff;
+  font-size: 0.73rem;
+  font-weight: 800;
+}
+
+.t3-brief-sublabel {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #8f5d1b;
+  margin-bottom: 0.28rem;
+}
+
+.t3-brief-quote {
+  background: #ffffff;
+  border-left: 4px solid var(--t3-day1);
+  border-radius: 12px;
+  padding: 0.7rem 0.88rem;
+  font-size: 0.87rem;
+  font-weight: 600;
+  line-height: 1.62;
+  color: #1d1d1f;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+}
+
+.t3-brief-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.81rem;
+  line-height: 1.55;
+  color: #2f3136;
+}
+
+.t3-brief-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.t3-brief-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(46, 94, 68, 0.28);
+  color: #1f4d36;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.t3-brief-tip {
+  background: rgba(46, 94, 68, 0.08);
+  border: 1px solid rgba(46, 94, 68, 0.2);
+  border-radius: 12px;
+  padding: 0.58rem 0.78rem;
+  font-size: 0.79rem;
+  line-height: 1.52;
+  color: #1d3b2b;
+}
+
+.t3-brief-outro {
+  background: #1d1d1f;
+  color: #f6f5f1;
+  border-radius: 12px;
+  padding: 0.65rem 0.84rem;
+  font-size: 0.8rem;
+  line-height: 1.58;
+}
+
 /* ---------- 6. Responsive Breakpoints ---------- */
 @media (max-width: 1100px) {
   .t3-hero-grid,

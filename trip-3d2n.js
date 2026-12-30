@@ -629,11 +629,13 @@
     const totalPhoto = s1.totalPhotoMin + s2.totalPhotoMin + s3.totalPhotoMin;
 
     const kpiSel = document.getElementById("t3-kpi-selected");
+    const kpiTot = document.getElementById("t3-kpi-total-places");
     const kpiPho = document.getElementById("t3-kpi-photo");
     const kpiScr = document.getElementById("t3-kpi-scripts");
     if (kpiSel) kpiSel.textContent = pick(`${totalStops} จุด`, `${totalStops} Stops`, `${totalStops} 站`);
+    if (kpiTot) kpiTot.textContent = pick(`${DATA.places.length} พิกัด`, `${DATA.places.length} Spots`, `${DATA.places.length} 处精选`);
     if (kpiPho) kpiPho.textContent = pick(`${totalPhoto} นาที`, `${totalPhoto} min`, `${totalPhoto} 分钟`);
-    if (kpiScr) kpiScr.textContent = pick(`${DATA.places.length} สคริปต์`, `${DATA.places.length} Scripts`, `${DATA.places.length} 套脚本`);
+    if (kpiScr) kpiScr.textContent = pick(`${DATA.places.length} บรีฟพูด`, `${DATA.places.length} Briefs`, `${DATA.places.length} 套脚本`);
   }
 
   function renderTimeline() {
@@ -819,6 +821,7 @@
     if (filterKey === "sight") return p.mealSlot === "sight";
     if (filterKey === "baansanjai") return (p.sourceTag || "").includes("บ้านสานใจ");
     if (filterKey === "lemon8") return (p.sourceTag || "").includes("Lemon8") || (p.reviewSource || "").includes("Lemon8");
+    if (filterKey === "wongnai") return (p.sourceTag || "").includes("Wongnai") || (p.reviewSource || "").includes("Wongnai");
     if (filterKey === "pdf") return (p.sourceTag || "").includes("PDF") || Boolean(p.tiktokUrl);
     if (filterKey === "unassigned") return assignedDayOf(p.id) === 0;
     return true;
@@ -836,8 +839,9 @@
       { key: "dinner", label: pick("🍽️ อาหารเย็น", "🍽️ Dinner", "🍽️ 晚餐") },
       { key: "cafe", label: pick("☕ คาเฟ่ & ขนมหวาน", "☕ Cafes & Sweets", "☕ 咖啡甜品") },
       { key: "sight", label: pick("🛕 วัด & 4 ย่าน", "🛕 Temples & 4 Districts", "🛕 寺庙与街区") },
-      { key: "baansanjai", label: pick("🏡 แนะนำจากบ้านสานใจ", "🏡 Baan San Jai Picks", "🏡 社区推荐") },
       { key: "lemon8", label: pick("🍋 รีวิวจาก Lemon8", "🍋 Lemon8 Hits", "🍋 Lemon8 热门") },
+      { key: "wongnai", label: pick("🏆 รีวิวจาก Wongnai", "🏆 Wongnai Picks", "🏆 Wongnai 推荐") },
+      { key: "baansanjai", label: pick("🏡 แนะนำจากบ้านสานใจ", "🏡 Baan San Jai Picks", "🏡 社区推荐") },
       { key: "pdf", label: pick("📋 ลิสต์ PDF", "📋 PDF List", "📋 PDF 清单") },
       { key: "unassigned", label: pick("➕ ยังไม่ได้เลือก", "➕ Not in Plan Yet", "➕ 尚未加入") }
     ];
@@ -939,8 +943,8 @@
               </div>
 
               <div class="t3-content-teaser">
-                <strong>🎬 ${pick("หัวข้อคอนเทนต์แนะนำ:", "Recommended Creator Hook:", "推荐短视频主题:")}</strong>
-                <div>${p.content.topics[0]}</div>
+                <strong>🎙️ ${pick("ตัวอย่างบรีฟพูดในคอนเทนต์:", "Ready-to-Speak Creator Brief:", "短视频口播脚本预览:")}</strong>
+                <div>${(p.content.brief && p.content.brief.introScript) || p.content.topics[0]}</div>
               </div>
 
               <div class="t3-card-footer">
@@ -957,7 +961,7 @@
                 </div>
 
                 <div class="t3-card-links">
-                  <button type="button" class="t3-card-link-btn is-blueprint" data-open-bp="${p.id}">🎬 ${pick("แบบร่างคอนเทนต์", "Content Draft", "拍摄脚本")}</button>
+                  <button type="button" class="t3-card-link-btn is-blueprint" data-open-bp="${p.id}">🎙️ ${pick("บรีฟพูด & แบบร่าง", "Speaking Brief & Draft", "口播简报与脚本")}</button>
                   ${
                     p.tiktokUrl
                       ? `<a class="t3-card-link-btn" href="${p.tiktokUrl}" target="_blank" rel="noopener noreferrer">🎵 TikTok ↗</a>`
@@ -993,10 +997,18 @@
     if (!p || !dlg || !content) return;
 
     if (title) {
-      title.textContent = `🎬 ${p.emoji || ""} ${pick("แบบร่างคอนเทนต์:", "Content Blueprint:", "拍摄分镜脚本:")} ${nameOf(p)}`;
+      title.textContent = `🎙️ ${p.emoji || ""} ${pick("บรีฟพูด & แบบร่างคอนเทนต์:", "Speaking Brief & Content Blueprint:", "口播简报与拍摄脚本:")} ${nameOf(p)}`;
     }
 
     const assigned = assignedDayOf(p.id);
+    const brief = p.content.brief || {
+      introScript: `“พามาเช็คอินที่ ${p.nameTh} (${p.areaTh}) ครับ!”`,
+      storyFacts: p.highlights || [],
+      mustMention: p.highlights || [],
+      practicalTip: `${p.areaTh} • ${p.hoursTextTh}`,
+      outroScript: `“ใครมาเที่ยวพนัสนิคม อย่าลืมแวะ ${p.nameTh} นะครับ! #พนัสนิคม #PhanatVibes”`
+    };
+
     content.innerHTML = `
       <div class="t3-bp-hero">
         <img src="${p.secondaryImage || p.image}" alt="${nameOf(p)}" />
@@ -1007,6 +1019,43 @@
             🕒 ${hoursOf(p)}<br/>
             📸 ${pick(`แนะนำเว้นเวลาถ่ายรูปเช็คอิน ${p.photoMin} นาที`, `Recommended photo buffer: ${p.photoMin} min`, `建议预留拍照 ${p.photoMin} 分钟`)} • ★ ${p.rating} (${p.reviewCountText})
           </div>
+        </div>
+      </div>
+
+      <!-- Ready-to-Speak Creator Brief -->
+      <div class="t3-brief-box">
+        <div class="t3-brief-head">
+          <span class="t3-brief-head-badge">🎙️ ${pick("บรีฟข้อมูล & บทพูดสำหรับเอาไปพูดในคอนเทนต์ได้เลย", "Ready-to-Speak On-Camera Brief", "口播简报与即用台词")}</span>
+          <button type="button" class="t3-util-btn" id="t3-bp-copy-top">📋 ${pick("คัดลอกบรีฟพูดทันที", "Copy Brief", "复制口播")}</button>
+        </div>
+
+        <div>
+          <span class="t3-brief-sublabel">🗣️ ${pick("บทพูดเปิดคลิป (อ่าน/พูดหน้ากล้องได้เลย ~10–15 วิ):", "Opening Spoken Script:", "开场口播台词:")}</span>
+          <div class="t3-brief-quote">${brief.introScript}</div>
+        </div>
+
+        <div>
+          <span class="t3-brief-sublabel">📖 ${pick("ข้อมูลและเรื่องเล่าสำคัญที่ควรพูดในคลิป (Talking Points):", "Key Story & Facts to Mention:", "必讲背景与亮点:")}</span>
+          <ul class="t3-brief-list">
+            ${(brief.storyFacts || []).map((f) => `<li>${f}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div>
+          <span class="t3-brief-sublabel">🍽️ ${pick("เมนูเด็ด / ไฮไลต์ที่ต้องชี้ให้คนดูเห็น:", "Must-Show Menu / Highlights:", "必拍招牌与看点:")}</span>
+          <div class="t3-brief-pills">
+            ${(brief.mustMention || []).map((m) => `<span class="t3-brief-pill">✓ ${m}</span>`).join("")}
+          </div>
+        </div>
+
+        <div class="t3-brief-tip">
+          <strong>📌 ${pick("ข้อมูลสำคัญที่ต้องย้ำคนดู (พิกัด / เวลาเปิด–ปิด / ทริค):", "Practical Info to Tell Viewers:", "实用提醒（地址/营业时间）:")}</strong><br/>
+          ${brief.practicalTip}
+        </div>
+
+        <div class="t3-brief-outro">
+          <strong style="color:#f5c57a;">📣 ${pick("บทพูดปิดคลิป & แฮชแท็ก:", "Outro CTA & Hashtags:", "结尾台词与话题标签:")}</strong><br/>
+          ${brief.outroScript}
         </div>
       </div>
 
@@ -1051,17 +1100,24 @@
       <div class="t3-bp-footer-actions">
         <a class="t3-util-btn" href="${p.mapsUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">📍 เปิดพิกัด Google Maps ↗</a>
         ${p.tiktokUrl ? `<a class="t3-util-btn" href="${p.tiktokUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🎵 ดูคลิปอ้างอิง TikTok ↗</a>` : ""}
-        <button type="button" class="t3-util-btn" id="t3-bp-copy-one">📋 คัดลอกสคริปต์จุดนี้</button>
+        <button type="button" class="t3-util-btn" id="t3-bp-copy-one">📋 คัดลอกบรีฟพูด + สคริปต์ 4 ช็อต</button>
         ${assigned ? `<span style="font-size:0.78rem;font-weight:700;color:#2E5E44;align-self:center;">✓ อยู่ในแผนวันที่ ${assigned} แล้ว</span>` : ""}
       </div>
     `;
 
-    content.querySelector("#t3-bp-copy-one")?.addEventListener("click", () => {
+    const doCopyOne = () => {
       const txt = [
         `📍 ${p.emoji || ""} ${p.nameTh} (${p.areaTh})`,
         `🕒 ${p.hoursTextTh}`,
         `📸 เว้นเวลาถ่ายรูปเช็คอิน: ${p.photoMin} นาที`,
-        `🔥 หัวข้อคอนเทนต์:`,
+        `\n🎙️ บทพูดเปิดคลิป:\n${brief.introScript}`,
+        `\n📖 ข้อมูล/เรื่องเล่าที่ควรพูดถึง:`,
+        ...(brief.storyFacts || []).map((f) => `  • ${f}`),
+        `\n🍽️ เมนูเด็ด/ไฮไลต์ที่ต้องโชว์:`,
+        ...(brief.mustMention || []).map((m) => `  ✓ ${m}`),
+        `\n📌 ข้อมูลสำคัญที่ต้องย้ำคนดู:\n  ${brief.practicalTip}`,
+        `\n📣 บทพูดปิดคลิป & แฮชแท็ก:\n${brief.outroScript}`,
+        `\n🔥 หัวข้อคอนเทนต์:`,
         ...p.content.topics.map((t, i) => `  ${i + 1}. ${t}`),
         `☀️ แสงสวย: ${p.content.bestLight}`,
         `👗 การแต่งตัว: ${p.content.outfitTip}`,
@@ -1070,9 +1126,12 @@
         `🗺️ Google Maps: ${p.mapsUrl}`
       ].join("\n");
       navigator.clipboard?.writeText(txt).then(() => {
-        showToast(pick("คัดลอกสคริปต์ถ่ายทำจุดนี้แล้ว!", "Copied script!", "已复制本站拍摄脚本！"));
+        showToast(pick("คัดลอกบรีฟพูด + สคริปต์ถ่ายทำจุดนี้แล้ว!", "Copied full speaking brief & script!", "已复制完整口播简报与脚本！"));
       });
-    });
+    };
+
+    content.querySelector("#t3-bp-copy-one")?.addEventListener("click", doCopyOne);
+    content.querySelector("#t3-bp-copy-top")?.addEventListener("click", doCopyOne);
 
     if (typeof dlg.showModal === "function") dlg.showModal();
     else dlg.setAttribute("open", "");
@@ -1094,7 +1153,12 @@
           `  ${it.order}. ${it.place.emoji || "📍"} [${fmtMin(it.startMin)}–${fmtMin(it.endMin)}] ${it.place.nameTh} (📸 ถ่ายรูป ${it.place.photoMin} นาที)`
         );
         lines.push(`     🕒 ${it.place.hoursTextTh}`);
-        lines.push(`     🎬 หัวข้อคอนเทนต์: ${it.place.content.topics[0]}`);
+        if (it.place.content.brief && it.place.content.brief.introScript) {
+          lines.push(`     🎙️ บรีฟพูด: ${it.place.content.brief.introScript}`);
+          lines.push(`     🍽️ เมนู/ไฮไลต์: ${(it.place.content.brief.mustMention || []).join(" • ")}`);
+        } else {
+          lines.push(`     🎬 หัวข้อคอนเทนต์: ${it.place.content.topics[0]}`);
+        }
       });
       const gUrl = buildGoogleMapsDirUrl(d);
       if (gUrl) lines.push(`  🧭 นำทาง Google Maps วันที่ ${d}: ${gUrl}`);
