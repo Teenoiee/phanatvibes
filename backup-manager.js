@@ -34,6 +34,7 @@
     subscribers: "phanat_newsletter_subs_v1",
     analytics: "phanat_visit_analytics_v1",
     dailyBackups: "phanat_daily_backups_v1",
+    webBackupMeta: "phanat_web_backup_meta_v1",
     security: "phanat_admin_security_v1"
   };
 
@@ -402,10 +403,109 @@
     return map[today];
   }
 
+  function readWebBackupMeta() {
+    const meta = readStorage(STORAGE.webBackupMeta, { overrides: {}, hidden: [] });
+    return {
+      overrides: meta && typeof meta.overrides === "object" && meta.overrides ? meta.overrides : {},
+      hidden: Array.isArray(meta?.hidden) ? meta.hidden : []
+    };
+  }
+
+  function writeWebBackupMeta(meta) {
+    return writeStorage(STORAGE.webBackupMeta, {
+      overrides: meta?.overrides || {},
+      hidden: Array.isArray(meta?.hidden) ? Array.from(new Set(meta.hidden)) : []
+    });
+  }
+
+  function updateLocalBackup(dateKey, updates = {}) {
+    if (!dateKey) throw new Error("ไม่พบวันที่ของจุดสำรอง");
+    const map = readLocalBackupsMap();
+    const existing = map[dateKey];
+    if (!existing) throw new Error(`ไม่พบจุดสำรองในเครื่องวันที่ ${dateKey}`);
+
+    const next = deepClone(existing);
+    if (typeof updates.label === "string") next.label = updates.label.trim();
+    if (typeof updates.note === "string") next.note = updates.note.trim();
+    if (typeof updates.source === "string" && updates.source.trim()) next.source = updates.source.trim();
+    if (updates.totalViews !== undefined && updates.totalViews !== "" && !Number.isNaN(Number(updates.totalViews))) {
+      next.analytics = next.analytics || { totalViews: 0, uniqueSessions: 0, daily: {}, logs: [] };
+      next.analytics.totalViews = Math.max(0, Math.round(Number(updates.totalViews)));
+    }
+    if (updates.refreshDatasets) {
+      const fresh = buildSnapshotPayload(next.source || "admin-edited", true);
+      next.datasets = fresh.datasets;
+      next.cmsCounts = fresh.cmsCounts;
+      next.subscribers = fresh.subscribers;
+      next.analytics = {
+        ...fresh.analytics,
+        totalViews:
+          updates.totalViews !== undefined && updates.totalViews !== "" && !Number.isNaN(Number(updates.totalViews))
+            ? Math.max(0, Math.round(Number(updates.totalViews)))
+            : fresh.analytics.totalViews
+      };
+    }
+    next.updatedAt = new Date().toISOString();
+    map[dateKey] = next;
+    writeLocalBackupsMap(map);
+    return next;
+  }
+
+  function deleteLocalBackup(dateKey) {
+    if (!dateKey) throw new Error("ไม่พบวันที่ของจุดสำรอง");
+    const map = readLocalBackupsMap();
+    if (!map[dateKey]) throw new Error(`ไม่พบจุดสำรองในเครื่องวันที่ ${dateKey}`);
+    delete map[dateKey];
+    writeLocalBackupsMap(map);
+    return true;
+  }
+
+  function updateWebsiteBackupMeta(dateKey, updates = {}) {
+    if (!dateKey) throw new Error("ไม่พบวันที่ของชุดสำรอง");
+    const meta = readWebBackupMeta();
+    meta.overrides[dateKey] = {
+      ...(meta.overrides[dateKey] || {}),
+      label: typeof updates.label === "string" ? updates.label.trim() : meta.overrides[dateKey]?.label || "",
+      note: typeof updates.note === "string" ? updates.note.trim() : meta.overrides[dateKey]?.note || "",
+      updatedAt: new Date().toISOString()
+    };
+    writeWebBackupMeta(meta);
+    return meta.overrides[dateKey];
+  }
+
+  function hideWebsiteBackup(dateKey) {
+    if (!dateKey) return false;
+    const meta = readWebBackupMeta();
+    if (!meta.hidden.includes(dateKey)) meta.hidden.push(dateKey);
+    writeWebBackupMeta(meta);
+    return true;
+  }
+
+  function restoreHiddenWebsiteBackups() {
+    const meta = readWebBackupMeta();
+    meta.hidden = [];
+    writeWebBackupMeta(meta);
+    return true;
+  }
+
   function getBackupSummaryInfo() {
     const localMap = readLocalBackupsMap();
     const localDates = Object.keys(localMap).sort().reverse();
-    const webDates = (cachedWebsiteManifest?.backups || []).map((b) => b.date).sort().reverse();
+    const webMeta = readWebBackupMeta();
+    const hiddenSet = new Set(webMeta.hidden);
+
+    const allWebBackups = Array.isArray(cachedWebsiteManifest?.backups) ? cachedWebsiteManifest.backups : [];
+    const visibleWebBackups = allWebBackups
+      .filter((b) => !hiddenSet.has(b.date))
+      .map((b) => {
+        const ov = webMeta.overrides[b.date] || {};
+        return {
+          ...b,
+          label: ov.label || "",
+          note: ov.note || ""
+        };
+      });
+    const webDates = visibleWebBackups.map((b) => b.date).sort().reverse();
     const latestLocal = localDates[0] || null;
     const latestWeb = webDates[0] || lastWebsiteHydration.latestBackupDate || null;
     const latestDate = [latestLocal, latestWeb].filter(Boolean).sort().reverse()[0] || localDateKey();
@@ -415,18 +515,22 @@
       latestLocalDate: latestLocal,
       latestWebsiteDate: latestWeb,
       localCount: localDates.length,
-      websiteCount: webDates.length,
+      websiteCount: visibleWebBackups.length,
+      hiddenWebsiteCount: allWebBackups.length - visibleWebBackups.length,
       cloudConnected: Boolean(GAS_API_URL),
       localBackups: localDates.map((d) => ({
         date: d,
         createdAt: localMap[d]?.createdAt || "",
+        updatedAt: localMap[d]?.updatedAt || "",
         source: localMap[d]?.source || "local",
+        label: localMap[d]?.label || "",
+        note: localMap[d]?.note || "",
         cmsCounts: localMap[d]?.cmsCounts || computeDatasetCounts(localMap[d]?.datasets),
         totalViews: localMap[d]?.analytics?.totalViews || 0,
         uniqueSessions: localMap[d]?.analytics?.uniqueSessions || 0,
         subscribersCount: Array.isArray(localMap[d]?.subscribers) ? localMap[d].subscribers.length : null
       })),
-      websiteBackups: cachedWebsiteManifest?.backups || []
+      websiteBackups: visibleWebBackups
     };
   }
 
@@ -587,6 +691,414 @@
     });
   }
 
+  /* ========================================================================
+     6. Native Zero-Dependency OOXML Excel (.xlsx) Multi-Sheet Report Exporter
+     ======================================================================== */
+  const CRC32_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32Bytes(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      c = CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function buildStoredZip(files) {
+    const enc = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    files.forEach((f) => {
+      const nameBytes = enc.encode(f.name);
+      const dataBytes = typeof f.content === "string" ? enc.encode(f.content) : f.content;
+      const crc = crc32Bytes(dataBytes);
+
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+      lv.setUint16(8, 0, true); // stored (no compression)
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, dataBytes.length, true);
+      lv.setUint32(22, dataBytes.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+
+      localParts.push(lh, dataBytes);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, dataBytes.length, true);
+      cv.setUint32(24, dataBytes.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+
+      centralParts.push(ch);
+      offset += lh.length + dataBytes.length;
+    });
+
+    const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
+  }
+
+  function xmlEscape(val) {
+    return String(val ?? "")
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function colLetters(idx) {
+    let n = idx + 1;
+    let s = "";
+    while (n > 0) {
+      const r = (n - 1) % 26;
+      s = String.fromCharCode(65 + r) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function buildWorksheetXml(rows) {
+    const colWidths = [];
+    rows.forEach((row) => {
+      row.forEach((cell, cIdx) => {
+        const len = Math.min(54, Math.max(10, String(cell ?? "").length + 4));
+        if (!colWidths[cIdx] || len > colWidths[cIdx]) colWidths[cIdx] = len;
+      });
+    });
+
+    const colsXml = colWidths.length
+      ? `<cols>${colWidths
+          .map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`)
+          .join("")}</cols>`
+      : "";
+
+    const rowsXml = rows
+      .map((row, rIdx) => {
+        const styleId = rIdx === 0 ? 1 : 2;
+        const cellsXml = row
+          .map((val, cIdx) => {
+            const ref = `${colLetters(cIdx)}${rIdx + 1}`;
+            if (typeof val === "number" && Number.isFinite(val)) {
+              return `<c r="${ref}" s="${styleId}"><v>${val}</v></c>`;
+            }
+            return `<c r="${ref}" t="inlineStr" s="${styleId}"><is><t xml:space="preserve">${xmlEscape(val)}</t></is></c>`;
+          })
+          .join("");
+        return `<row r="${rIdx + 1}">${cellsXml}</row>`;
+      })
+      .join("");
+
+    return (
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+      colsXml +
+      `<sheetData>${rowsXml}</sheetData>` +
+      `</worksheet>`
+    );
+  }
+
+  function buildXlsxBlob(sheets) {
+    const safeSheets = sheets.map((s, idx) => ({
+      name: String(s.name || `Sheet${idx + 1}`)
+        .replace(/[\\/*?:[\]]/g, " ")
+        .trim()
+        .slice(0, 31),
+      rows: Array.isArray(s.rows) && s.rows.length ? s.rows : [["ไม่มีข้อมูล"]]
+    }));
+
+    const files = [
+      {
+        name: "[Content_Types].xml",
+        content:
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+          `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+          `<Default Extension="xml" ContentType="application/xml"/>` +
+          `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` +
+          `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` +
+          safeSheets
+            .map(
+              (_, i) =>
+                `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
+            )
+            .join("") +
+          `</Types>`
+      },
+      {
+        name: "_rels/.rels",
+        content:
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+          `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+          `</Relationships>`
+      },
+      {
+        name: "xl/workbook.xml",
+        content:
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+          `<sheets>` +
+          safeSheets
+            .map((s, i) => `<sheet name="${xmlEscape(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`)
+            .join("") +
+          `</sheets></workbook>`
+      },
+      {
+        name: "xl/_rels/workbook.xml.rels",
+        content:
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+          safeSheets
+            .map(
+              (_, i) =>
+                `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`
+            )
+            .join("") +
+          `<Relationship Id="rId${safeSheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` +
+          `</Relationships>`
+      },
+      {
+        name: "xl/styles.xml",
+        content:
+          `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+          `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` +
+          `<fonts count="2">` +
+          `<font><sz val="11"/><name val="Sarabun"/></font>` +
+          `<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Sarabun"/></font>` +
+          `</fonts>` +
+          `<fills count="3">` +
+          `<fill><patternFill patternType="none"/></fill>` +
+          `<fill><patternFill patternType="gray125"/></fill>` +
+          `<fill><patternFill patternType="solid"><fgColor rgb="FF10263A"/><bgColor indexed="64"/></patternFill></fill>` +
+          `</fills>` +
+          `<borders count="2">` +
+          `<border><left/><right/><top/><bottom/><diagonal/></border>` +
+          `<border><left style="thin"><color rgb="FFDADCE0"/></left><right style="thin"><color rgb="FFDADCE0"/></right><top style="thin"><color rgb="FFDADCE0"/></top><bottom style="thin"><color rgb="FFDADCE0"/></bottom><diagonal/></border>` +
+          `</borders>` +
+          `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
+          `<cellXfs count="3">` +
+          `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
+          `<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>` +
+          `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>` +
+          `</cellXfs>` +
+          `</styleSheet>`
+      }
+    ];
+
+    safeSheets.forEach((s, i) => {
+      files.push({
+        name: `xl/worksheets/sheet${i + 1}.xml`,
+        content: buildWorksheetXml(s.rows)
+      });
+    });
+
+    return buildStoredZip(files);
+  }
+
+  function triggerBlobDownload(filename, blob) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    return filename;
+  }
+
+  function buildExcelSheetsFromSnapshot(snapshot, backupInfo) {
+    const ds = snapshot?.datasets || getActiveCmsDatasets();
+    const an = snapshot?.analytics || { totalViews: 0, uniqueSessions: 0, daily: {} };
+    const counts = snapshot?.cmsCounts || computeDatasetCounts(ds);
+    const subs = Array.isArray(snapshot?.subscribers) ? snapshot.subscribers : readStorage(STORAGE.subscribers, []);
+    const nowText = new Date().toLocaleString("th-TH");
+
+    const summaryRows = [
+      ["หัวข้อรายงาน", "ค่าข้อมูลปัจจุบัน / จากจุดสำรอง", "หมายเหตุ"],
+      ["วันที่สร้างรายงาน Excel", nowText, "PhanatVibes — พนัสนิคม เมืองเศรษฐกิจวัฒนธรรม"],
+      ["วันที่ชุดสำรอง", snapshot?.backupDate || localDateKey(), snapshot?.label || snapshot?.source || "live"],
+      ["หมายเหตุจุดสำรอง", snapshot?.note || "-", "แก้ไขได้ในศูนย์สำรองข้อมูลแอดมิน"],
+      ["ยอดเข้าชมเว็บไซต์สะสม (Views)", Number(an.totalViews || 0), "รวมสถิติผู้เข้าชมทั้งหมด"],
+      ["จำนวนเซสชันผู้เยี่ยมชม (Sessions)", Number(an.uniqueSessions || 0), "นับผู้เข้าชมแยกเซสชัน"],
+      ["จำนวนย่านวัฒนธรรม", Number(counts.districts || 0), "4 ย่านหลักพนัสนิคม"],
+      ["จำนวนหมุดแผนที่เดินเมือง", Number(counts.spots || 0), "พิกัดบนแผนที่ Interactive"],
+      ["จำนวนร้านพนัสชวนชิม", Number(counts.culinaryDirectory || 0), "ลายแทงอาหารท้องถิ่น"],
+      ["จำนวนรายงานลงพื้นที่", Number(counts.fieldReports || 0), "บันทึกภาคสนามเยาวชน"],
+      ["จำนวนคำถามทายคำคนพนัส", Number(counts.quizQuestions || 0), "คำศัพท์พื้นถิ่นพนัสนิคม"],
+      ["จำนวนภาพในคลังภาพ", Number(counts.gallery || 0), "ภาพถ่ายและกิจกรรมชุมชน"],
+      ["จำนวนผลงานโซเชียล", Number(counts.socialHighlights || 0), "SEED Stories IG / FB"],
+      ["จำนวนอีเมลรับข่าวสาร", Array.isArray(subs) ? subs.length : 0, "ผู้ลงทะเบียนรับข่าวสาร"],
+      ["ชุดสำรองบนเว็บไซต์ (วัน)", Number(backupInfo?.websiteCount || 0), "site-data/backups"],
+      ["จุดสำรองในเครื่อง (วัน)", Number(backupInfo?.localCount || 0), "เบราว์เซอร์แอดมิน"]
+    ];
+
+    const historyRows = [
+      ["วันที่", "แหล่งที่มา", "ชื่อ/ป้ายกำกับ", "หมายเหตุ", "4 ย่าน", "หมุดแผนที่", "ทายคำ", "รายงาน", "คลังภาพ", "ยอดเข้าชม", "บันทึกเมื่อ"]
+    ];
+    (backupInfo?.websiteBackups || []).forEach((b) => {
+      historyRows.push([
+        b.date || "",
+        `บนเว็บไซต์ (${b.source || "github"})`,
+        b.label || "",
+        b.note || "",
+        Number(b.cmsCounts?.districts || 0),
+        Number(b.cmsCounts?.spots || 0),
+        Number(b.cmsCounts?.quizQuestions || 0),
+        Number(b.cmsCounts?.fieldReports || 0),
+        Number(b.cmsCounts?.gallery || 0),
+        Number(b.totalViews || 0),
+        b.createdAt || "-"
+      ]);
+    });
+    (backupInfo?.localBackups || []).forEach((b) => {
+      historyRows.push([
+        b.date || "",
+        `ในเครื่อง (${b.source || "local"})`,
+        b.label || "",
+        b.note || "",
+        Number(b.cmsCounts?.districts || 0),
+        Number(b.cmsCounts?.spots || 0),
+        Number(b.cmsCounts?.quizQuestions || 0),
+        Number(b.cmsCounts?.fieldReports || 0),
+        Number(b.cmsCounts?.gallery || 0),
+        Number(b.totalViews || 0),
+        b.createdAt ? new Date(b.createdAt).toLocaleString("th-TH") : "-"
+      ]);
+    });
+
+    const dailyRows = [
+      ["วันที่", "ยอดเข้าชม (Views)", "เซสชัน (Sessions)", "หน้าหลัก", "คลังภาพ/วิดีโอ", "ภาษาไทย", "English", "中文", "Desktop", "Mobile", "Tablet"]
+    ];
+    Object.keys(an.daily || {})
+      .sort()
+      .reverse()
+      .forEach((d) => {
+        const b = an.daily[d] || {};
+        dailyRows.push([
+          d,
+          Number(b.views || 0),
+          Number(b.sessions || 0),
+          Number(b.pages?.index || 0),
+          Number(b.pages?.media || 0),
+          Number(b.langs?.th || 0),
+          Number(b.langs?.en || 0),
+          Number(b.langs?.zh || 0),
+          Number(b.devices?.Desktop || 0),
+          Number(b.devices?.Mobile || 0),
+          Number(b.devices?.Tablet || 0)
+        ]);
+      });
+
+    const distSpotRows = [["ประเภท", "รหัส/ลำดับ", "ชื่อสถานที่/ย่าน", "หมวดหมู่/ย่าน", "รายละเอียดย่อ"]];
+    (ds.districts || []).forEach((d, i) => {
+      distSpotRows.push(["4 ย่านวัฒนธรรม", d.id || i + 1, d.name || d.title || "", d.tagline || "", d.summary || d.description || ""]);
+    });
+    (ds.spots || []).forEach((s, i) => {
+      distSpotRows.push(["หมุดแผนที่", s.id || i + 1, s.name || s.title || "", s.district || s.category || "", s.description || s.highlight || ""]);
+    });
+
+    const foodReportRows = [["ประเภท", "ชื่อร้าน/หัวข้อรายงาน", "หมวดหมู่/วันที่", "รายละเอียด"]];
+    (ds.culinaryDirectory || []).forEach((c) => {
+      foodReportRows.push(["ร้านพนัสชวนชิม", c.name || "", c.category || c.zone || "", c.dish || c.description || ""]);
+    });
+    (ds.fieldReports || []).forEach((r) => {
+      foodReportRows.push(["รายงานลงพื้นที่", r.title || "", r.date || r.round || "", r.summary || r.findings || ""]);
+    });
+
+    const quizGalleryRows = [["ประเภท", "คำศัพท์/ชื่อภาพ", "ความหมาย/ย่าน", "ข้อมูลเพิ่มเติม"]];
+    (ds.quizQuestions || []).forEach((q) => {
+      quizGalleryRows.push(["คำถามทายคำ", q.word || q.question || "", q.meaning || q.answer || "", q.explanation || ""]);
+    });
+    (ds.gallery || []).forEach((g) => {
+      quizGalleryRows.push(["คลังภาพ", g.title || g.caption || "", g.district || g.category || "", g.src || g.image || ""]);
+    });
+
+    return [
+      { name: "สรุปภาพรวม", rows: summaryRows },
+      { name: "ประวัติสำรองรายวัน", rows: historyRows },
+      { name: "สถิติเข้าชมรายวัน", rows: dailyRows },
+      { name: "4 ย่านและหมุดแผนที่", rows: distSpotRows },
+      { name: "ร้านอร่อยและรายงาน", rows: foodReportRows },
+      { name: "ทายคำและคลังภาพ", rows: quizGalleryRows }
+    ];
+  }
+
+  function exportSnapshotToExcel(snapshot, customFilename) {
+    const info = getBackupSummaryInfo();
+    const sheets = buildExcelSheetsFromSnapshot(snapshot, info);
+    const blob = buildXlsxBlob(sheets);
+    const filename = customFilename || `phanatvibes-report-${snapshot?.backupDate || localDateKey()}.xlsx`;
+    return triggerBlobDownload(filename, blob);
+  }
+
+  function exportFullExcelReport() {
+    const snap = buildSnapshotPayload("admin-excel-report", true);
+    return exportSnapshotToExcel(snap, `phanatvibes-excel-report-${snap.backupDate}.xlsx`);
+  }
+
+  function exportLocalBackupToExcel(dateKey) {
+    const map = readLocalBackupsMap();
+    const snap = map[dateKey];
+    if (!snap) throw new Error(`ไม่พบจุดสำรองในเครื่องวันที่ ${dateKey}`);
+    return exportSnapshotToExcel(snap, `phanatvibes-backup-local-${dateKey}.xlsx`);
+  }
+
+  async function exportWebsiteBackupToExcel(fileUrl, dateKey) {
+    const snap = await fetchJsonNoCache(fileUrl);
+    const meta = readWebBackupMeta();
+    const ov = meta.overrides[dateKey] || {};
+    snap.label = ov.label || snap.label || "";
+    snap.note = ov.note || snap.note || "";
+    return exportSnapshotToExcel(snap, `phanatvibes-backup-web-${dateKey}.xlsx`);
+  }
+
   /* Run legacy migration immediately on script load */
   migrateLegacyStorage();
 
@@ -601,10 +1113,18 @@
     takeDailySnapshot,
     ensureTodayBackup,
     getBackupSummaryInfo,
+    updateLocalBackup,
+    deleteLocalBackup,
+    updateWebsiteBackupMeta,
+    hideWebsiteBackup,
+    restoreHiddenWebsiteBackups,
     applySnapshotRestore,
     restoreLocalBackupByDate,
     restoreWebsiteBackupByUrl,
     exportFullBackupJson,
+    exportFullExcelReport,
+    exportLocalBackupToExcel,
+    exportWebsiteBackupToExcel,
     exportPublicLiveCmsJson,
     exportPublicLiveAnalyticsJson,
     parseImportedBackupFile

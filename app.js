@@ -2431,6 +2431,50 @@
       return `4 ย่าน:${c.districts || 0} • หมุด:${c.spots || 0} • ทายคำ:${c.quizQuestions || 0} • รายงาน:${c.fieldReports || 0} • ภาพ:${c.gallery || 0}`;
     };
 
+    const editingBackup = state.editingBackup || null; // { scope: "local" | "web", date: string }
+
+    let editPanelHtml = "";
+    if (editingBackup) {
+      const targetItem =
+        editingBackup.scope === "local"
+          ? info.localBackups.find((x) => x.date === editingBackup.date)
+          : info.websiteBackups.find((x) => x.date === editingBackup.date);
+
+      if (targetItem) {
+        editPanelHtml = `
+          <form class="backup-edit-panel" id="backup-edit-form">
+            <h5>✏️ แก้ไขจุดสำรอง ${editingBackup.scope === "local" ? "ในเครื่อง" : "บนเว็บไซต์"} • วันที่ ${escapeHtml(targetItem.date)}</h5>
+            <label>
+              ชื่อ / ป้ายกำกับจุดสำรอง (แสดงในรายการและรายงาน Excel)
+              <input type="text" id="backup-edit-label" value="${escapeHtml(targetItem.label || "")}" placeholder="เช่น ก่อนอัปเดตเมนูใหม่ / สำรองหลังลงพื้นที่รอบ 3" />
+            </label>
+            <label>
+              หมายเหตุเพิ่มเติม
+              <textarea id="backup-edit-note" rows="2" placeholder="ระบุรายละเอียดการเปลี่ยนแปลงหรือบันทึกเพิ่มเติม...">${escapeHtml(targetItem.note || "")}</textarea>
+            </label>
+            ${
+              editingBackup.scope === "local"
+                ? `
+              <label>
+                ยอดเข้าชมในจุดสำรองนี้ (ตัวเลข)
+                <input type="number" id="backup-edit-views" min="0" value="${Number(targetItem.totalViews || 0)}" />
+              </label>
+              <label style="display:flex;align-items:center;gap:0.45rem;font-weight:500;cursor:pointer;">
+                <input type="checkbox" id="backup-edit-refresh" />
+                <span>อัปเดตชุดข้อมูลในจุดสำรองนี้ให้ตรงกับข้อมูลล่าสุดตอนนี้ด้วย</span>
+              </label>
+            `
+                : `<div style="font-size:0.75rem;color:var(--ink-muted);">หมายเหตุ: การแก้ไขชื่อ/หมายเหตุของชุดสำรองบนเว็บไซต์จะบันทึกไว้ในระบบแอดมินและรวมอยู่ในไฟล์รายงาน Excel ที่ส่งออกทันที</div>`
+            }
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.2rem;">
+              <button type="submit" class="btn btn-primary btn-sm">💾 บันทึกการแก้ไข</button>
+              <button type="button" class="btn btn-outline btn-sm" id="backup-edit-cancel">ยกเลิก</button>
+            </div>
+          </form>
+        `;
+      }
+    }
+
     host.innerHTML = `
       <div class="admin-grid-layout">
         <div class="admin-card">
@@ -2438,10 +2482,10 @@
           <div style="display:grid;gap:0.75rem;font-size:0.86rem;color:var(--ink-body);">
             <div style="padding:0.8rem 0.95rem;border-radius:12px;background:var(--jade-soft);border:1px solid rgba(46,94,68,0.28);color:#1d4430;">
               <strong>✅ ระบบป้องกันข้อมูลสูญหายทำงานอัตโนมัติ</strong><br />
-              <span style="font-size:0.82rem;">ทุกการเพิ่ม/แก้ไข/ลบในแอดมิน (รวมคำถามทายคำ, จุดเช็กอิน, รายงาน) และยอดสถิติเข้าชม จะถูกสำรองลงจุดสำรองรายวันอัตโนมัติ และดึงข้อมูลเดิมมาแสดงต่อเนื่องแม้มีการปรับโค้ดด้วย AI</span>
+              <span style="font-size:0.82rem;">ทุกการเพิ่ม/แก้ไข/ลบในแอดมิน (รวมคำถามทายคำ, จุดเช็กอิน, รายงาน) และยอดสถิติเข้าชม จะถูกสำรองลงจุดสำรองรายวันอัตโนมัติ และส่งออกเป็นรายงาน Excel (.xlsx) ได้ทุกเมื่อ</span>
             </div>
 
-            <div style="padding:0.75rem 0.95rem;border-radius:12px;background:var(--bg-cream);border:1px solid var(--border-subtle);">
+            <div style="padding:0.75rem 0.95rem;border-radius:12px;background:var(--bg-cream);border:1px solid var(--border-subtle);display:grid;gap:0.25rem;">
               <div><strong>สำรองข้อมูลล่าสุด:</strong> ${escapeHtml(info.latestDate)}</div>
               <div><strong>ชุดสำรองบนเว็บไซต์ (site-data/backups):</strong> ${info.websiteCount} วัน (อัตโนมัติทุกคืน 00:00 น. ผ่าน GitHub Actions)</div>
               <div><strong>จุดสำรองในเบราว์เซอร์ (อัปเดตทุกครั้งที่แก้ไข):</strong> ${info.localCount} วัน</div>
@@ -2450,6 +2494,7 @@
 
             <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
               <button type="button" class="btn btn-primary btn-sm" id="backup-snapshot-now-btn">📸 สร้างจุดสำรองวันนี้ทันที</button>
+              <button type="button" class="btn btn-excel btn-sm" id="backup-export-excel-btn">📊 ส่งออกรายงาน Excel (.xlsx)</button>
               <button type="button" class="btn btn-navy btn-sm" id="backup-export-full-btn">⬇ ดาวน์โหลดชุดสำรองทั้งหมด (.json)</button>
               <label class="btn btn-outline btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;gap:0.35rem;">
                 ⬆ นำเข้าไฟล์สำรอง (.json)
@@ -2457,7 +2502,9 @@
               </label>
             </div>
 
-            <div style="padding-top:0.45rem;border-top:1px solid var(--border-subtle);">
+            ${editPanelHtml}
+
+            <div style="padding-top:0.55rem;border-top:1px solid var(--border-subtle);">
               <div style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:0.45rem;">ส่งออกไฟล์ข้อมูลสาธารณะแยกส่วนสำหรับวางในโฟลเดอร์ <code>site-data/</code> บน GitHub:</div>
               <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
                 <button type="button" class="btn btn-outline btn-sm" id="backup-export-live-cms">📦 ส่งออก live-cms.json</button>
@@ -2468,54 +2515,73 @@
         </div>
 
         <div class="admin-card">
-          <h4>📅 รายการสำรองข้อมูลย้อนหลังรายวัน</h4>
+          <h4>📅 รายการสำรองข้อมูลย้อนหลังรายวัน (กู้คืน / Excel / แก้ไข / ลบ)</h4>
 
-          <div style="margin-bottom:1rem;">
-            <div style="font-size:0.8rem;font-weight:700;color:var(--ink-navy);margin-bottom:0.45rem;">🌐 ชุดสำรองบนเว็บไซต์ (site-data/backups — ${info.websiteBackups.length} วัน)</div>
-            <div class="admin-item-list" style="max-height:200px;">
+          <div class="backup-section-block">
+            <div class="backup-section-head">
+              <span>🌐 ชุดสำรองบนเว็บไซต์ (site-data/backups — ${info.websiteBackups.length} วัน)</span>
+              ${
+                info.hiddenWebsiteCount > 0
+                  ? `<button type="button" class="btn btn-outline btn-sm" id="backup-unhide-web-btn" style="padding:0.2rem 0.55rem;font-size:0.73rem;">↺ แสดงที่ซ่อนทั้งหมด (${info.hiddenWebsiteCount})</button>`
+                  : ""
+              }
+            </div>
+            <div class="admin-item-list" style="max-height:260px;">
               ${
                 info.websiteBackups.length === 0
-                  ? `<p style="margin:0;font-size:0.82rem;color:var(--ink-muted);">กำลังโหลดรายการจาก site-data/backups/manifest.json...</p>`
+                  ? `<p style="margin:0;font-size:0.82rem;color:var(--ink-muted);">${info.hiddenWebsiteCount > 0 ? "ซ่อนรายการชุดสำรองบนเว็บไซต์ไว้ทั้งหมด กดปุ่ม “แสดงที่ซ่อนทั้งหมด” ด้านบนเพื่อนำกลับมาแสดง" : "กำลังโหลดรายการจาก site-data/backups/manifest.json..."}</p>`
                   : info.websiteBackups
-                      .map(
-                        (b) => `
-                        <div class="admin-item-row">
+                      .map((b) => {
+                        const isEd = editingBackup && editingBackup.scope === "web" && editingBackup.date === b.date;
+                        return `
+                        <div class="admin-item-row ${isEd ? "is-editing" : ""}">
                           <div class="admin-item-meta">
-                            <strong>📅 ${escapeHtml(b.date)} (${escapeHtml(b.source || "website")})</strong>
+                            <strong>📅 ${escapeHtml(b.date)} ${b.label ? `• ${escapeHtml(b.label)}` : `(${escapeHtml(b.source || "website")})`}</strong>
+                            ${b.note ? `<span class="backup-note-line">📝 ${escapeHtml(b.note)}</span>` : ""}
                             <span>${escapeHtml(formatCountsSummary(b.cmsCounts))} • ยอดเข้าชม ${Number(b.totalViews || 0).toLocaleString()}</span>
                           </div>
                           <div class="admin-row-actions">
+                            <button type="button" class="btn btn-excel-soft btn-sm" data-excel-web="${escapeHtml(b.file)}" data-excel-date="${escapeHtml(b.date)}">📊 Excel</button>
                             <button type="button" class="btn btn-outline btn-sm" data-restore-web="${escapeHtml(b.file)}" data-restore-date="${escapeHtml(b.date)}">🔄 กู้คืน</button>
+                            <button type="button" class="btn btn-outline btn-sm" data-edit-web="${escapeHtml(b.date)}">✏️ แก้ไข</button>
+                            <button type="button" class="btn btn-danger-soft btn-sm" data-delete-web="${escapeHtml(b.date)}">🗑️ ลบ</button>
                           </div>
                         </div>
-                      `
-                      )
+                      `;
+                      })
                       .join("")
               }
             </div>
           </div>
 
-          <div>
-            <div style="font-size:0.8rem;font-weight:700;color:var(--ink-navy);margin-bottom:0.45rem;">💻 จุดสำรองรายวันในเครื่อง (${info.localBackups.length} วัน)</div>
-            <div class="admin-item-list" style="max-height:220px;">
+          <div class="backup-section-block">
+            <div class="backup-section-head">
+              <span>💻 จุดสำรองรายวันในเครื่อง (${info.localBackups.length} วัน)</span>
+            </div>
+            <div class="admin-item-list" style="max-height:270px;">
               ${
                 info.localBackups.length === 0
                   ? `<p style="margin:0;font-size:0.82rem;color:var(--ink-muted);">ยังไม่มีจุดสำรองในเครื่อง กดปุ่ม “สร้างจุดสำรองวันนี้ทันที” ด้านซ้ายได้เลย</p>`
                   : info.localBackups
-                      .map(
-                        (b) => `
-                        <div class="admin-item-row">
+                      .map((b) => {
+                        const isEd = editingBackup && editingBackup.scope === "local" && editingBackup.date === b.date;
+                        return `
+                        <div class="admin-item-row ${isEd ? "is-editing" : ""}">
                           <div class="admin-item-meta">
-                            <strong>📅 ${escapeHtml(b.date)} • ${escapeHtml(b.source)}</strong>
+                            <strong>📅 ${escapeHtml(b.date)} • ${escapeHtml(b.label || b.source)}</strong>
+                            ${b.note ? `<span class="backup-note-line">📝 ${escapeHtml(b.note)}</span>` : ""}
                             <span>${escapeHtml(formatCountsSummary(b.cmsCounts))} • ยอดเข้าชม ${Number(b.totalViews || 0).toLocaleString()}</span>
-                            <span>บันทึกเมื่อ: ${escapeHtml(b.createdAt ? new Date(b.createdAt).toLocaleString("th-TH") : "-")}</span>
+                            <span style="font-size:0.74rem;color:var(--ink-muted);">บันทึกเมื่อ: ${escapeHtml(b.createdAt ? new Date(b.createdAt).toLocaleString("th-TH") : "-")}${b.updatedAt ? ` (แก้ไขล่าสุด ${new Date(b.updatedAt).toLocaleString("th-TH")})` : ""}</span>
                           </div>
                           <div class="admin-row-actions">
+                            <button type="button" class="btn btn-excel-soft btn-sm" data-excel-local="${escapeHtml(b.date)}">📊 Excel</button>
                             <button type="button" class="btn btn-outline btn-sm" data-restore-local="${escapeHtml(b.date)}">🔄 กู้คืน</button>
+                            <button type="button" class="btn btn-outline btn-sm" data-edit-local="${escapeHtml(b.date)}">✏️ แก้ไข</button>
+                            <button type="button" class="btn btn-danger-soft btn-sm" data-delete-local="${escapeHtml(b.date)}">🗑️ ลบ</button>
                           </div>
                         </div>
-                      `
-                      )
+                      `;
+                      })
                       .join("")
               }
             </div>
@@ -2525,7 +2591,7 @@
     `;
 
     // Refresh manifest from website asynchronously if empty
-    if (BACKUP && info.websiteBackups.length === 0) {
+    if (BACKUP && info.websiteBackups.length === 0 && info.hiddenWebsiteCount === 0) {
       BACKUP.fetchWebsiteManifest().then((m) => {
         if (m && state.adminTab === "dailyBackups" && document.getElementById("admin-console-dialog")?.open) {
           renderAdminConsole();
@@ -2543,6 +2609,15 @@
       showToast(`📸 สร้างจุดสำรองประจำวันที่ ${snap?.backupDate || ""} เรียบร้อยแล้ว`);
     });
 
+    document.getElementById("backup-export-excel-btn")?.addEventListener("click", () => {
+      try {
+        const fn = BACKUP?.exportFullExcelReport();
+        if (fn) showToast(`📊 ส่งออกรายงาน Excel (${fn}) ครบ 6 ชีตเรียบร้อยแล้ว`);
+      } catch (err) {
+        showToast(`⚠️ ส่งออก Excel ไม่สำเร็จ: ${err.message || ""}`);
+      }
+    });
+
     document.getElementById("backup-export-full-btn")?.addEventListener("click", () => {
       const fn = BACKUP?.exportFullBackupJson();
       if (fn) showToast(`⬇ ดาวน์โหลดชุดสำรองทั้งหมด (${fn}) เรียบร้อยแล้ว`);
@@ -2556,6 +2631,39 @@
     document.getElementById("backup-export-live-analytics")?.addEventListener("click", () => {
       BACKUP?.exportPublicLiveAnalyticsJson();
       showToast("📊 ดาวน์โหลด live-analytics.json สำหรับโฟลเดอร์ site-data/ แล้ว");
+    });
+
+    document.getElementById("backup-unhide-web-btn")?.addEventListener("click", () => {
+      BACKUP?.restoreHiddenWebsiteBackups();
+      renderAdminConsole();
+      showToast("↺ แสดงชุดสำรองบนเว็บไซต์ทั้งหมดกลับมาแล้ว");
+    });
+
+    document.getElementById("backup-edit-cancel")?.addEventListener("click", () => {
+      state.editingBackup = null;
+      renderAdminConsole();
+    });
+
+    document.getElementById("backup-edit-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!editingBackup || !BACKUP) return;
+      const label = document.getElementById("backup-edit-label")?.value || "";
+      const note = document.getElementById("backup-edit-note")?.value || "";
+      try {
+        if (editingBackup.scope === "local") {
+          const totalViews = document.getElementById("backup-edit-views")?.value;
+          const refreshDatasets = Boolean(document.getElementById("backup-edit-refresh")?.checked);
+          BACKUP.updateLocalBackup(editingBackup.date, { label, note, totalViews, refreshDatasets });
+          showToast(`✅ บันทึกการแก้ไขจุดสำรองในเครื่องวันที่ ${editingBackup.date} แล้ว`);
+        } else {
+          BACKUP.updateWebsiteBackupMeta(editingBackup.date, { label, note });
+          showToast(`✅ บันทึกชื่อและหมายเหตุชุดสำรองวันที่ ${editingBackup.date} แล้ว`);
+        }
+        state.editingBackup = null;
+        renderAdminConsole();
+      } catch (err) {
+        showToast(`⚠️ แก้ไขไม่สำเร็จ: ${err.message || ""}`);
+      }
     });
 
     document.getElementById("backup-import-file-input")?.addEventListener("change", async (e) => {
@@ -2572,6 +2680,79 @@
       } catch (err) {
         showToast(`⚠️ นำเข้าไม่สำเร็จ: ${err.message || "ไฟล์ไม่ถูกต้อง"}`);
       }
+    });
+
+    host.querySelectorAll("[data-excel-local]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dateKey = btn.getAttribute("data-excel-local");
+        if (!dateKey || !BACKUP) return;
+        try {
+          const fn = BACKUP.exportLocalBackupToExcel(dateKey);
+          showToast(`📊 ส่งออกรายงาน Excel (${fn}) เรียบร้อยแล้ว`);
+        } catch (err) {
+          showToast(err.message || "ส่งออก Excel ไม่สำเร็จ");
+        }
+      });
+    });
+
+    host.querySelectorAll("[data-excel-web]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const url = btn.getAttribute("data-excel-web");
+        const dateKey = btn.getAttribute("data-excel-date");
+        if (!url || !BACKUP) return;
+        try {
+          const fn = await BACKUP.exportWebsiteBackupToExcel(url, dateKey);
+          showToast(`📊 ส่งออกรายงาน Excel (${fn}) เรียบร้อยแล้ว`);
+        } catch {
+          showToast("⚠️ ไม่สามารถโหลดชุดสำรองจากเว็บไซต์เพื่อสร้าง Excel ได้");
+        }
+      });
+    });
+
+    host.querySelectorAll("[data-edit-local]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.editingBackup = { scope: "local", date: btn.getAttribute("data-edit-local") };
+        renderAdminConsole();
+      });
+    });
+
+    host.querySelectorAll("[data-edit-web]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.editingBackup = { scope: "web", date: btn.getAttribute("data-edit-web") };
+        renderAdminConsole();
+      });
+    });
+
+    host.querySelectorAll("[data-delete-local]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dateKey = btn.getAttribute("data-delete-local");
+        if (!dateKey || !BACKUP) return;
+        if (!window.confirm(`ยืนยันการลบจุดสำรองในเครื่องวันที่ ${dateKey} ออกจากเบราว์เซอร์นี้ใช่หรือไม่?`)) return;
+        try {
+          BACKUP.deleteLocalBackup(dateKey);
+          if (state.editingBackup?.scope === "local" && state.editingBackup?.date === dateKey) {
+            state.editingBackup = null;
+          }
+          renderAdminConsole();
+          showToast(`🗑️ ลบจุดสำรองในเครื่องวันที่ ${dateKey} เรียบร้อยแล้ว`);
+        } catch (err) {
+          showToast(err.message || "ลบไม่สำเร็จ");
+        }
+      });
+    });
+
+    host.querySelectorAll("[data-delete-web]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dateKey = btn.getAttribute("data-delete-web");
+        if (!dateKey || !BACKUP) return;
+        if (!window.confirm(`ต้องการลบ/ซ่อนชุดสำรองบนเว็บไซต์วันที่ ${dateKey} ออกจากรายการแอดมินนี้ใช่หรือไม่? (ไฟล์ต้นฉบับบน GitHub ยังคงปลอดภัยและกดกู้คืนการแสดงผลได้)`)) return;
+        BACKUP.hideWebsiteBackup(dateKey);
+        if (state.editingBackup?.scope === "web" && state.editingBackup?.date === dateKey) {
+          state.editingBackup = null;
+        }
+        renderAdminConsole();
+        showToast(`🗑️ นำชุดสำรองวันที่ ${dateKey} ออกจากรายการแล้ว`);
+      });
     });
 
     host.querySelectorAll("[data-restore-local]").forEach((btn) => {
